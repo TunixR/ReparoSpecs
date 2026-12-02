@@ -1,0 +1,6 @@
+# scripts/render.sh: the downloaded PlantUML jar, the rendered site, and SVGs rendered from .puml
+.cache/
+output/
+docs/**/_assets/*.svg
+__pycache__/
+.venv/
