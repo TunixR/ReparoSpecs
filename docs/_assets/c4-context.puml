@@ -9,19 +9,21 @@ Person(admin, "Administrator", "A User who also manages users, Robot keys and re
 Person(author, "Process author", "Builds a Process and wires its Robot to a Bridge")
 
 System_Ext(robot, "Robot", "Runs a Process on its Platform")
+System_Ext(app, "Application", "The application whose UI the Robot's Process works on")
 System(reparo, "Reparo", "Recovers a Robot's UI failures in the live session and hands control back. Includes the Bridge the Robot runs.")
 
 System_Ext(models, "Model provider", "Runs the language and vision models Reparo's agents call")
 System_Ext(storage, "Object storage", "Holds the screenshots of Recoveries")
-System_Ext(telemetry, "Telemetry collector", "Receives traces and logs")
+System_Ext(telemetry, "Telemetry collector", "Receives telemetry: spans and logs")
 
-Rel(author, robot, "Builds the Process, writes its Completion checks")
+Rel(author, robot, "Builds the Process and sets up its Bridge")
+Rel(robot, app, "Works on its UI")
 Rel(robot, reparo, "Hands over a UI failure, carries out Recovery actions, reports the Run outcome", "robot contract")
 Rel(user, reparo, "Reviews Recoveries, their traces and cost")
 Rel(admin, reparo, "Manages users, Robot keys and recovery configuration")
 Rel(reparo, models, "Calls models")
 Rel(reparo, storage, "Stores and reads screenshots")
-Rel(reparo, telemetry, "Exports traces and logs")
+Rel(reparo, telemetry, "Exports telemetry")
 
 SHOW_LEGEND()
 @enduml

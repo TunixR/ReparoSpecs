@@ -25,12 +25,17 @@ TARGETS = {
     "Involves": ("ACT",),
     "Inherits from": ("ACT",),
     "Realises": ("SC",),
+    "Derives from": ("SN",),
     "Verifies": REQUIREMENTS,
 }
-# Roles each element type must carry at least once.
+# Roles each element type must carry at least once. A DC may come from a standard, a regulation or
+# a project limitation instead of a need, so its Rationale names the source and the role is optional.
 REQUIRED_ROLES = {
     "SC": ("Serves", "Involves"),
-    "FR": ("Realises",),
+    "FR": ("Realises", "Derives from"),
+    "IR": ("Derives from",),
+    "QR": ("Derives from",),
+    "DR": ("Derives from",),
     "TC": ("Verifies",),
 }
 
@@ -43,12 +48,25 @@ def elements(nodes: list[dict]) -> Iterator[dict]:
         yield from elements(node.get("NODES", []))
 
 
+def methods(node: dict) -> list[str]:
+    """A requirement's verification methods; StrictDoc exports a MultipleChoice as one string."""
+    return [method.strip() for method in node.get("VERIFICATION", "").split(",") if method.strip()]
+
+
 def check(export: dict) -> list[str]:
     """Problems in a StrictDoc JSON export; empty when the SRS keeps every rule."""
     found: dict[str, dict] = {}
     for document in export["DOCUMENTS"]:
         for node in elements(document.get("NODES", [])):
             found.setdefault(node["UID"], node)
+
+    verified = {
+        relation["VALUE"]
+        for node in found.values()
+        if node["_NODE_TYPE"] == "TC"
+        for relation in node.get("RELATIONS", [])
+        if relation.get("ROLE") == "Verifies"
+    }
 
     problems: list[str] = []
     for uid, node in found.items():
@@ -68,6 +86,8 @@ def check(export: dict) -> list[str]:
                     f"{uid}: {role!r} must point at {' or '.join(allowed)}, "
                     + f"not {target} ({target_kind})"
                 )
+            if role == "Verifies" and target in found and "Test" not in methods(found[target]):
+                problems.append(f"{uid}: verifies {target}, whose verification method isn't Test")
         for role in REQUIRED_ROLES.get(kind, ()):
             if role not in roles:
                 problems.append(f"{uid}: a {kind} needs at least one {role!r} relation")
@@ -75,6 +95,8 @@ def check(export: dict) -> list[str]:
         if kind in REQUIREMENTS and node.get("STATUS") == "Implemented":
             if not node.get("EVIDENCE", "").strip():
                 problems.append(f"{uid}: an Implemented requirement needs EVIDENCE")
+        if kind in REQUIREMENTS and "Test" in methods(node) and uid not in verified:
+            problems.append(f"{uid}: a requirement verified by Test needs a TC that verifies it")
     return problems
 
 
