@@ -1,0 +1,27 @@
+@startuml
+' C4 Context view of Reparo. Viewpoint and links: srs.sdoc, "Product perspective".
+!include <C4/C4_Context>
+
+LAYOUT_TOP_DOWN()
+
+Person(user, "User", "Reviews Recoveries and their traces")
+Person(admin, "Administrator", "A User who also manages users, Robot keys and recovery configuration")
+Person(author, "Process author", "Builds a Process and wires its Robot to a Bridge")
+
+System_Ext(robot, "Robot", "Runs a Process on its Platform")
+System(reparo, "Reparo", "Recovers a Robot's UI failures in the live session and hands control back. Includes the Bridge the Robot runs.")
+
+System_Ext(models, "Model provider", "Runs the language and vision models Reparo's agents call")
+System_Ext(storage, "Object storage", "Holds the screenshots of Recoveries")
+System_Ext(telemetry, "Telemetry collector", "Receives traces and logs")
+
+Rel(author, robot, "Builds the Process, writes its Completion checks")
+Rel(robot, reparo, "Hands over a UI failure, carries out Recovery actions, reports the Run outcome", "robot contract")
+Rel(user, reparo, "Reviews Recoveries, their traces and cost")
+Rel(admin, reparo, "Manages users, Robot keys and recovery configuration")
+Rel(reparo, models, "Calls models")
+Rel(reparo, storage, "Stores and reads screenshots")
+Rel(reparo, telemetry, "Exports traces and logs")
+
+SHOW_LEGEND()
+@enduml

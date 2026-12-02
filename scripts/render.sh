@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Renders the spec: every PlantUML source under docs/ to an SVG beside it, then StrictDoc's HTML
-# into output/html. CI runs this same script. Needs java (17+), curl and uv; the tool versions are
+# into output/html, then checks the rules StrictDoc can't (scripts/check_spec.py). CI runs this
+# same script. Needs java (17+), curl and uv; the tool versions are
 # pinned here and nowhere else.
 set -euo pipefail
 
@@ -29,5 +30,6 @@ if ((${#diagrams[@]})); then
 fi
 
 uvx --python "$STRICTDOC_PYTHON" --from "strictdoc==$STRICTDOC_VERSION" \
-  strictdoc export --formats html --output-dir output .
+  strictdoc export --formats html,json --output-dir output .
+python3 scripts/check_spec.py output/json/index.json
 echo "Rendered: $root/output/html/index.html"

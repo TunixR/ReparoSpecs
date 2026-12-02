@@ -1,0 +1,254 @@
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+- TAG: TEXT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+- TAG: SN
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STAKEHOLDERS
+    TYPE: MultipleChoice(Process author, User, Administrator)
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: False
+- TAG: ACT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: KIND
+    TYPE: SingleChoice(Person, System)
+    REQUIRED: True
+  - TITLE: DESCRIPTION
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Inherits from
+    REVERSE_ROLE: Inherited by
+- TAG: SC
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PRECONDITIONS
+    TYPE: String
+    REQUIRED: True
+  - TITLE: MAIN_FLOW
+    HUMAN_TITLE: Main flow
+    TYPE: String
+    REQUIRED: True
+  - TITLE: ALTERNATIVE_FLOWS
+    HUMAN_TITLE: Alternative flows
+    TYPE: String
+    REQUIRED: False
+  - TITLE: POSTCONDITIONS
+    TYPE: String
+    REQUIRED: True
+  - TITLE: SEQUENCE
+    HUMAN_TITLE: Sequence diagram
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Serves
+    REVERSE_ROLE: Served by
+  - TYPE: Parent
+    ROLE: Involves
+    REVERSE_ROLE: Involved in
+- TAG: FR
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PARTS
+    TYPE: MultipleChoice(Backend, Frontend, Bridge)
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Implemented, Not implemented)
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: REVIEW
+    TYPE: SingleChoice(Proposed, Accepted)
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Realises
+    REVERSE_ROLE: Realised by
+- TAG: IR
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PARTS
+    TYPE: MultipleChoice(Backend, Frontend, Bridge)
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Implemented, Not implemented)
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: REVIEW
+    TYPE: SingleChoice(Proposed, Accepted)
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Realises
+    REVERSE_ROLE: Realised by
+- TAG: QR
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PARTS
+    TYPE: MultipleChoice(Backend, Frontend, Bridge)
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Implemented, Not implemented)
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: CHARACTERISTIC
+    TYPE: SingleChoice(Functional suitability / Functional completeness, Functional suitability / Functional correctness, Functional suitability / Functional appropriateness, Performance efficiency / Time behaviour, Performance efficiency / Resource utilization, Performance efficiency / Capacity, Compatibility / Co-existence, Compatibility / Interoperability, Interaction capability / Appropriateness recognizability, Interaction capability / Learnability, Interaction capability / Operability, Interaction capability / User error protection, Interaction capability / User engagement, Interaction capability / Inclusivity, Interaction capability / User assistance, Interaction capability / Self-descriptiveness, Reliability / Faultlessness, Reliability / Availability, Reliability / Fault tolerance, Reliability / Recoverability, Security / Confidentiality, Security / Integrity, Security / Non-repudiation, Security / Accountability, Security / Authenticity, Security / Resistance, Maintainability / Modularity, Maintainability / Reusability, Maintainability / Analysability, Maintainability / Modifiability, Maintainability / Testability, Flexibility / Adaptability, Flexibility / Scalability, Flexibility / Installability, Flexibility / Replaceability, Safety / Operational constraint, Safety / Risk identification, Safety / Fail safe, Safety / Hazard warning, Safety / Safe integration)
+    REQUIRED: True
+  - TITLE: REVIEW
+    TYPE: SingleChoice(Proposed, Accepted)
+    REQUIRED: True
+- TAG: DR
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PARTS
+    TYPE: MultipleChoice(Backend, Frontend, Bridge)
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Implemented, Not implemented)
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: REVIEW
+    TYPE: SingleChoice(Proposed, Accepted)
+    REQUIRED: True
+- TAG: DC
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+  - TITLE: RATIONALE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PARTS
+    TYPE: MultipleChoice(Backend, Frontend, Bridge)
+    REQUIRED: True
+  - TITLE: STATUS
+    TYPE: SingleChoice(Implemented, Not implemented)
+    REQUIRED: True
+  - TITLE: EVIDENCE
+    TYPE: String
+    REQUIRED: False
+  - TITLE: REVIEW
+    TYPE: SingleChoice(Proposed, Accepted)
+    REQUIRED: True
+- TAG: TC
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: True
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: OBJECTIVE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: PRECONDITIONS
+    TYPE: String
+    REQUIRED: True
+  - TITLE: INPUTS
+    TYPE: String
+    REQUIRED: True
+  - TITLE: EXPECTED_RESULTS
+    HUMAN_TITLE: Expected results
+    TYPE: String
+    REQUIRED: True
+  RELATIONS:
+  - TYPE: Parent
+    ROLE: Verifies
+    REVERSE_ROLE: Verified by

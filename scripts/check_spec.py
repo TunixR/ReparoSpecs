@@ -1,0 +1,94 @@
+"""Checks the SRS rules StrictDoc's grammar can't (AGENTS.md -> Elements, Fields).
+
+Reads StrictDoc's JSON export, which `scripts/render.sh` writes to output/json/index.json and then
+passes here. StrictDoc itself already rejects an unknown field, choice value or relation role, a
+missing required field, and a link to a UID that doesn't exist.
+
+Standard library only, so it runs on any Python 3.10+.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from collections.abc import Iterator
+from pathlib import Path
+
+REQUIREMENTS = ("FR", "IR", "QR", "DR", "DC")
+DIGITS = {"SN": 2, "ACT": 2}
+"""Digits in each element type's id; every other type has 3."""
+
+# Each relation role, and the element types its target may be.
+TARGETS = {
+    "Serves": ("SN",),
+    "Involves": ("ACT",),
+    "Inherits from": ("ACT",),
+    "Realises": ("SC",),
+    "Verifies": REQUIREMENTS,
+}
+# Roles each element type must carry at least once.
+REQUIRED_ROLES = {
+    "SC": ("Serves", "Involves"),
+    "FR": ("Realises",),
+    "TC": ("Verifies",),
+}
+
+
+def elements(nodes: list[dict]) -> Iterator[dict]:
+    """Every node of a document tree that has a UID, depth first."""
+    for node in nodes:
+        if node.get("UID") and node.get("_NODE_TYPE") not in ("SECTION", "TEXT"):
+            yield node
+        yield from elements(node.get("NODES", []))
+
+
+def check(export: dict) -> list[str]:
+    """Problems in a StrictDoc JSON export; empty when the SRS keeps every rule."""
+    found: dict[str, dict] = {}
+    for document in export["DOCUMENTS"]:
+        for node in elements(document.get("NODES", [])):
+            found.setdefault(node["UID"], node)
+
+    problems: list[str] = []
+    for uid, node in found.items():
+        kind = node["_NODE_TYPE"]
+        digits = DIGITS.get(kind, 3)
+        if not re.fullmatch(rf"{kind}-\d{{{digits}}}", uid):
+            problems.append(f"{uid}: a {kind} id is {kind}-{'n' * digits}")
+
+        roles: dict[str, list[str]] = {}
+        for relation in node.get("RELATIONS", []):
+            role, target = relation.get("ROLE"), relation["VALUE"]
+            roles.setdefault(role, []).append(target)
+            allowed = TARGETS.get(role)
+            target_kind = found.get(target, {}).get("_NODE_TYPE")
+            if allowed is not None and target_kind not in allowed:
+                problems.append(
+                    f"{uid}: {role!r} must point at {' or '.join(allowed)}, "
+                    + f"not {target} ({target_kind})"
+                )
+        for role in REQUIRED_ROLES.get(kind, ()):
+            if role not in roles:
+                problems.append(f"{uid}: a {kind} needs at least one {role!r} relation")
+
+        if kind in REQUIREMENTS and node.get("STATUS") == "Implemented":
+            if not node.get("EVIDENCE", "").strip():
+                problems.append(f"{uid}: an Implemented requirement needs EVIDENCE")
+    return problems
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1:
+        print(f"usage: {Path(sys.argv[0]).name} <strictdoc json export>", file=sys.stderr)
+        return 2
+    problems = check(json.loads(Path(argv[0]).read_text(encoding="utf-8")))
+    for problem in problems:
+        print(f"spec: {problem}", file=sys.stderr)
+    if problems:
+        print("See AGENTS.md -> Elements and Fields.", file=sys.stderr)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

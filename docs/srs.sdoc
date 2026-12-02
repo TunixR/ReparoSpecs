@@ -1,7 +1,658 @@
 [DOCUMENT]
 TITLE: Reparo: software requirements specification
 
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[[SECTION]]
+UID: SRS-INTRODUCTION
+TITLE: Introduction
+
+[[SECTION]]
+UID: SRS-PURPOSE
+TITLE: Purpose
+
 [TEXT]
 STATEMENT: >>>
-The outline, grammar, stakeholder needs, actors and architecture views arrive in the skeleton PR.
+Robots carry out business Processes on the user interfaces of other applications, and those
+interfaces change, load slowly and show what nobody planned for. When one of them makes a Robot's
+run stop short, the run is lost: someone reruns it from the start, or finishes it by hand.
+
+Reparo is the safety net behind those Robots. It takes over the failed run in the live session,
+brings the application's UI back to where the Process can go on, and hands control back to the
+Robot, which continues its own Process from the Event Reparo names. Every Recovery is recorded so
+that people can see what Reparo did and whether it worked.
+
+This specification states what Reparo must do to meet the stakeholder needs below. It is the
+parity target for every implementation of Reparo, the Rust port included. The needs are written
+from the people they serve; each operational scenario serves at least one of them.
 <<<
+
+[SN]
+UID: SN-01
+TITLE: Recover a UI failure in place
+STATEMENT: >>>
+When a Robot's run stops on a UI failure, Reparo brings the application's UI back to a state the
+Process can continue from, in the same session, so that the run is neither rerun from the start
+nor left for a person to finish.
+<<<
+STAKEHOLDERS: Process author, User
+
+[SN]
+UID: SN-02
+TITLE: Hand control back to the Robot
+STATEMENT: >>>
+After a Recovery, the Robot learns whether it worked, where to continue (the Event and loop pass
+of its Continuation) and its Variables as the Recovery left them, so that the Process itself goes
+on to its end.
+<<<
+STAKEHOLDERS: Process author
+
+[SN]
+UID: SN-03
+TITLE: Connect a Robot of any Platform
+STATEMENT: >>>
+A Process author connects a Robot of any Platform to Reparo through that Platform's Bridge, with no
+change to Reparo and no recovery logic in the Process.
+<<<
+STAKEHOLDERS: Process author
+
+[SN]
+UID: SN-04
+TITLE: Leave the Robot in control
+STATEMENT: >>>
+A Robot can end a Recovery whenever it decides to, and a Recovery Reparo can't carry out ends
+promptly with a reason the Robot can act on, so that the Robot's own failure handling takes over.
+<<<
+STAKEHOLDERS: Process author
+
+[SN]
+UID: SN-05
+TITLE: Recover many runs at once
+STATEMENT: >>>
+Reparo recovers the failures of many Robots at the same time, each Recovery independent of the
+others.
+<<<
+STAKEHOLDERS: Process author, Administrator
+
+[SN]
+UID: SN-06
+TITLE: Accept failures only from trusted Robots
+STATEMENT: >>>
+Only a Robot holding a Robot key an Administrator issued can hand Reparo a failure or report a Run
+outcome, and a key stops working as soon as an Administrator disables it.
+<<<
+STAKEHOLDERS: Administrator
+
+[SN]
+UID: SN-07
+TITLE: Keep secrets out of Reparo
+STATEMENT: >>>
+What a Secret Event types or reads never reaches Reparo.
+<<<
+STAKEHOLDERS: Process author, Administrator
+
+[SN]
+UID: SN-08
+TITLE: Review every Recovery
+STATEMENT: >>>
+A User can see afterwards everything Reparo did in a Recovery (each agent, tool call and Recovery
+action, with the Observations it acted on) and export it.
+<<<
+STAKEHOLDERS: User
+
+[SN]
+UID: SN-09
+TITLE: Tell claimed success from real success
+STATEMENT: >>>
+For each Recovery, a User can see both Reparo's claim that it worked and the Robot's Run outcome
+reported afterwards, and so which Recoveries really let the run complete.
+<<<
+STAKEHOLDERS: User
+
+[SN]
+UID: SN-10
+TITLE: Know what a Recovery costs
+STATEMENT: >>>
+A User can see what each Recovery cost in model usage.
+<<<
+STAKEHOLDERS: User, Administrator
+
+[SN]
+UID: SN-11
+TITLE: Change how Reparo recovers while it runs
+STATEMENT: >>>
+An Administrator changes Reparo's recovery configuration (its agents, the graphs that chain them,
+their tools and their model providers) without a new release, and Reparo refuses a change that
+would leave it unable to recover.
+<<<
+STAKEHOLDERS: Administrator
+
+[SN]
+UID: SN-12
+TITLE: Control who can see and change what
+STATEMENT: >>>
+Only signed-in Users reach Recoveries and recovery configuration, and only Administrators manage
+users, Robot keys and recovery configuration.
+<<<
+STAKEHOLDERS: User, Administrator
+
+[SN]
+UID: SN-13
+TITLE: Work from a browser
+STATEMENT: >>>
+Users and Administrators do all of the above through the Frontend, without calling Reparo's API by
+hand.
+<<<
+STAKEHOLDERS: User, Administrator
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-SCOPE
+TITLE: Scope
+
+[TEXT]
+STATEMENT: >>>
+Reparo recovers the UI failures of Robots. Its parts are:
+
+- the **Backend**, which accepts a failed run, runs the agents that recover it, records the
+  Recovery and serves Reparo's HTTP API;
+- the **Frontend**, where Users review Recoveries and Administrators manage Reparo (not built yet:
+  its requirements are ``Not implemented``);
+- a **Bridge**, the library a Robot of one Platform uses to speak the robot contract. This
+  specification states what any Bridge must do, whatever its Platform.
+
+The specification covers Reparo as its actors use it. It leaves out Reparo's internal tooling:
+evals (the Eval connection included), seeding, migrations, health checks and configuration.
+
+It states what Reparo does, never how an implementation does it. It was reverse-engineered from
+the Backend and the Bridges as they are: their code and tests are the evidence each requirement's
+``Evidence`` names. The Frontend needs that existing features imply, such as signing in, are
+included as ``Not implemented``. Wishes nobody has built yet are kept apart in ``WISHLIST.md`` and
+enter this specification when they are picked up.
+
+The robot contract has two sources only: the Backend's ``ARCHITECTURE.md`` "Robot protocol" and
+the ``GLOSSARY.md`` of the home repo (see [LINK: SRS-REFERENCES]). This specification refers to
+them and never restates a message or field.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-PRODUCT-PERSPECTIVE
+TITLE: Product perspective
+
+[TEXT]
+STATEMENT: >>>
+Reparo sits behind existing automation rather than replacing it. A Robot runs its Process as
+before; only when a UI failure stops it does the Robot hand the run to Reparo, and it takes the run
+back once the Recovery ends. Two architecture views describe Reparo's place: the Context view
+shows Reparo among the people and systems around it, and the Containers view zooms into Reparo.
+<<<
+
+[[SECTION]]
+UID: VIEW-CONTEXT
+TITLE: Context view
+
+[TEXT]
+STATEMENT: >>>
+**Viewpoint.**
+
+- *Stakeholders:* every actor (see [LINK: SRS-USER-CHARACTERISTICS]), and whoever implements a
+  part of Reparo.
+- *Concerns:* who and what Reparo deals with, and what passes between them.
+- *Model kind:* a C4 Context diagram, drawn in PlantUML.
+- *Legend:* a dark box is a person, the blue box is Reparo, a grey box is an external system. An
+  arrow is a dependency, labelled with what passes along it and, in brackets, through what.
+
+Reparo includes the Bridge, though the Bridge runs inside the Robot's process: the Robot is
+outside Reparo, and the Bridge is the part of Reparo it calls. The Process author never meets the
+Backend; they build the Process and wire its Robot to a Bridge. [LINK: VIEW-CONTAINERS] zooms into
+the Reparo box.
+
+.. image:: _assets/c4-context.svg
+   :alt: C4 Context view of Reparo
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: VIEW-CONTAINERS
+TITLE: Containers view
+
+[TEXT]
+STATEMENT: >>>
+**Viewpoint.**
+
+- *Stakeholders:* whoever implements, deploys or reviews a part of Reparo.
+- *Concerns:* which parts make up Reparo, which of them each requirement's ``Parts`` names, and how
+  they talk to each other and to the external systems.
+- *Model kind:* a C4 Containers diagram, drawn in PlantUML. It refines the Reparo box of
+  [LINK: VIEW-CONTEXT].
+- *Legend:* as in the Context view; a blue box is a container, a cylinder a store of data, and a
+  dashed border a container not built yet.
+
+Three containers are the ``Parts`` a requirement names: Backend, Frontend and Bridge. The Database
+belongs to the Backend. Until the Frontend exists, Users and Administrators call the Backend's HTTP
+API directly.
+
+.. image:: _assets/c4-containers.svg
+   :alt: C4 Containers view of Reparo
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: System interfaces
+
+[TEXT]
+STATEMENT: >>>
+Reparo meets four external systems: the Robot (through the Bridge, over the robot contract), the
+Model provider, the Object storage and the Telemetry collector. Their requirements are in
+[LINK: SRS-EXTERNAL-INTERFACES].
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: User interfaces
+
+[TEXT]
+STATEMENT: >>>
+People use Reparo through the Frontend, a web app. A Bridge has no user interface of its own: the
+Process author configures it in the Process.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Hardware interfaces
+
+[TEXT]
+STATEMENT: >>>
+None. Reparo reaches the machine a Robot runs on only through the Robot, which takes the
+screenshots and performs the Recovery actions.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Software interfaces
+
+[TEXT]
+STATEMENT: >>>
+The robot contract between a Robot and the Backend; an OpenAI-compatible chat API to the Model
+provider; an S3-compatible API to the Object storage; OTLP to the Telemetry collector. Their
+requirements are in [LINK: SRS-EXTERNAL-INTERFACES].
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Communications interfaces
+
+[TEXT]
+STATEMENT: >>>
+A Recovery runs over one WebSocket connection the Robot opens. Everything else, the Run outcome
+included, goes over HTTP.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Memory constraints
+
+[TEXT]
+STATEMENT: >>>
+None stated.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Operations
+
+[TEXT]
+STATEMENT: >>>
+A Recovery runs unattended, from the Robot's hand-over to its end; no person takes part in it.
+People review Recoveries afterwards and change the recovery configuration between them.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Site adaptation requirements
+
+[TEXT]
+STATEMENT: >>>
+None: deploying and configuring Reparo is internal tooling, outside this specification.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-PRODUCT-FUNCTIONS
+TITLE: Product functions
+
+[TEXT]
+STATEMENT: >>>
+Reparo's functions fall into five subsystems. The operational scenarios of each are written below
+it, and its requirements under the same name in [LINK: SRS-FUNCTIONS].
+
+- **Accounts and sessions:** Users sign in and out; Administrators manage users.
+- **Robot keys:** Administrators issue, disable and delete the keys Robots authenticate with.
+- **Recovery:** a Robot hands over a UI failure, Reparo recovers it and hands control back, and the
+  Robot reports the Run outcome. This includes what any Bridge must do.
+- **Recovery configuration:** Administrators change the agents, their graphs, tools and model
+  providers that recover failures.
+- **Traces:** Users review and export what each Recovery did, and what it cost.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-USER-CHARACTERISTICS
+TITLE: User characteristics
+
+[TEXT]
+STATEMENT: >>>
+The actors are the people and systems Reparo deals with. Each name is a term of the home repo's
+``GLOSSARY.md``, where it is defined.
+<<<
+
+[ACT]
+UID: ACT-01
+TITLE: User
+KIND: Person
+DESCRIPTION: >>>
+A person signed in to Reparo. Reviews Recoveries, their traces and their cost. Knows the Processes
+the Robots run, but needs no knowledge of how Reparo's agents work.
+<<<
+
+[ACT]
+UID: ACT-02
+TITLE: Administrator
+KIND: Person
+DESCRIPTION: >>>
+A User who also manages Reparo's users, Robot keys and recovery configuration. Understands the
+agents, their prompts and the models they use.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: ACT-01
+  ROLE: Inherits from
+
+[ACT]
+UID: ACT-03
+TITLE: Robot
+KIND: System
+DESCRIPTION: >>>
+Runs a Process on its Platform. On a UI failure it hands the run to Reparo through its Bridge,
+gives Reparo the Observations and performs the Recovery actions Reparo asks for, resumes at the
+Continuation, and reports the Run outcome afterwards.
+<<<
+
+[ACT]
+UID: ACT-04
+TITLE: Process author
+KIND: Person
+DESCRIPTION: >>>
+Builds a Process on its Platform, writes its Completion checks and wires its Robot to a Bridge,
+marking the Secret Events. Works in the Platform's own tools and never signs in to Reparo for this.
+<<<
+
+[ACT]
+UID: ACT-05
+TITLE: Model provider
+KIND: System
+DESCRIPTION: >>>
+A service, reached through an OpenAI-compatible API, that runs the language and vision models
+Reparo's agents call.
+<<<
+
+[ACT]
+UID: ACT-06
+TITLE: Object storage
+KIND: System
+DESCRIPTION: >>>
+An S3-compatible store that holds the screenshots taken during Recoveries.
+<<<
+
+[ACT]
+UID: ACT-07
+TITLE: Telemetry collector
+KIND: System
+DESCRIPTION: >>>
+Receives the traces and logs Reparo exports, over OTLP.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Limitations
+
+[TEXT]
+STATEMENT: >>>
+- Reparo speaks one Contract version at a time, and this specification doesn't change the robot
+  contract: an implementation speaks the contract its sources describe.
+- Reparo never reads a Secret Event's value, so no requirement may need one.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Assumptions and dependencies
+
+[TEXT]
+STATEMENT: >>>
+- The Robot runs where its Bridge can take screenshots of the application's UI and perform
+  Recovery actions on it.
+- The Process model the Robot sends describes the Process it runs, with the same Event ids on
+  every run.
+- The Model provider offers a vision model able to aim Recovery actions by screen coordinates.
+- Each Platform has at most one Bridge.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Apportioning of requirements
+
+[TEXT]
+STATEMENT: >>>
+Each requirement names in ``Parts`` the parts that carry it out: Backend, Frontend, Bridge, or
+several. Its ``Status`` is one value for the whole system: ``Implemented`` only when every part it
+names does it, with ``Evidence`` naming the repo and test that prove it. A Bridge requirement is
+met by a Bridge whose own repo is its evidence. There are no releases or priorities to apportion
+requirements to.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Definitions
+
+[TEXT]
+STATEMENT: >>>
+Every term this specification capitalises (Robot, Process, Event, Recovery, Continuation and the
+rest) is defined in the home repo's ``GLOSSARY.md``, which binds every Reparo repo.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-REFERENCES
+TITLE: References
+
+[TEXT]
+STATEMENT: >>>
+- ISO/IEC/IEEE 29148:2018, *Systems and software engineering: Life cycle processes: Requirements
+  engineering*. The shape of this specification.
+- ISO/IEC 25010:2023, *Systems and software engineering: Systems and software Quality Requirements
+  and Evaluation (SQuaRE): Product quality model*. The ``Characteristic`` of each quality
+  requirement.
+- ISO/IEC/IEEE 29119-3:2021, *Software and systems engineering: Software testing: Part 3: Test
+  documentation*. The fields of each test case.
+- ISO/IEC/IEEE 42010:2022, *Software, systems and enterprise: Architecture description*. The
+  viewpoints of the architecture views, applied lightly.
+- Reparo's shared glossary: ``GLOSSARY.md`` in ``TunixR/ReparoHome``,
+  https://github.com/TunixR/ReparoHome/blob/main/GLOSSARY.md.
+- The robot contract: "Robot protocol" in the Backend's ``ARCHITECTURE.md``, ``TunixR/Reparo`` on
+  ``develop``, https://github.com/TunixR/Reparo/blob/develop/ARCHITECTURE.md#robot-protocol.
+- ADR 0004 of ``TunixR/ReparoHome``: why the requirements are an ISO/IEC/IEEE 29148 SRS in a repo
+  of their own.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-REQUIREMENTS
+TITLE: Specified requirements
+
+[[SECTION]]
+UID: SRS-EXTERNAL-INTERFACES
+TITLE: External interfaces
+
+[TEXT]
+STATEMENT: >>>
+The external interface requirements (``IR``): what passes between Reparo and the Robot, the Model
+provider, the Object storage and the Telemetry collector.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-FUNCTIONS
+TITLE: Functions
+
+[TEXT]
+STATEMENT: >>>
+The functional requirements (``FR``), one section per subsystem (see
+[LINK: SRS-PRODUCT-FUNCTIONS]). Each realises at least one operational scenario.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-USABILITY
+TITLE: Usability requirements
+
+[TEXT]
+STATEMENT: >>>
+Quality requirements (``QR``) whose characteristic is interaction capability.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-PERFORMANCE
+TITLE: Performance requirements
+
+[TEXT]
+STATEMENT: >>>
+Quality requirements (``QR``) whose characteristic is performance efficiency.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-LOGICAL-DATABASE
+TITLE: Logical database requirements
+
+[TEXT]
+STATEMENT: >>>
+The class model of the information Reparo keeps, as an overview and one diagram per subsystem,
+and the data requirements (``DR``) that state the rules the diagrams can't show.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-DESIGN-CONSTRAINTS
+TITLE: Design constraints
+
+[TEXT]
+STATEMENT: >>>
+The design constraints (``DC``): limits on how Reparo may be built that no stakeholder need
+explains alone.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-STANDARDS-COMPLIANCE
+TITLE: Standards compliance
+
+[TEXT]
+STATEMENT: >>>
+The standards Reparo's interfaces follow are named by their interface requirements in
+[LINK: SRS-EXTERNAL-INTERFACES].
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-SYSTEM-ATTRIBUTES
+TITLE: Software system attributes
+
+[TEXT]
+STATEMENT: >>>
+Quality requirements (``QR``) of every other ISO/IEC 25010:2023 characteristic: reliability,
+security, maintainability, flexibility, compatibility, functional suitability and safety. Each
+holds across the whole system.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-SUPPORTING-INFORMATION
+TITLE: Supporting information
+
+[TEXT]
+STATEMENT: >>>
+Unbuilt wishes are listed in ``WISHLIST.md``, outside this specification.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-VERIFICATION
+TITLE: Verification
+
+[TEXT]
+STATEMENT: >>>
+The test cases (``TC``), written with the fields of ISO/IEC/IEEE 29119-3:2021, each verifying one
+or more requirements. They name no implementation: a requirement's ``Evidence`` names the code
+tests that perform them. The requirements verification table is StrictDoc's traceability matrix
+of requirements against test cases, generated with this document.
+<<<
+
+[[/SECTION]]
+
+[[SECTION]]
+UID: SRS-APPENDICES
+TITLE: Appendices
+
+[[SECTION]]
+TITLE: Acronyms and abbreviations
+
+[TEXT]
+STATEMENT: >>>
+- **C4:** the C4 model of software architecture (Context, Containers, Components, Code).
+- **HTTP:** Hypertext Transfer Protocol.
+- **OTLP:** the OpenTelemetry Protocol.
+- **S3:** the Amazon S3 object storage API, which other stores implement.
+- **SRS:** software requirements specification.
+- **UI:** user interface.
+<<<
+
+[[/SECTION]]
+
+[[/SECTION]]

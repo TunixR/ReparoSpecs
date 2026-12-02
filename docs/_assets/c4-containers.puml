@@ -1,0 +1,35 @@
+@startuml
+' C4 Containers view of Reparo, zooming into the Context view's Reparo.
+' Viewpoint and links: srs.sdoc, "Product perspective".
+!include <C4/C4_Container>
+
+LAYOUT_TOP_DOWN()
+AddElementTag("planned", $borderStyle=DashedLine(), $legendText="not built yet")
+
+Person(user, "User")
+Person(admin, "Administrator")
+System_Ext(robot, "Robot", "Runs a Process on its Platform")
+
+System_Boundary(reparo, "Reparo") {
+  Container(frontend, "Frontend", "web app", "Where Users review Recoveries and Administrators manage Reparo", $tags="planned")
+  Container(bridge, "Bridge", "library in the Robot's process, one per Platform", "Speaks the robot contract for the Robot: sends the failure, carries out Reparo's requests, resumes at the Continuation")
+  Container(backend, "Backend", "server", "Accepts failures, runs the agents that recover them, serves the HTTP API")
+  ContainerDb(db, "Database", "relational database", "Users, Robot keys, recovery configuration, Recoveries and their traces")
+}
+
+System_Ext(models, "Model provider", "OpenAI-compatible")
+System_Ext(storage, "Object storage", "S3-compatible")
+System_Ext(telemetry, "Telemetry collector", "OTLP")
+
+Rel(user, frontend, "Uses", "HTTPS")
+Rel(admin, frontend, "Uses", "HTTPS")
+Rel(frontend, backend, "Calls", "HTTP API")
+Rel(robot, bridge, "Calls on a UI failure", "in process")
+Rel(bridge, backend, "Recovery connection; Run outcome", "WebSocket; HTTP")
+Rel(backend, db, "Reads and writes")
+Rel(backend, models, "Calls models", "HTTPS")
+Rel(backend, storage, "Stores and reads screenshots", "S3 API")
+Rel(backend, telemetry, "Exports traces and logs", "OTLP")
+
+SHOW_LEGEND()
+@enduml
