@@ -1,0 +1,32 @@
+name: render
+# Renders the PlantUML diagrams and the StrictDoc HTML with scripts/render.sh, which also fails
+# on a broken diagram or an .sdoc that doesn't parse. The site is uploaded as an artifact.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      # No submodules: the skills submodule is private home, and rendering doesn't need it.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: astral-sh/setup-uv@v7
+      - name: Render
+        run: scripts/render.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: spec-html
+          path: output/html
