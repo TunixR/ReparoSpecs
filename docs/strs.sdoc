@@ -14,7 +14,7 @@ Version 0.1, draft of 3 December 2026, not yet released. The git history of
 ``TunixR/ReparoSpecs`` is this document's revision record: every change goes through a reviewed
 pull request. This document shares its definitions, acronyms, references and tailoring statement with the software requirements
 specification: [LINK: SRS-DEFINITIONS], [LINK: SRS-ACRONYMS], [LINK: SRS-REFERENCES] and
-[LINK: SRS-TAILORING]. The needs in this draft are still to be agreed with the stakeholders.
+[LINK: SRS-TAILORING].
 <<<
 
 [[/SECTION]]
@@ -85,9 +85,9 @@ STATEMENT: >>>
   recovers.
 - **Implementer**: whoever builds or maintains Reparo or one of its Bridges. Implementers hold no
   need in this document; the software requirements specification is written for them.
-- **Project partners**: the University of Seville (ES3 Research Group) and CENIT, a software company,
-  which develop Reparo in a technology-transfer project partly funded with public money. No need of
-  theirs has been recorded yet.
+- **Project partners**: CENIT, the software company that owns Reparo, and the University of Seville
+  (ES3 Research Group), which specifies and develops it. Reparo is a technology-transfer project
+  between them, partly funded with public money.
 
 The Process owner also speaks for the people whose data its applications show, and for the owners
 of those applications. No regulator oversees Reparo itself; the data-protection law that binds the

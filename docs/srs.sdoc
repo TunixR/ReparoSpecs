@@ -707,6 +707,20 @@ The design constraints (``DC``) that external standards, regulation or the proje
 impose on how Reparo is built. Each names its source in its ``Rationale``.
 <<<
 
+[DC]
+UID: DC-001
+TITLE: Acknowledge the public funding
+STATEMENT: >>>
+The Frontend shall show the acknowledgement that Reparo's public funding requires.
+<<<
+RATIONALE: >>>
+Source: the terms of the public funding Reparo is developed with.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Inspection
+REVIEW: Proposed
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -802,12 +816,11 @@ processes (4.3) is claimed. ``docs/adr/0001-tailored-conformance-to-29148.md`` r
 decision.
 
 **Circumstances** (C.2.3 a). Reparo is a software product, with no hardware or other non-software
-element. The University of Seville (ES3 Research Group) and CENIT, a software company, develop it in a
-technology-transfer project partly funded with public money. It is specified for any organisation
-that runs Robots, not for the business of one.
+element, developed in a technology-transfer project (see [LINK: STRS-STAKEHOLDERS]). It is specified
+for any organisation that runs Robots, not for the business of one.
 
-**Parties' input** (C.2.3 b). The parties are the project partners (see [LINK: STRS-STAKEHOLDERS]).
-Their input to this tailoring is still to be recorded.
+**Parties' input** (C.2.3 b). The University of Seville writes these specifications for CENIT, which
+owns them, and decides the tailoring.
 
 **Information items left out.**
 
