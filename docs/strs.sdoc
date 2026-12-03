@@ -10,12 +10,11 @@ TITLE: Revision notice
 
 [TEXT]
 STATEMENT: >>>
-Version 0.1, draft of 2 December 2026, not yet released. The git history of ``TunixR/ReparoSpecs`` is this document's revision
-record: every change goes through a pull request the owner reviews. This document shares its
-definitions, acronyms, references and tailoring statement with the software requirements
+Version 0.1, draft of 3 December 2026, not yet released. The git history of
+``TunixR/ReparoSpecs`` is this document's revision record: every change goes through a reviewed
+pull request. This document shares its definitions, acronyms, references and tailoring statement with the software requirements
 specification: [LINK: SRS-DEFINITIONS], [LINK: SRS-ACRONYMS], [LINK: SRS-REFERENCES] and
-[LINK: SRS-TAILORING]. The owner's merge of each pull request is the stakeholders' agreement to
-the needs in it.
+[LINK: SRS-TAILORING]. The needs in this draft are still to be agreed with the stakeholders.
 <<<
 
 [[/SECTION]]
@@ -30,8 +29,9 @@ Organisations automate business Processes with Robots that work on the user inte
 applications. Those interfaces change, load slowly and show what nobody planned for. When one of
 them stops a run short, the run is lost: someone reruns it from the start or finishes it by hand.
 
-A Process owner wants Reparo so that fewer runs are lost to UI failures, without rebuilding the
-Processes it already has and without giving up control of what its Robots do.
+A Process owner wants Reparo so that fewer runs are lost to UI failures, and so that each failure
+teaches it what to change in the Process that failed. It wants both without rebuilding the Processes
+it already has and without giving up control of what its Robots do.
 <<<
 
 [[/SECTION]]
@@ -45,8 +45,8 @@ STATEMENT: >>>
 The domain is robotic process automation. Its activities are building a Process, running it,
 handling a run that fails, reviewing how runs went, and administering the tools involved.
 
-Reparo supports one of them, handling a run that stops on a UI failure, and the reviewing and
-administering that this handling needs. Outside it are building Processes, scheduling and running
+Reparo supports handling a run that stops on a UI failure, learning from it what to change in the
+Process, and the reviewing and administering both need. Outside it are building Processes, scheduling and running
 them (the Platform's own work), Failures other than UI failures, and installing, hosting and
 backing up Reparo itself.
 <<<
@@ -62,7 +62,8 @@ STATEMENT: >>>
 A Process owner owns Processes and the Robots that run them. Process authors build each Process on
 a Platform and wire its Robot to Reparo. The Robots run the Processes unattended; when a UI failure
 stops one, its Robot hands the run to Reparo and takes it back afterwards. Users review what Reparo
-did, and Administrators decide which Robots Reparo trusts, who uses it and how it recovers.
+did, Process authors learn what to change in a Process that keeps failing, and Administrators decide
+which Robots Reparo trusts, who uses it and how it recovers.
 [LINK: VIEW-CONTEXT] draws the people and systems around Reparo; the Process owner, an
 organisation, isn't drawn.
 <<<
@@ -82,14 +83,16 @@ STATEMENT: >>>
 - **User**: reviews Recoveries.
 - **Administrator**: a User who also manages Reparo's users, the Robots it trusts and how it
   recovers.
-- **Implementer**: whoever builds or maintains an implementation of Reparo or one of its Bridges,
-  such as the Python Backend, its Rust port and each Bridge. Implementers hold no need in this
-  document; the software requirements specification is written for them.
+- **Implementer**: whoever builds or maintains Reparo or one of its Bridges. Implementers hold no
+  need in this document; the software requirements specification is written for them.
+- **Project partners**: the University of Seville (ES3 Research Group) and CENIT, a software company,
+  which develop Reparo in a technology-transfer project partly funded with public money. No need of
+  theirs has been recorded yet.
 
 The Process owner also speaks for the people whose data its applications show, and for the owners
 of those applications. No regulator oversees Reparo itself; the data-protection law that binds the
-Process owner applies to the personal data its Robots' screens show Reparo. A Robot and the services Reparo calls are actors, never
-stakeholders: a need a Robot seems to have belongs to its Process author.
+Process owner applies to the personal data its Robots' screens show Reparo. A Robot and the services
+Reparo calls are actors, never stakeholders: a need a Robot seems to have belongs to its Process author.
 <<<
 
 [[/SECTION]]
@@ -103,7 +106,7 @@ STATEMENT: >>>
 The outcomes stakeholders want from using Reparo. The context of use: Robots run Processes
 unattended on production systems. Process authors work in their Platform's tools while they build a
 Process, and are absent when it runs. Users and Administrators work at a desk, after the runs or
-between them. "How Reparo recovers" is what the glossary calls the recovery configuration.
+between them.
 <<<
 
 [SN]
@@ -232,57 +235,60 @@ A Process owner needs to know what each Recovery cost it.
 <<<
 STAKEHOLDERS: Process owner, User, Administrator
 RATIONALE: >>>
-A Recovery's cost is mostly model usage, which is paid for. Its cost decides whether recovering a Process is worth it against
-rerunning it, and which way of recovering to choose.
+A Recovery's cost is mostly model usage, which is paid for. Its cost decides
+whether recovering a Process is worth it against rerunning it, and which way of recovering to
+choose.
 <<<
 
 [SN]
 UID: SN-11
-TITLE: Change how Reparo recovers without a release
+TITLE: Learn why a Process fails and how to fix it
 STATEMENT: >>>
-An Administrator needs to change how Reparo recovers failures without waiting for a new release of
-Reparo.
+A Process author needs to know when and why a Process failed, what it took to repair the run, and
+what to change in the Process so that it stops failing that way.
 <<<
-STAKEHOLDERS: Administrator
+STAKEHOLDERS: Process author, Process owner
 RATIONALE: >>>
-Models, their prices and the applications Robots work on change faster than Reparo is released,
-and the models Reparo uses are the first thing to change. Until a change arrives, Recoveries fail
-or cost more than they need to.
+This is the end goal of recovering runs. A Recovery saves one run, but the Process fails again until
+its cause is fixed. A Process that fails repeatedly for the same reason, and is repaired in the same
+way each time, shows what change it needs.
 <<<
 
 [SN]
 UID: SN-12
-TITLE: Stop a change that would break recovery
+TITLE: Pay less for a repeated failure
 STATEMENT: >>>
-An Administrator needs a mistake in a change to how Reparo recovers to cost no run its Recovery.
+A Process owner needs a failure that has already been recovered to cost less to recover when it
+happens again.
 <<<
-STAKEHOLDERS: Administrator
+STAKEHOLDERS: Process owner
 RATIONALE: >>>
-A mistake in how Reparo recovers makes every Recovery fail until someone notices, and each run that
-fails meanwhile is lost.
+The same failure keeps coming back until the Process is changed. Reproducing a Recovery that was
+reported to succeed avoids paying again to work out the same repair.
 <<<
 
 [SN]
 UID: SN-13
-TITLE: Work without programming
+TITLE: Configure how Reparo recovers
 STATEMENT: >>>
-Users and Administrators need to do their work in Reparo without writing code.
+An Administrator needs to configure how Reparo recovers failures.
 <<<
-STAKEHOLDERS: User, Administrator
+STAKEHOLDERS: Administrator
 RATIONALE: >>>
-People who review Recoveries aren't all programmers. Calling Reparo's API by hand is slow and prone
-to mistakes even for those who are.
+The applications Robots work on differ and change, and so do the available models and their prices.
+A way of recovering that suits one case can fail or cost too much in another.
 <<<
 
 [SN]
 UID: SN-14
-TITLE: Withdraw a Robot's permission at once
+TITLE: Catch a configuration that can't work
 STATEMENT: >>>
-An Administrator needs to withdraw a Robot's permission at any time, effective at once.
+An Administrator needs to be told that a configuration can't work before any run is recovered with
+it.
 <<<
 STAKEHOLDERS: Administrator
 RATIONALE: >>>
-Once a credential leaks or a Robot is retired, every Recovery it starts is one nobody allowed.
+Otherwise the mistake only shows when Recoveries start to fail, and those runs are lost.
 <<<
 
 [[/SECTION]]
@@ -298,14 +304,14 @@ The rules about who may do what with Reparo, and what never happens to the data 
 
 [SN]
 UID: SN-15
-TITLE: Trust only allowed Robots
+TITLE: Decide which Robots may use Reparo
 STATEMENT: >>>
-An Administrator needs only the Robots the Administrator allows to hand runs over to Reparo.
+An Administrator needs to decide, at any time, which Robots may hand runs over to Reparo.
 <<<
 STAKEHOLDERS: Administrator, Process owner
 RATIONALE: >>>
-A Robot that hands over a failure makes Reparo act on a UI, spend model usage and write records.
-Letting anyone do so would let anyone spend that money and fill the records with false data.
+Each run handed over spends model usage and adds to the records. A Robot that was never allowed, was
+retired or had its credential leaked would spend that money and fill the records with false data.
 <<<
 
 [SN]
@@ -332,19 +338,6 @@ A Recovery's record holds screenshots of business applications, with whatever cu
 data was on screen. Shown to anyone else, that data is disclosed without the Process owner's leave.
 <<<
 
-[SN]
-UID: SN-18
-TITLE: Leave administration to Administrators
-STATEMENT: >>>
-A Process owner needs only Administrators to decide who may use Reparo, which Robots it trusts and
-how it recovers.
-<<<
-STAKEHOLDERS: Process owner, Administrator
-RATIONALE: >>>
-Each of these changes affects every Recovery after it. One made by mistake or in bad faith opens
-Reparo to the wrong people or Robots, or breaks recovery for every run.
-<<<
-
 [[/SECTION]]
 
 [[SECTION]]
@@ -357,7 +350,7 @@ The conditions Reparo works under while it supports a run.
 <<<
 
 [SN]
-UID: SN-19
+UID: SN-18
 TITLE: Recover on any Platform
 STATEMENT: >>>
 A Process owner needs recovery for the Processes it runs on any Platform, without moving them to
@@ -382,7 +375,7 @@ ISO/IEC 25010:2023 characteristic.
 <<<
 
 [SN]
-UID: SN-20
+UID: SN-19
 TITLE: Recover many runs at once
 STATEMENT: >>>
 A Process owner needs the UI failures of its Robots recovered even when many Robots fail at the
@@ -395,7 +388,7 @@ recovery matters most.
 <<<
 
 [SN]
-UID: SN-21
+UID: SN-20
 TITLE: Keep Recoveries apart
 STATEMENT: >>>
 A Process owner needs one run's Recovery to leave every other run's Recovery unaffected.

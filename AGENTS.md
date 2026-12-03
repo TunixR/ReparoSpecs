@@ -15,7 +15,7 @@ GitHub Issues on `TunixR/ReparoSpecs`, driven with `gh`. Maps, decision tickets 
 home; only this repo's implementation tickets live here. Home's `docs/agents/issue-tracker.md` says
 where each kind of issue goes and how children link across repos. This repo has no labels of its
 own: don't apply triage roles (`ready-for-agent` and the rest) or `wayfinder:*` here. Work
-integrates on `main`, each change through a PR the owner reviews.
+integrates on `main`, each change through a reviewed PR.
 
 ## Domain
 
@@ -29,19 +29,20 @@ integrates on `main`, each change through a PR the owner reviews.
 ## Scope
 
 The SRS covers Reparo as its actors use it: the Backend, the Frontend, and a Bridge described
-independently of any Platform (what any Bridge must do). It states what the system does, never how
-Python does it: it is the parity target of the Rust port, `ReparoRust`.
+independently of any Platform (what any Bridge must do). It is Reparo's software definition document:
+it states what the system does, never how one implementation does it.
 
 - **Out: internal tooling.** Evals (the Eval connection included), seeding, migrations, health and
   configuration.
-- **Reverse-engineered.** The code and its tests are the evidence: `Reparo` on `develop` for the
-  Backend, each Bridge's repo for the Bridge's side. The backend's `REQUIREMENTS.md`,
-  `ARCHITECTURE.md` and `TECH_DEBT.md` are inputs, never evidence.
+- **Evidence is code and its tests**: `Reparo` on `develop` for the Backend, each Bridge's repo for
+  the Bridge's side. The backend's `REQUIREMENTS.md`, `ARCHITECTURE.md` and `TECH_DEBT.md` are
+  inputs, never evidence. The spec itself never says how its requirements were found.
 - **Implied Frontend needs.** A Frontend need an existing feature implies (login, for one) is a
   requirement with `Status` `Not implemented`.
-- **Wishes.** An unbuilt wish goes in `WISHLIST.md`, plain markdown that StrictDoc doesn't read,
-  labelled with its old `REQ-F/NF-xxx` id. It enters the SRS as a fresh requirement when it is
-  picked up.
+- **Wishes.** `WISHLIST.md` is a temporary working list of unbuilt wishes, plain markdown labelled
+  with their old `REQ-F/NF-xxx` ids. The spec never mentions it. **Delete it when the specs are done.**
+- **Analysis.** `SN-11` and `SN-12` (learning from failures, reusing Recoveries that worked) are goals
+  with no requirements yet.
 
 ## Elements
 
@@ -64,7 +65,7 @@ Python does it: it is the parity target of the Rust port, `ReparoRust`.
 - **Actors** use Reparo or are used by it: Process author, User, Administrator (inherits from
   User), Robot, Model provider, Object storage, Telemetry collector. There is no Operator.
 - **Stakeholders** have an interest in Reparo, listed in the StRS: Process owner, Process author,
-  User, Administrator, Implementer. A system is never a stakeholder.
+  User, Administrator, Implementer, Project partners. A system is never a stakeholder.
 
 ## Fields
 
@@ -88,7 +89,7 @@ a `UID` and a short `TITLE`.
   - `Verification method`: one or more of Inspection, Analysis, Demonstration, Test (29148
     6.5.2). A requirement verified by `Test` needs a `TC` that *verifies* it, and a `TC` verifies
     only such a requirement.
-  - `Review`: `Proposed` or `Accepted`. Agents write `Proposed`; the owner sets `Accepted`.
+  - `Review`: `Proposed` or `Accepted`. Agents write `Proposed`; a human reviewer sets `Accepted`.
   - *Derives from* the `SN` it answers: required of every requirement but a `DC`, which may come
     from a standard, a regulation or a project limit instead, named in its `Rationale`.
   - `Characteristic`, on a `QR` only: its ISO/IEC 25010:2023 characteristic and sub-characteristic.
@@ -135,8 +136,8 @@ model and the sequence diagrams.
   `functions`, `data` (under Logical database) or `tests` (under Verification). A fragment has
   `ROOT: False`, the subsystem's name as `TITLE`, and is included where its chapter is with
   `[DOCUMENT_FROM_FILE]`. `IR`, `QR` and `DC` go straight into their sections of `srs.sdoc`, and
-  their `TC`s into Verification sections named External interfaces, Quality and Design
-  constraints, each added with its first `TC`.
+  their `TC`s into Verification sections named External interfaces, Quality, Logical
+  database and Design constraints, each added with its first `TC`.
 - Every `.sdoc` sits flat in `docs/` and imports the grammar with `IMPORT_FROM_FILE: reparo.sgra`:
   StrictDoc imports a grammar only from the importing file's own folder.
 

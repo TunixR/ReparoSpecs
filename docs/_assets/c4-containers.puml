@@ -4,7 +4,7 @@
 !include <C4/C4_Container>
 
 LAYOUT_TOP_DOWN()
-AddElementTag("planned", $borderStyle=DashedLine(), $legendText="not built yet")
+AddContainerTag("planned", $borderColor="#000000", $borderStyle=DashedLine(), $borderThickness="3", $legendText="container, not built yet (dashed border)")
 
 Person(user, "User")
 Person(admin, "Administrator")

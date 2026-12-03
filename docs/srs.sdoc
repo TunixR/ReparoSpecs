@@ -10,9 +10,10 @@ TITLE: Revision notice
 
 [TEXT]
 STATEMENT: >>>
-Version 0.1, draft of 2 December 2026, not yet released. The git history of
-``TunixR/ReparoSpecs`` is this specification's revision record, and of each view and diagram in it: every change goes through a pull request the owner reviews, and a requirement's ``Review``
-shows whether the owner has accepted it.
+Version 0.1, draft of 3 December 2026, not yet released. The git history of
+``TunixR/ReparoSpecs`` is the revision record of this specification and of each view and diagram in
+it: every change goes through a reviewed pull request, and a requirement's ``Review`` shows whether
+it has been accepted.
 <<<
 
 [[/SECTION]]
@@ -48,7 +49,8 @@ TITLE: Purpose
 [TEXT]
 STATEMENT: >>>
 Reparo exists so that a Robot's run stopped by a UI failure can still complete, without being
-rerun or finished by hand, and so that people can answer for how each such run was saved.
+rerun or finished by hand, and so that people learn from its Recovery why the Process failed and what
+to change in it.
 <<<
 
 [[/SECTION]]
@@ -78,7 +80,8 @@ needs that follow it.
 
 The stakeholder requirements specification, the companion document in this repository, is the
 higher-level specification. Each requirement here derives from a stakeholder need there, except a
-design constraint, which may come from an outside source; together they cover every need it holds.
+design constraint, which may come from an outside source. Together they cover every need it holds
+but those [LINK: SRS-APPORTIONING] leaves for a later version.
 
 Left out: what lies outside the stakeholder scope ([LINK: STRS-SCOPE]), namely building, scheduling
 and running Processes, and Failures other than UI failures. Also left out is Reparo's internal
@@ -401,6 +404,9 @@ describe its functions in use, and its requirements are under the same name in
 - **Recovery configuration:** Administrators change the agents that recover failures, the graphs
   that chain them, their tools and their model providers.
 - **Traces:** Users review and export what each Recovery did, and what it cost.
+
+Analysing failures across Recoveries, and reproducing a Recovery that worked, are planned functions
+no subsystem specifies yet (see [LINK: SRS-APPORTIONING]).
 <<<
 
 [[/SECTION]]
@@ -514,8 +520,8 @@ Traces                     yes      yes       no
 A requirement's ``Status`` is one value for the whole system: ``Implemented`` only when every Part
 it names does it. Each requirement whose ``Status`` is ``Not implemented`` is delayed to a later
 version of Reparo, and the Frontend's requirements are all among them until the Frontend is built.
-Unbuilt wishes nobody has turned into requirements are kept apart (see
-[LINK: SRS-SUPPORTING-INFORMATION]).
+Two stakeholder needs are left whole for a later version, with no requirements here yet:
+[LINK: SN-11] and [LINK: SN-12].
 <<<
 
 [[/SECTION]]
@@ -537,12 +543,13 @@ specification adds its own terms:
 - **Subsystem**: one of the five groups of related functions in [LINK: SRS-PRODUCT-FUNCTIONS].
 - **Stakeholder need**: a stakeholder's want or concern, in their own terms, that the requirements
   answer (``SN``).
-- **Process owner**, **Implementer**: the stakeholders defined in [LINK: STRS-STAKEHOLDERS].
+- **Process owner**, **Implementer**, **Project partners**: the stakeholders defined in
+  [LINK: STRS-STAKEHOLDERS].
 - **Implemented**, **Not implemented**: the two values of a requirement's ``Status``. Implemented
   means every Part the requirement names does it today.
 - **Robot key**: the credential an Administrator issues to let a Robot hand runs over to Reparo.
 - **Recovery configuration**: the agents that recover failures, the graphs that chain them, their
-  tools and their model providers; the StRS calls it "how Reparo recovers".
+  tools and their model providers.
 - **Agent**: one model-driven worker of the recovery configuration, with its prompt, model and
   tools.
 - **Trace**: the record of what a Recovery did, kept by the Traces subsystem: its agents, tool calls
@@ -551,7 +558,6 @@ specification adds its own terms:
   requirement verified by inspection or analysis, the document or reasoning examined.
 - **Verification method**: how a requirement is to be shown met (inspection, analysis,
   demonstration or test), as [LINK: SRS-VERIFICATION] describes.
-- **Parity target**: the behaviour every implementation of Reparo has, whatever it is written in.
 <<<
 
 [[/SECTION]]
@@ -608,9 +614,6 @@ by IEEE (https://standards.ieee.org).
   ``9ececc8``: why the requirements follow ISO/IEC/IEEE 29148 in a repo of their own.
 - ADR 0001 of ``TunixR/ReparoSpecs``, ``docs/adr/0001-tailored-conformance-to-29148.md``, at the
   same revision as this specification: the tailoring in [LINK: SRS-TAILORING].
-- Inputs read while reverse-engineering, never evidence: ``REQUIREMENTS.md``, ``ARCHITECTURE.md``
-  and ``TECH_DEBT.md`` of ``TunixR/Reparo`` at commit ``1c9ee5f``, and ``WISHLIST.md`` in this
-  repository.
 <<<
 
 [[/SECTION]]
@@ -753,8 +756,8 @@ more of the four methods of ISO/IEC/IEEE 29148:2018, 6.5.2.
 - **Test**: running the product under stated conditions and comparing what it does with the
   expected results.
 
-The owner verifies each requirement when its ``Status`` is set to ``Implemented``, and its
-``Evidence`` records what closed it: for test, the code tests that perform its test cases and pass
+A requirement is verified when its ``Status`` is set to ``Implemented``, and its ``Evidence``
+records what closed it: for test, the code tests that perform its test cases and pass
 in CI; for demonstration, the run or recording that shows it; for inspection and analysis, the
 document, code or reasoning examined and what it showed.
 
@@ -783,18 +786,8 @@ Nothing in this chapter is a requirement.
 
 **Background.** The problem Reparo solves is in [LINK: STRS-PURPOSE].
 
-**How this specification was produced.** It was reverse-engineered from Reparo as built: the
-Backend in ``TunixR/Reparo`` on ``develop``, and each Bridge in its own repo. Their code and tests
-are the evidence each requirement's ``Evidence`` names; the Backend's ``REQUIREMENTS.md``,
-``ARCHITECTURE.md`` and ``TECH_DEBT.md`` were read as inputs, never as evidence. A Frontend need
-that an existing feature implies, such as signing in, is included as ``Not implemented``.
-
-**How it is used.** It is the parity target for every implementation of Reparo, the Rust port
-included: it states what Reparo does, never how one implementation does it.
-
-**Wishes.** Unbuilt wishes are listed in ``WISHLIST.md``, outside this specification, each under
-its old ``REQ-F`` or ``REQ-NF`` id. A wish enters this specification as a new requirement when it is
-picked up.
+**How it is used.** This is Reparo's software definition document: it states what Reparo does, for
+those who build, verify, maintain or assess it.
 <<<
 
 [[SECTION]]
@@ -808,18 +801,18 @@ ISO/IEC/IEEE 29148:2018 (4.5.2, Annex C), for the information items only; no con
 processes (4.3) is claimed. ``docs/adr/0001-tailored-conformance-to-29148.md`` records the
 decision.
 
-**Circumstances** (C.2.3 a). Reparo is a software product with one owner, specified after it was
-built so that its re-implementations have a parity target. No acquiring organisation has business
-processes of its own to specify, and Reparo has no hardware or other non-software element.
+**Circumstances** (C.2.3 a). Reparo is a software product, with no hardware or other non-software
+element. The University of Seville (ES3 Research Group) and CENIT, a software company, develop it in a
+technology-transfer project partly funded with public money. It is specified for any organisation
+that runs Robots, not for the business of one.
 
-**Parties' input** (C.2.3 b). The owner is the only party with authority over Reparo's
-specifications, and stands in for the other stakeholders of [LINK: STRS-STAKEHOLDERS]. The owner
-accepts the tailoring in the pull request that changes it.
+**Parties' input** (C.2.3 b). The parties are the project partners (see [LINK: STRS-STAKEHOLDERS]).
+Their input to this tailoring is still to be recorded.
 
 **Information items left out.**
 
-- *Business requirements specification* (9.3): no organisation's business is specified. The
-  stakeholder purpose carries why Reparo is wanted.
+- *Business requirements specification* (9.3): Reparo isn't specified for one organisation's
+  business. The stakeholder purpose carries why Reparo is wanted.
 - *System requirements specification* (9.5): Reparo is all software. This specification covers its
   three products (9.6.3 a).
 - *System operational concept* (Annex A): the stakeholder requirements' overview and
@@ -842,12 +835,13 @@ accepts the tailoring in the pull request that changes it.
   the stakeholder needs it shows.
 - *Other detailed concepts* (9.4.18): acquisition, deployment, support and retirement lie outside
   the stakeholder scope.
-- *Project constraints* (9.4.19): no cost or schedule limit applies to this specification.
+- *Project constraints* (9.4.19): the project's budget and schedule are managed outside these
+  specifications.
 - *Policies and rules, operational constraints, operational quality, user requirements* (9.4.11,
   9.4.12, 9.4.14, 9.4.15), changed (C.2.3, note 2): they hold the stakeholder needs, each with its
   stakeholders and rationale, in place of well-formed stakeholder requirements. Each software
-  requirement derives from a need directly. The needs are not prioritised, since there is no
-  release to choose them for.
+  requirement derives from a need directly. The needs are not prioritised here: work is
+  prioritised where it is planned, in the issue tracker.
 
 **Software requirements content left out or changed** (9.6).
 
@@ -857,12 +851,11 @@ accepts the tailoring in the pull request that changes it.
 - *Usability requirements* (9.6.13), changed: quality-in-use outcomes are held as stakeholder
   needs, and this item holds only the interaction capability requirements that serve them.
 - *Cross-reference to earlier versions* (9.6.10 b): the ``REQ-F`` and ``REQ-NF`` ids of the Backend's
-  ``REQUIREMENTS.md`` aren't carried over. ``WISHLIST.md`` keeps them for the wishes it lists.
+  earlier ``REQUIREMENTS.md`` aren't carried over.
 
 **Requirement attributes** (5.2.8, recommended rather than required). Priority, version, owner,
-risk and difficulty are not kept. Git history and the pull request record versions and the owner.
-Nothing is planned or estimated from this specification, which drops priority and difficulty. The
-requirements describe behaviour already built, so no risk to reaching them is tracked.
+risk and difficulty are not kept. Git history and the pull request record versions and who made each
+change. Priority, risk and difficulty are weighed where the work is planned, in the issue tracker.
 
 **Not part of the 29148 tailoring: other standards.**
 
