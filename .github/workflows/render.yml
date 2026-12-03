@@ -1,6 +1,7 @@
 name: render
 # Renders the PlantUML diagrams and the StrictDoc HTML with scripts/render.sh, which also fails
-# on a broken diagram or an .sdoc that doesn't parse. The site is uploaded as an artifact.
+# on a broken diagram, an .sdoc that doesn't parse, or a rule scripts/check_spec.py checks.
+# The site is uploaded as an artifact.
 
 on:
   pull_request:
@@ -19,6 +20,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Test the spec checker
+        run: python3 -m unittest discover -s scripts
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
