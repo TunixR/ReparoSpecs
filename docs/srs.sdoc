@@ -37,7 +37,9 @@ Figures:
 6. Class diagram of Robot keys, in [LINK: SRS-LOGICAL-DATABASE].
 7. Sequence diagrams of Recovery, one in each of [LINK: SC-005], [LINK: SC-006] and [LINK: SC-007].
 8. Class diagram of Recovery, in [LINK: SRS-LOGICAL-DATABASE].
-9. Class diagram of the whole class model, in [LINK: SRS-LOGICAL-DATABASE].
+9. Sequence diagrams of Recovery configuration, one in each of [LINK: SC-008] and [LINK: SC-009].
+10. Class diagram of Recovery configuration, in [LINK: SRS-LOGICAL-DATABASE].
+11. Class diagram of the whole class model, in [LINK: SRS-LOGICAL-DATABASE].
 
 Tables:
 
@@ -426,6 +428,9 @@ FILE: robot-keys-scenarios.sdoc
 [DOCUMENT_FROM_FILE]
 FILE: recovery-scenarios.sdoc
 
+[DOCUMENT_FROM_FILE]
+FILE: recovery-config-scenarios.sdoc
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -565,15 +570,21 @@ specification adds its own terms:
 - **Implemented**, **Not implemented**: the two values of a requirement's ``Status``. Implemented
   means every Part the requirement names does it today.
 - **Session**: the time after a User signs in during which the Backend answers calls as that User's.
-- **Enabled**, **disabled**: whether a User may use Reparo, or a Robot may use it with a Robot key.
+- **Enabled**, **disabled**: whether a User may use Reparo, a Robot may use it with a Robot key, or a
+  Recovery may run an agent or a graph.
 - **Reserved to Administrators**: said of a request that a requirement has the Backend carry out when
   an Administrator makes it.
 - **Robot key**: the credential an Administrator issues to let a Robot hand runs over to Reparo.
 - **Recovery configuration**: the agents that recover failures, the graphs that chain them, their
-  tools and their model providers.
-- **Graph**: the agents a Recovery runs, the order they run in, and the limits they run under.
-- **Agent**: one model-driven worker of the recovery configuration, with its prompt, model and
+  tools and their Models.
+- **Graph**: the agents a Recovery runs, the order they run in, and the limits they run under. Each
+  place an agent has in that order is a **step**.
+- **Recovery graph**: the graph Reparo recovers runs with.
+- **Agent**: one model-driven worker of the recovery configuration, with its prompt, Model and
   tools.
+- **Model**: a language or vision model Reparo's agents can use, as its Model provider offers it.
+- **Tool**: a function of the Backend that an agent can call, such as one that names the Event to
+  continue from.
 - **Trace**: the record of what a Recovery did, kept by the Traces subsystem: its agents, tool calls
   and Recovery actions, with the Observations they acted on. Not an OpenTelemetry trace.
 - **Evidence**: what shows an Implemented requirement holds: the repo and code test, or for a
@@ -748,6 +759,9 @@ FILE: robot-keys-functions.sdoc
 [DOCUMENT_FROM_FILE]
 FILE: recovery-functions.sdoc
 
+[DOCUMENT_FROM_FILE]
+FILE: recovery-config-functions.sdoc
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -818,6 +832,9 @@ FILE: robot-keys-data.sdoc
 
 [DOCUMENT_FROM_FILE]
 FILE: recovery-data.sdoc
+
+[DOCUMENT_FROM_FILE]
+FILE: recovery-config-data.sdoc
 
 [[/SECTION]]
 
@@ -921,6 +938,9 @@ FILE: robot-keys-tests.sdoc
 [DOCUMENT_FROM_FILE]
 FILE: recovery-tests.sdoc
 
+[DOCUMENT_FROM_FILE]
+FILE: recovery-config-tests.sdoc
+
 [[SECTION]]
 TITLE: External interfaces
 
@@ -995,6 +1015,27 @@ The Backend refuses both, and the Users stay as they were.
 RELATIONS:
 - TYPE: Parent
   VALUE: DR-001
+  ROLE: Verifies
+
+[TC]
+UID: TC-136
+TITLE: Graph name already taken
+OBJECTIVE: >>>
+Show that two graphs can't have the same name.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Two graphs exist.
+<<<
+INPUTS: >>>
+1. The Administrator adds a graph with the first graph's name.
+2. The Administrator gives the second graph the first graph's name.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses both, and the graphs stay as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DR-005
   ROLE: Verifies
 
 [TC]

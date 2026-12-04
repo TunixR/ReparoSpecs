@@ -293,12 +293,12 @@ RELATIONS:
 
 [TC]
 UID: TC-065
-TITLE: No enabled graph
+TITLE: No Recovery graph
 OBJECTIVE: >>>
 Show that a Process doesn't wait for a Reparo that can't recover.
 <<<
 PRECONDITIONS: >>>
-No graph is enabled for Recoveries. A Robot has an enabled Robot key.
+The Recovery graph is disabled. A Robot has an enabled Robot key.
 <<<
 INPUTS: >>>
 The Robot hands over a run.

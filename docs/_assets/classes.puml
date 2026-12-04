@@ -14,6 +14,14 @@ class Variable
 abstract class EventPerformance
 class LoggedEvent
 class ErroredActivity
+class Graph
+class Step
+class Transition
+class Agent
+class Model
+class Tool
+class ToolGrant
+class AgentGrant
 User "1" *-- "0..*" Session
 RobotKey "1" -right- "0..*" Recovery
 Recovery "1" *-right- "0..*" Variable
@@ -22,4 +30,13 @@ Recovery "1" *-- "1" ErroredActivity
 LoggedEvent --|> EventPerformance
 ErroredActivity --|> EventPerformance
 User -[hidden]right- RobotKey
+Graph "1" *-- "0..*" Step
+Step "1" *-right- "0..*" Transition
+Transition "0..*" -- "1" Step
+Step "0..*" --> "1" Agent
+Agent "0..*" --> "1" Model
+Agent "1" *-right- "0..*" ToolGrant
+ToolGrant "0..*" --> "1" Tool
+Agent "1" *-left- "0..*" AgentGrant
+AgentGrant "0..*" --> "1" Agent
 @enduml

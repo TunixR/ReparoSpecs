@@ -1,0 +1,26 @@
+@startuml
+' SC-008, Set up an agent.
+!theme plain
+hide footbox
+actor Administrator
+participant Frontend
+participant Backend
+
+Administrator -> Frontend : Model provider, API key,\nkinds of input, price
+Frontend -> Backend : add Model
+Backend --> Frontend : done
+Frontend --> Administrator : done
+Administrator -> Frontend : prompt, Model, inputs, outputs
+Frontend -> Backend : add agent
+alt the agent can run
+  Backend --> Frontend : done
+  Frontend --> Administrator : done
+  Administrator -> Frontend : tools and agents it can call
+  Frontend -> Backend : change agent
+  Backend --> Frontend : done
+  Frontend --> Administrator : done
+else
+  Backend --> Frontend : refused, with the reason
+  Frontend --> Administrator : the reason
+end
+@enduml

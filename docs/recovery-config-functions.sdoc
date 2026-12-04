@@ -1,0 +1,1089 @@
+[DOCUMENT]
+TITLE: Recovery configuration
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[[SECTION]]
+TITLE: Models
+
+[FR]
+UID: FR-087
+TITLE: List the Models
+STATEMENT: >>>
+When a User asks for the Models, the Backend shall return the Model provider, the kinds of input
+and the price of each.
+<<<
+RATIONALE: >>>
+A Model that can't see screenshots, or that costs ten times another, is the wrong choice for some
+agents.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_provider.py``:
+  ``test_router_get_returns_public_fields``,
+  ``test_router_rates_set_on_create_are_shown_to_every_user``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-088
+TITLE: Add a Model
+STATEMENT: >>>
+When an Administrator adds a Model, the Backend shall store it with the Model provider, the API
+key, the kinds of input and the price the Administrator gives.
+<<<
+RATIONALE: >>>
+Better and cheaper models come out all the time, and Reparo's agents could otherwise use only those
+it was released with.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_provider.py``:
+  ``test_router_create_accepts_vision_capability``,
+  ``test_router_rates_set_on_create_are_shown_to_every_user``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-089
+TITLE: Change a Model
+STATEMENT: >>>
+When an Administrator changes a Model, the Backend shall store the change.
+<<<
+RATIONALE: >>>
+An API key expires or a price rises, and each agent that uses the Model would have to move to a new
+one.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_provider.py``:
+  ``test_router_admin_patch_patches``,
+  ``test_router_admin_replace_replaces``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-090
+TITLE: Keep API keys in the Backend
+STATEMENT: >>>
+The Backend shall leave the API keys of the Model providers out of everything it returns.
+<<<
+RATIONALE: >>>
+A User who could read one could spend the Process owner's money outside Reparo.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_provider.py``:
+  ``test_router_get_returns_public_fields``,
+  ``test_router_admin_create_does_not_leak_api_key``,
+  ``test_router_admin_update_does_not_leak_api_key``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-091
+TITLE: Refuse half a price
+STATEMENT: >>>
+When an Administrator sets the price of a Model, the Backend shall refuse the price unless it
+covers both the input and the output tokens, and neither is negative.
+<<<
+RATIONALE: >>>
+The cost of a Recovery would come out too low, and nobody would notice.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_provider.py``:
+  ``test_router_writes_reject_lone_or_negative_router_rates``,
+  ``test_router_patch_rejects_leaving_a_lone_router_rate``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-092
+TITLE: Refuse a price its Model provider publishes
+STATEMENT: >>>
+When an Administrator sets the price of a Model whose Model provider publishes its prices, the
+Backend shall refuse the price.
+<<<
+RATIONALE: >>>
+The published price changes, and one set by hand would stay behind.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_provider.py``:
+  ``test_router_patch_rejects_switching_a_priced_router_to_openrouter``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Derives from
+
+[FR]
+UID: FR-093
+TITLE: Delete an unused Model
+STATEMENT: >>>
+When an Administrator deletes a Model that no agent uses, the Backend shall delete it.
+<<<
+RATIONALE: >>>
+Old Models left in the list could be given to a new agent by mistake.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_provider.py``:
+  ``test_router_admin_delete_removes_router``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-094
+TITLE: Keep a used Model
+STATEMENT: >>>
+When an Administrator deletes a Model that an agent uses, the Backend shall refuse.
+<<<
+RATIONALE: >>>
+The agent couldn't run without it, and the next Recovery would fail.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_provider.py``:
+  ``test_router_delete_of_a_router_in_use_keeps_both``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-095
+TITLE: Keep the input its agents need
+STATEMENT: >>>
+When an Administrator takes from a Model a kind of input that one of its agents needs, the Backend
+shall refuse.
+<<<
+RATIONALE: >>>
+An agent that works from screenshots would get none, and act blindly on the application.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_provider.py``:
+  ``test_router_patch_rejects_removing_capability_required_by_agent``,
+  ``test_router_replace_rejects_removing_capability_required_by_agent``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Agents
+
+[FR]
+UID: FR-096
+TITLE: List the agents
+STATEMENT: >>>
+When a User asks for the agents, the Backend shall return the prompt, the Model, the inputs and the
+outputs of each.
+<<<
+RATIONALE: >>>
+A User who finds that an agent did something odd can check what it had been told to do.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agents.py``:
+  ``test_agents_list_allows_any_user``,
+  ``test_agents_get_allows_any_user``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-097
+TITLE: Add an agent
+STATEMENT: >>>
+When an Administrator adds an agent, the Backend shall store it with the prompt, the Model, the
+inputs and the outputs the Administrator gives.
+<<<
+RATIONALE: >>>
+An unusual application can need an agent of its own, such as one that knows its menus.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agents.py``:
+  ``test_agents_admin_create_update_delete``,
+  ``test_agents_create_takes_every_field_type_and_returns_the_definitions``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-098
+TITLE: Change an agent
+STATEMENT: >>>
+When an Administrator changes an agent, the Backend shall store the change.
+<<<
+RATIONALE: >>>
+A prompt that misleads an agent on one application can be corrected the same day.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agents.py``:
+  ``test_agents_admin_create_update_delete``,
+  ``test_agents_patch_sets_and_clears_reasoning_effort``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-099
+TITLE: List the tools
+STATEMENT: >>>
+When a User asks for the tools, the Backend shall return the name and the description of each.
+<<<
+RATIONALE: >>>
+An Administrator can't tell from a name alone what a tool lets an agent do.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_tools.py``:
+  ``test_tools_list_allows_any_user``,
+  ``test_tools_get_allows_any_user``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-100
+TITLE: Choose what an agent can call
+STATEMENT: >>>
+The Backend shall let an Administrator choose the tools and the other agents that an agent can
+call, and how many times in each run of the agent.
+<<<
+RATIONALE: >>>
+An agent that can call too much strays from its work, and one that can call too little can't finish
+it.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-101
+TITLE: Refuse calls over the limit
+STATEMENT: >>>
+When an agent calls a tool or another agent more times than it may, the Backend shall refuse the
+call and let the agent go on.
+<<<
+RATIONALE: >>>
+An agent can repeat a call that doesn't help it, and pay for each.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/database/agents/test_agent_node.py``:
+  ``test_tool_limits_apply``
+- ``tests/unit/agent_tools/test_limit_tool_counts.py``:
+  ``test_intercept_tool_throttles_after_max``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-102
+TITLE: Refuse a Model that lacks an agent's input
+STATEMENT: >>>
+When an Administrator saves an agent with a Model that doesn't take the kinds of input the agent
+needs, the Backend shall refuse.
+<<<
+RATIONALE: >>>
+The Model provider would reject each of its calls, but only once a run depended on it.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agents.py``:
+  ``test_agents_create_rejects_router_missing_required_capability``,
+  ``test_agents_update_rejects_router_missing_required_capability``,
+  ``test_agents_update_rejects_input_type_not_supported_by_router``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-103
+TITLE: Refuse invalid inputs and outputs
+STATEMENT: >>>
+When an Administrator saves an agent, the Backend shall refuse it unless each of its inputs and
+outputs has a name of its own, a type the Backend knows and, if it has a default value, one of that
+type.
+<<<
+RATIONALE: >>>
+The agents of a graph pass data to each other, and one that can't read what it gets ends the
+Recovery.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agents.py``:
+  ``test_agents_reject_a_bad_definition_naming_the_field``
+- ``tests/unit/database/agents/test_specs.py``:
+  ``test_a_type_outside_the_whitelist_is_rejected``,
+  ``test_a_default_must_be_a_value_of_its_type``,
+  ``test_field_names_are_unique_within_an_output_model``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-104
+TITLE: Name the settings an agent doesn't use
+STATEMENT: >>>
+When an Administrator saves an agent with a setting that agents of its type don't use, the Backend
+shall name the setting.
+<<<
+RATIONALE: >>>
+The Administrator would look in vain for its effect.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agents.py``:
+  ``test_a_gui_agent_gets_the_gui_inputs_and_lists_the_fields_it_ignores``,
+  ``test_a_plain_agent_ignores_no_field``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-105
+TITLE: Delete an unused agent
+STATEMENT: >>>
+When an Administrator deletes an agent that has run in no Recovery, and that no graph runs and no
+other agent can call, the Backend shall delete it.
+<<<
+RATIONALE: >>>
+Agents tried out once would pile up among those that recover runs.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agents.py``:
+  ``test_agents_admin_create_update_delete``
+- ``tests/unit/routers/test_agents_in_graphs.py``:
+  ``test_deleting_an_agent_no_graph_uses_still_succeeds``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-106
+TITLE: Keep a used agent
+STATEMENT: >>>
+When an Administrator deletes an agent that has run in a Recovery, that a graph runs or that
+another agent can call, the Backend shall refuse.
+<<<
+RATIONALE: >>>
+Graphs would be left with a gap, and the record of a Recovery with actions nobody can explain.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agents.py``:
+  ``test_agents_delete_of_an_agent_with_traces_keeps_both``,
+  ``test_agents_delete_of_an_enabled_sub_agent_is_refused_naming_its_callers``
+- ``tests/unit/routers/test_agents_in_graphs.py``:
+  ``test_deleting_an_agent_any_graph_uses_is_a_conflict_listing_the_graphs``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-107
+TITLE: Keep enabled graphs valid
+STATEMENT: >>>
+When an Administrator disables or changes an agent so that an enabled graph would no longer be
+valid, the Backend shall refuse, and name the graph.
+<<<
+RATIONALE: >>>
+Someone who corrects an agent for one graph may not know that another runs it too.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agents_in_graphs.py``:
+  ``test_disabling_an_agent_of_an_enabled_graph_is_a_conflict_listing_the_graphs``,
+  ``test_an_output_model_change_that_breaks_a_condition_is_a_conflict``,
+  ``test_removing_an_argument_a_node_maps_is_a_conflict``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Graphs
+
+[FR]
+UID: FR-108
+TITLE: List the graphs
+STATEMENT: >>>
+When a User asks for the graphs, the Backend shall return the steps, the conditions and the limits
+of each.
+<<<
+RATIONALE: >>>
+An Administrator who wants to change how Reparo recovers has to know how it does so today.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agent_graphs.py``:
+  ``test_an_administrator_creates_reads_updates_and_deletes_a_graph``,
+  ``test_reads_require_a_signed_in_user``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-109
+TITLE: Build a graph
+STATEMENT: >>>
+The Backend shall let an Administrator build a graph, with the agent of each step, the conditions
+that lead from one step to the next and the limits of a Recovery.
+<<<
+RATIONALE: >>>
+One agent that does everything is slow and costly, while several can each do a part with the Model
+that suits it.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agent_graphs.py``:
+  ``test_an_administrator_creates_reads_updates_and_deletes_a_graph``,
+  ``test_an_edge_condition_round_trips_and_a_malformed_one_is_rejected``,
+  ``test_one_agent_may_back_several_nodes_with_different_keys``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-110
+TITLE: Keep an unfinished graph
+STATEMENT: >>>
+While a graph is disabled, the Backend shall store changes that leave it invalid.
+<<<
+RATIONALE: >>>
+A graph is built one step at a time, and is invalid until the last.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agent_graphs.py``:
+  ``test_a_draft_accepts_an_invalid_structure_and_enabling_lists_the_violations``,
+  ``test_a_draft_accepts_any_removal``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-111
+TITLE: Refuse to enable an invalid graph
+STATEMENT: >>>
+When an Administrator enables a graph, or changes an enabled one, the Backend shall refuse, and
+name each rule the graph breaks, unless:
+
+- every agent it runs is enabled;
+- it has one first step, which no step leads back to, and every other step can be reached from
+  there;
+- each step gets all the inputs of its agent, whichever steps ran before it;
+- each condition compares an output of the step before it with a value of the same type;
+- at most one step follows another without a condition, and only if no condition is met;
+- it has a limit of steps if any step can run twice;
+- its limit of steps, if it has one, is at most 100.
+<<<
+RATIONALE: >>>
+Each of these mistakes stops a Recovery halfway, or lets it go round in circles.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agent_graphs.py``:
+  ``test_enabling_requires_every_node_agent_to_be_enabled``,
+  ``test_a_graph_needs_an_entry_node``,
+  ``test_the_entry_node_has_no_incoming_edges``,
+  ``test_every_node_is_reachable_from_the_entry``,
+  ``test_an_argument_must_bind``,
+  ``test_an_argument_bound_only_on_one_branch_is_rejected``,
+  ``test_a_condition_compares_a_field_of_the_source_output``,
+  ``test_a_condition_operator_and_value_fit_the_field_type``,
+  ``test_a_node_has_at_most_one_else_edge``,
+  ``test_the_else_edge_is_evaluated_last``,
+  ``test_a_cycle_needs_max_node_executions``,
+  ``test_max_node_executions_has_a_configured_maximum``,
+  ``test_a_new_node_must_keep_an_enabled_graph_valid``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-112
+TITLE: Delete a graph
+STATEMENT: >>>
+When an Administrator deletes a graph, the Backend shall delete it and keep its agents.
+<<<
+RATIONALE: >>>
+Its agents can be running in other graphs.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agent_graphs.py``:
+  ``test_deleting_a_graph_deletes_its_nodes_and_edges``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-113
+TITLE: Choose the Recovery graph
+STATEMENT: >>>
+When an Administrator makes a graph the Recovery graph, the Backend shall recover the runs handed
+over from then on with that graph, and no longer with the one before.
+<<<
+RATIONALE: >>>
+An Administrator can try a new graph while the old one stays ready to take over again.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agent_graphs.py``:
+  ``test_a_graph_created_and_enabled_through_the_api_is_the_one_recoveries_run``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-114
+TITLE: Refuse a Recovery graph that can't recover
+STATEMENT: >>>
+When an Administrator's choice or change would leave an enabled Recovery graph whose agents can't
+act on the application's UI, can't name the Event to continue from or can't say whether the run is
+recovered, the Backend shall refuse.
+<<<
+RATIONALE: >>>
+A graph that lacks one of these runs to its end, and is paid for, without ever recovering a run.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agent_graphs.py``:
+  ``test_a_graph_missing_a_recovery_part_is_flagged_and_cannot_be_the_default``,
+  ``test_a_write_cannot_make_the_default_recovery_graph_unfit``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-115
+TITLE: Say what a graph can be used for
+STATEMENT: >>>
+When a User asks for a graph, the Backend shall say whether the graph can run, and whether it can
+recover runs.
+<<<
+RATIONALE: >>>
+An Administrator can check a graph before they replace one that works.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agent_graphs.py``:
+  ``test_a_graph_with_a_disabled_agent_is_flagged_not_runnable``,
+  ``test_the_flags_of_a_graph_that_can_run_recoveries_are_empty``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-116
+TITLE: Follow the graph
+STATEMENT: >>>
+When a step of a Recovery ends, the Backend shall go on to the first step whose condition the
+outputs of the ended step meet.
+<<<
+RATIONALE: >>>
+Different Failures need different repairs, and only the first steps can tell which one this is.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_agent_graph.py``:
+  ``test_a_satisfied_condition_runs_the_recovery_path``,
+  ``test_of_two_satisfied_edges_only_the_higher_priority_target_runs``,
+  ``test_the_unconditional_edge_runs_when_nothing_else_matches``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-117
+TITLE: Finish a Recovery as it started
+STATEMENT: >>>
+When an Administrator changes the recovery configuration other than by disabling an agent, the
+Backend shall go on with each running Recovery as it was configured when it started.
+<<<
+RATIONALE: >>>
+A Recovery that began with one prompt and ended with another could undo its own work.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``: ``_run_agent_graph`` in ``routers/recovery.py`` loads the graph with its agents,
+Models and tools before the first step, and reads only whether the agents are enabled after that.
+<<<
+VERIFICATION: Inspection
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-118
+TITLE: Stop a disabled agent
+STATEMENT: >>>
+When an Administrator disables an agent during a Recovery that runs its graph, the Backend shall
+end the Recovery as failed before its next step.
+<<<
+RATIONALE: >>>
+An agent that damages business data has to be stopped in every run at once.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_agent_graph.py``:
+  ``test_the_next_node_is_cancelled_once_a_graph_agent_is_disabled_mid_run``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
+UID: FR-119
+TITLE: Offer managing the Models
+STATEMENT: >>>
+The Frontend shall show a User the Models, and let an Administrator add, change and delete them.
+<<<
+RATIONALE: >>>
+An expired API key stops every Recovery until an Administrator replaces it.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-087
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-088
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-089
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-093
+  ROLE: Relies on
+
+[FR]
+UID: FR-120
+TITLE: Offer managing the agents
+STATEMENT: >>>
+The Frontend shall show a User the agents, and let an Administrator add, change and delete them.
+<<<
+RATIONALE: >>>
+Prompts are long texts that get corrected many times.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-096
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-097
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-098
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-099
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-100
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-104
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-105
+  ROLE: Relies on
+
+[FR]
+UID: FR-121
+TITLE: Offer managing the graphs
+STATEMENT: >>>
+The Frontend shall show a User the graphs and what each can be used for, and let an Administrator
+build, change and delete them and choose the Recovery graph.
+<<<
+RATIONALE: >>>
+An Administrator who sees the steps together can tell where a Recovery would go wrong.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-108
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-109
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-112
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-113
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-115
+  ROLE: Relies on
+
+[[/SECTION]]
