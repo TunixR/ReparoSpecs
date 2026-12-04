@@ -1,0 +1,82 @@
+@startuml
+' Class model: Recovery configuration.
+!theme plain
+hide empty members
+hide circle
+skinparam nodesep 70
+skinparam classAttributeIconSize 0
+
+class Graph {
+  name : String
+  description : String
+  enabled : Boolean
+  recoveryGraph : Boolean
+  maxSteps : Integer [0..1]
+  maxDuration : Duration [0..1]
+  maxStepDuration : Duration [0..1]
+}
+class Step {
+  name : String
+  first : Boolean
+  inputSources : String [0..*]
+}
+class Transition {
+  priority : Integer
+  condition : String [0..1]
+}
+class Agent {
+  name : String
+  description : String
+  type : AgentType
+  prompt : String
+  inputs : Field [0..*] {ordered}
+  outputs : Field [0..*] {ordered}
+  reasoningEffort : String [0..1]
+  enabled : Boolean
+}
+class Field <<dataType>> {
+  name : String
+  type : String
+  description : String
+  default : Any [0..1]
+}
+enum AgentType <<enumeration>> {
+  Reasons
+  ActsOnUI
+}
+class Model {
+  name : String
+  address : String
+  apiKey : String
+  inputs : InputKind [1..*]
+  inputPrice : Decimal [0..1]
+  outputPrice : Decimal [0..1]
+}
+enum InputKind <<enumeration>> {
+  Text
+  Image
+}
+class Tool {
+  name : String
+  description : String
+}
+class ToolGrant {
+  maxCalls : Integer [0..1]
+  required : Boolean
+}
+class AgentGrant {
+  maxCalls : Integer [0..1]
+}
+Graph "1" *-- "0..*" Step
+Step "from 1" *-right- "0..*" Transition
+Transition "0..*" -- "to 1" Step
+Step "0..*" --> "1" Agent
+Agent "0..*" --> "1" Model
+Agent "1" *-right- "0..*" ToolGrant
+ToolGrant "0..*" --> "1" Tool
+Agent "caller 1" *-left- "0..*" AgentGrant
+AgentGrant "0..*" --> "called 1" Agent
+Agent .. Field
+Agent .. AgentType
+Model .. InputKind
+@enduml
