@@ -1,0 +1,15 @@
+@startuml
+' Class model: Robot keys.
+!theme plain
+hide empty members
+hide circle
+skinparam classAttributeIconSize 0
+
+class RobotKey {
+  name : String
+  description : String [0..1]
+  key : String
+  enabled : Boolean
+  created : DateTime
+}
+@enduml

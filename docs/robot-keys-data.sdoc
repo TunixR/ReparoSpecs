@@ -1,0 +1,34 @@
+[DOCUMENT]
+TITLE: Robot keys
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TEXT]
+STATEMENT: >>>
+.. image:: _assets/robot-keys-classes.svg
+   :alt: Class diagram of Robot keys
+<<<
+
+[DR]
+UID: DR-003
+TITLE: Robot keys kept as hashes
+STATEMENT: >>>
+The Backend shall store each Robot key only as a one-way hash and its last 4 characters.
+<<<
+RATIONALE: >>>
+Whoever reads the database can't hand runs over to Reparo.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``: ``robot_key_hash`` in ``security/utils.py`` hashes with HMAC-SHA256, and
+``RobotKey`` in ``database/keys/models.py`` stores only its result and the last 4 characters.
+<<<
+VERIFICATION: Inspection
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from

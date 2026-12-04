@@ -1,0 +1,48 @@
+[DOCUMENT]
+TITLE: Robot keys
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[SC]
+UID: SC-004
+TITLE: Decide which Robots may use Reparo
+PRECONDITIONS: >>>
+An Administrator is signed in.
+<<<
+MAIN_FLOW: >>>
+1. The Administrator asks for a Robot key for a Robot, with a name and a description.
+2. The Backend creates the key, and the Frontend shows it in full, this once.
+3. The Administrator gives the key to the Process author, who sets the Robot's Bridge up with it.
+4. The Robot hands over runs with the key, and the Backend accepts them.
+5. The key leaks, or the Robot is retired. The Administrator disables the key.
+6. The Backend refuses the runs the Robot hands over from then on.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- *1a. A User who isn't an Administrator asks for a key.* The Backend refuses.
+- *5a. The Administrator deletes the key.* The Backend deletes it if no run was handed over with
+  it, and refuses otherwise.
+- *6a. The Robot may use Reparo again.* The Administrator enables the key, and the Backend accepts
+  its runs.
+<<<
+POSTCONDITIONS: >>>
+The Robots an Administrator allows can hand over runs, and no others.
+<<<
+SEQUENCE: >>>
+.. image:: _assets/robot-keys-sc-004.svg
+   :alt: Sequence diagram of decide which Robots may use Reparo
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: ACT-07
+  ROLE: Involves
+- TYPE: Parent
+  VALUE: ACT-05
+  ROLE: Involves
+- TYPE: Parent
+  VALUE: ACT-01
+  ROLE: Involves

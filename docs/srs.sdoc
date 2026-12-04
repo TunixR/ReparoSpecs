@@ -33,6 +33,8 @@ Figures:
 3. Sequence diagrams of Accounts and sessions, one in each of [LINK: SC-001], [LINK: SC-002] and
    [LINK: SC-003].
 4. Class diagram of Accounts and sessions, in [LINK: SRS-LOGICAL-DATABASE].
+5. Sequence diagram of Robot keys, in [LINK: SC-004].
+6. Class diagram of Robot keys, in [LINK: SRS-LOGICAL-DATABASE].
 
 Tables:
 
@@ -415,6 +417,9 @@ no subsystem specifies yet (see [LINK: SRS-APPORTIONING]).
 [DOCUMENT_FROM_FILE]
 FILE: accounts-scenarios.sdoc
 
+[DOCUMENT_FROM_FILE]
+FILE: robot-keys-scenarios.sdoc
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -554,7 +559,7 @@ specification adds its own terms:
 - **Implemented**, **Not implemented**: the two values of a requirement's ``Status``. Implemented
   means every Part the requirement names does it today.
 - **Session**: the time after a User signs in during which the Backend answers calls as that User's.
-- **Enabled**, **disabled**: whether a User may use Reparo.
+- **Enabled**, **disabled**: whether a User may use Reparo, or a Robot may use it with a Robot key.
 - **Reserved to Administrators**: said of a request that a requirement has the Backend carry out when
   an Administrator makes it.
 - **Robot key**: the credential an Administrator issues to let a Robot hand runs over to Reparo.
@@ -670,6 +675,9 @@ The functional requirements (``FR``), one section per subsystem (see
 [DOCUMENT_FROM_FILE]
 FILE: accounts-functions.sdoc
 
+[DOCUMENT_FROM_FILE]
+FILE: robot-keys-functions.sdoc
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -710,6 +718,9 @@ and the data requirements (``DR``) that state the rules the diagrams can't show.
 
 [DOCUMENT_FROM_FILE]
 FILE: accounts-data.sdoc
+
+[DOCUMENT_FROM_FILE]
+FILE: robot-keys-data.sdoc
 
 [[/SECTION]]
 
@@ -806,6 +817,9 @@ is the requirements verification table for test. Its requirements table shows ea
 
 [DOCUMENT_FROM_FILE]
 FILE: accounts-tests.sdoc
+
+[DOCUMENT_FROM_FILE]
+FILE: robot-keys-tests.sdoc
 
 [[SECTION]]
 TITLE: Logical database

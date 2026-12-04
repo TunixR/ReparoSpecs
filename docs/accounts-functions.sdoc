@@ -198,12 +198,17 @@ EVIDENCE: >>>
 
 - ``tests/unit/middlewares/test_auth.py``: ``test_require_admin_blocks_non_admin``
 - ``tests/unit/routers/test_auth.py``: ``test_update_current_user_cannot_change_role``
+- ``tests/unit/routers/test_robot_keys.py``: ``test_robot_keys_create_requires_admin``,
+  ``test_robot_keys_toggle_requires_admin``, ``test_robot_keys_delete_requires_admin``
 <<<
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
 - TYPE: Parent
   VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-004
   ROLE: Realises
 - TYPE: Parent
   VALUE: SN-17
@@ -288,6 +293,9 @@ RELATIONS:
   VALUE: SC-003
   ROLE: Realises
 - TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
   VALUE: SN-17
   ROLE: Derives from
 - TYPE: Parent
@@ -307,6 +315,9 @@ RELATIONS:
   ROLE: Relies on
 - TYPE: Parent
   VALUE: FR-027
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-037
   ROLE: Relies on
 - TYPE: Parent
   VALUE: DR-001
