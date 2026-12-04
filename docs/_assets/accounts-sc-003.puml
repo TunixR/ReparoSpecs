@@ -1,0 +1,32 @@
+@startuml
+' SC-003, Manage who uses Reparo.
+!theme plain
+hide footbox
+actor Administrator
+participant Frontend
+participant Backend
+
+Administrator -> Frontend : open the Users
+Frontend -> Backend : get the Users
+Backend --> Frontend : Users
+Frontend --> Administrator : Users
+loop for each change
+  alt add a User
+    Administrator -> Frontend : username, password, role
+    Frontend -> Backend : add User
+  else change a User
+    Administrator -> Frontend : new username, password, role or enabled state
+    Frontend -> Backend : change User
+  else delete a User
+    Administrator -> Frontend : delete
+    Frontend -> Backend : delete User
+  end
+  alt accepted
+    Backend --> Frontend : done
+    Frontend --> Administrator : done
+  else refused
+    Backend --> Frontend : refused, with the reason
+    Frontend --> Administrator : the reason
+  end
+end
+@enduml

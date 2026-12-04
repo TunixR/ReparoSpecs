@@ -1,0 +1,719 @@
+[DOCUMENT]
+TITLE: Accounts and sessions
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[[SECTION]]
+TITLE: Sessions
+
+[FR]
+UID: FR-001
+TITLE: Open a session at sign-in
+STATEMENT: >>>
+When a sign-in gives the username and password of an enabled User, the Backend shall open a session
+for that User.
+<<<
+RATIONALE: >>>
+A session tells the Backend which User it is answering, so that people needn't give their password
+with each call.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_login_success``
+- ``tests/unit/middlewares/test_auth.py``: ``test_get_current_user_valid_token``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-002
+TITLE: Refuse any other sign-in
+STATEMENT: >>>
+When a sign-in doesn't give the username and password of an enabled User, the Backend shall refuse
+the sign-in.
+<<<
+RATIONALE: >>>
+A User who signs in can see the records of Recoveries.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_login_invalid_username``,
+  ``test_login_invalid_password``, ``test_login_disabled_user``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-003
+TITLE: Keep usernames secret at sign-in
+STATEMENT: >>>
+When a sign-in gives an unknown username, the Backend shall give the same reason for refusing it as
+for a wrong password.
+<<<
+RATIONALE: >>>
+Different reasons would tell a stranger which usernames exist, and so which passwords to guess.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_login_invalid_username``,
+  ``test_login_invalid_password``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-004
+TITLE: Refuse calls outside a session
+STATEMENT: >>>
+The Backend shall refuse a call to its HTTP API, other than a sign-in or a sign-out, made outside
+an open session of an enabled User.
+<<<
+RATIONALE: >>>
+Everything the HTTP API returns or changes is for Users only. Disabling a User takes effect at
+once, even in a session already open.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/middlewares/test_auth.py``: ``test_get_current_user_invalid_token``,
+  ``test_get_current_user_invalid_session``, ``test_get_current_user_expired_session``,
+  ``test_get_current_user_disabled_user``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-005
+TITLE: End a session at sign-out
+STATEMENT: >>>
+When a User signs out, the Backend shall end the session.
+<<<
+RATIONALE: >>>
+Someone who later uses the same browser, or who copied what identifies the session, can't carry on
+as that User.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_logout_success``
+- ``tests/unit/middlewares/test_auth.py``: ``test_get_current_user_invalid_session``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-006
+TITLE: End a session within a day
+STATEMENT: >>>
+The Backend shall end each session at most 24 hours after it opens.
+<<<
+RATIONALE: >>>
+A session nobody signed out of would otherwise let whoever finds it reach the records.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/middlewares/test_auth.py``: ``test_get_current_user_expired_session``
+
+No code test covers the 24 hours themselves; ``login`` in ``routers/auth.py`` sets them.
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-007
+TITLE: Keep Administrators' requests to Administrators
+STATEMENT: >>>
+When a User who isn't an Administrator makes a request reserved to Administrators, the Backend
+shall refuse the request.
+<<<
+RATIONALE: >>>
+Otherwise any User could let others in, or make themselves an Administrator.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/middlewares/test_auth.py``: ``test_require_admin_blocks_non_admin``
+- ``tests/unit/routers/test_auth.py``: ``test_update_current_user_cannot_change_role``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-008
+TITLE: Ask people to sign in
+STATEMENT: >>>
+While nobody is signed in, the Frontend shall ask for a username and a password.
+<<<
+RATIONALE: >>>
+People sign in through the Frontend. A session can end while someone is working, and they need a
+way back in.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Demonstration
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-009
+TITLE: Offer signing out
+STATEMENT: >>>
+While a User is signed in, the Frontend shall offer to sign them out.
+<<<
+RATIONALE: >>>
+Only the User knows when they are done at a shared computer.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Demonstration
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-010
+TITLE: Show why a request was refused
+STATEMENT: >>>
+When the Backend refuses a User's request, the Frontend shall show the reason the Backend gives.
+<<<
+RATIONALE: >>>
+The reason tells the User what to change, such as a password that is too short.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Demonstration
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Own account
+
+[FR]
+UID: FR-011
+TITLE: Show a User their own account
+STATEMENT: >>>
+When a User asks for their own account, the Backend shall return their username and role.
+<<<
+RATIONALE: >>>
+A person may have more than one account, and needs to know which one they are using and what it
+allows.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_get_current_user_info_success``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-012
+TITLE: Change one's own username
+STATEMENT: >>>
+When a User gives themselves a new username, the Backend shall change their username to it.
+<<<
+RATIONALE: >>>
+A username that no longer matches the person hides who has access.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_update_current_user_username``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-013
+TITLE: Change one's own password
+STATEMENT: >>>
+When a User gives their current password and a new one, the Backend shall change their password to
+the new one.
+<<<
+RATIONALE: >>>
+The Administrator who added the User knows their first password, and any password can leak.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_change_own_password_success``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-014
+TITLE: Ask for the current password
+STATEMENT: >>>
+When a request to change one's own password doesn't give the right current password, the Backend
+shall refuse the change.
+<<<
+RATIONALE: >>>
+Someone who finds a session open could otherwise take the account over.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_change_own_password_wrong_current``,
+  ``test_change_own_password_missing_current``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-015
+TITLE: Delete one's own account
+STATEMENT: >>>
+When a User deletes their own account, the Backend shall delete that User.
+<<<
+RATIONALE: >>>
+An account nobody uses is one more way to reach the records.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_delete_current_user_success``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-016
+TITLE: Refuse short passwords
+STATEMENT: >>>
+When someone sets a User's password to one of fewer than 8 characters, the Backend shall refuse the
+password.
+<<<
+RATIONALE: >>>
+Short passwords are easily guessed.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/database/auth/test_user_model.py``:
+  ``test_user_create_schema_validation_password_too_short``,
+  ``test_user_password_change_schema_validation``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-017
+TITLE: Offer changes to one's own account
+STATEMENT: >>>
+The Frontend shall offer a User each change the Backend lets them make to their own account.
+<<<
+RATIONALE: >>>
+People use Reparo only through the Frontend.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Demonstration
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Users
+
+[FR]
+UID: FR-018
+TITLE: Add a User
+STATEMENT: >>>
+When an Administrator adds a User, the Backend shall create the User with the username, password
+and role the Administrator gives.
+<<<
+RATIONALE: >>>
+Nobody can sign themselves up: an Administrator decides who uses Reparo.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_create_user_success``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-019
+TITLE: List the Users
+STATEMENT: >>>
+When an Administrator asks for the Users, the Backend shall return the username, the role and the
+enabled state of each User.
+<<<
+RATIONALE: >>>
+An Administrator can't decide who keeps access without seeing who has it.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_list_users_success``, ``test_get_user_success``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-020
+TITLE: Find Users
+STATEMENT: >>>
+When an Administrator searches the Users by part of a username, by enabled state or by both, the
+Backend shall return only the Users that match.
+<<<
+RATIONALE: >>>
+An Administrator looks for one person's account, or checks which accounts are still enabled.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_search_users_by_username``,
+  ``test_search_users_by_enabled``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-021
+TITLE: Change a User's username
+STATEMENT: >>>
+When an Administrator gives a User a new username, the Backend shall change the User's username to
+it.
+<<<
+RATIONALE: >>>
+A username that no longer matches the person hides who has access.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_update_user_username``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-022
+TITLE: Change a User's role
+STATEMENT: >>>
+When an Administrator gives a User another role, the Backend shall change the User's role to it.
+<<<
+RATIONALE: >>>
+What a person is responsible for changes while their account stays.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``: ``update_user`` in ``routers/auth.py``. No code test covers it yet.
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-023
+TITLE: Disable a User
+STATEMENT: >>>
+When an Administrator disables a User, the Backend shall keep the User disabled until an
+Administrator enables them again.
+<<<
+RATIONALE: >>>
+Access can be withdrawn at once, and given back without creating the account again.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_disable_user_success``, ``test_enable_user_success``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-024
+TITLE: Set a User's password
+STATEMENT: >>>
+When an Administrator gives a User a new password, the Backend shall change the User's password to
+it.
+<<<
+RATIONALE: >>>
+A User who forgot their password can't sign in to change it.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_change_user_password_as_admin``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-025
+TITLE: Delete a User
+STATEMENT: >>>
+When an Administrator deletes a User, the Backend shall delete that User.
+<<<
+RATIONALE: >>>
+An account nobody uses is one more way to reach the records.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_delete_user_success``,
+  ``test_delete_user_with_sessions_success``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-026
+TITLE: Offer managing the Users
+STATEMENT: >>>
+The Frontend shall offer an Administrator each request about Users that is reserved to
+Administrators.
+<<<
+RATIONALE: >>>
+People use Reparo only through the Frontend.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Demonstration
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[[/SECTION]]

@@ -10,7 +10,7 @@ TITLE: Revision notice
 
 [TEXT]
 STATEMENT: >>>
-Version 0.1, draft of 3 December 2026, not yet released. The git history of
+Version 0.1, draft of 4 December 2026, not yet released. The git history of
 ``TunixR/ReparoSpecs`` is the revision record of this specification and of each view and diagram in
 it: every change goes through a reviewed pull request, and a requirement's ``Review`` shows whether
 it has been accepted.
@@ -30,6 +30,9 @@ Figures:
 
 1. C4 system context diagram of Reparo, in [LINK: VIEW-CONTEXT].
 2. C4 container diagram of Reparo, in [LINK: VIEW-CONTAINERS].
+3. Sequence diagrams of Accounts and sessions, one in each of [LINK: SC-001], [LINK: SC-002] and
+   [LINK: SC-003].
+4. Class diagram of Accounts and sessions, in [LINK: SRS-LOGICAL-DATABASE].
 
 Tables:
 
@@ -409,6 +412,9 @@ Analysing failures across Recoveries, and reproducing a Recovery that worked, ar
 no subsystem specifies yet (see [LINK: SRS-APPORTIONING]).
 <<<
 
+[DOCUMENT_FROM_FILE]
+FILE: accounts-scenarios.sdoc
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -547,6 +553,10 @@ specification adds its own terms:
   [LINK: STRS-STAKEHOLDERS].
 - **Implemented**, **Not implemented**: the two values of a requirement's ``Status``. Implemented
   means every Part the requirement names does it today.
+- **Session**: the time after a User signs in during which the Backend answers calls as that User's.
+- **Enabled**, **disabled**: whether a User may use Reparo.
+- **Reserved to Administrators**: said of a request that a requirement has the Backend carry out when
+  an Administrator makes it.
 - **Robot key**: the credential an Administrator issues to let a Robot hand runs over to Reparo.
 - **Recovery configuration**: the agents that recover failures, the graphs that chain them, their
   tools and their model providers.
@@ -657,6 +667,9 @@ The functional requirements (``FR``), one section per subsystem (see
 [LINK: SRS-PRODUCT-FUNCTIONS]). Each realises at least one operational scenario.
 <<<
 
+[DOCUMENT_FROM_FILE]
+FILE: accounts-functions.sdoc
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -694,6 +707,9 @@ STATEMENT: >>>
 The class model of the information Reparo keeps, as an overview and one diagram per subsystem,
 and the data requirements (``DR``) that state the rules the diagrams can't show.
 <<<
+
+[DOCUMENT_FROM_FILE]
+FILE: accounts-data.sdoc
 
 [[/SECTION]]
 
@@ -787,6 +803,35 @@ StrictDoc's traceability matrix of requirements against test cases, generated wi
 is the requirements verification table for test. Its requirements table shows each requirement's
 ``Verification method``, the plan for every method.
 <<<
+
+[DOCUMENT_FROM_FILE]
+FILE: accounts-tests.sdoc
+
+[[SECTION]]
+TITLE: Logical database
+
+[TC]
+UID: TC-025
+TITLE: Username already taken
+OBJECTIVE: >>>
+Show that two Users can't have the same username.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Two other Users exist.
+<<<
+INPUTS: >>>
+1. The Administrator adds a User with the first User's username.
+2. The Administrator gives the second User the first User's username.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses both, and the Users stay as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DR-001
+  ROLE: Verifies
+
+[[/SECTION]]
 
 [[/SECTION]]
 

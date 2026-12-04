@@ -1,0 +1,499 @@
+[DOCUMENT]
+TITLE: Accounts and sessions
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TC]
+UID: TC-001
+TITLE: Sign in
+OBJECTIVE: >>>
+Show that a User can sign in and work in Reparo.
+<<<
+PRECONDITIONS: >>>
+An enabled User exists.
+<<<
+INPUTS: >>>
+1. Someone signs in with the User's username and password.
+2. The User asks for their own account.
+<<<
+EXPECTED_RESULTS: >>>
+- The Backend accepts the sign-in.
+- The Backend returns the User's account.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-001
+  ROLE: Verifies
+
+[TC]
+UID: TC-002
+TITLE: Wrong username or password
+OBJECTIVE: >>>
+Show that a wrong username and a wrong password are refused, for the same reason.
+<<<
+PRECONDITIONS: >>>
+An enabled User exists.
+<<<
+INPUTS: >>>
+1. Someone signs in with a username no User has.
+2. Someone signs in with the User's username and a wrong password.
+<<<
+EXPECTED_RESULTS: >>>
+- The Backend refuses both sign-ins.
+- It gives the same reason for both.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-002
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-003
+  ROLE: Verifies
+
+[TC]
+UID: TC-003
+TITLE: Disabled User signs in
+OBJECTIVE: >>>
+Show that a disabled User can't sign in.
+<<<
+PRECONDITIONS: >>>
+A disabled User exists.
+<<<
+INPUTS: >>>
+Someone signs in with the User's username and password.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the sign-in.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-002
+  ROLE: Verifies
+
+[TC]
+UID: TC-004
+TITLE: Call without a session
+OBJECTIVE: >>>
+Show that the HTTP API answers nobody outside a session.
+<<<
+PRECONDITIONS: >>>
+Nobody is signed in.
+<<<
+INPUTS: >>>
+Someone asks for a User's own account.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the call.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-004
+  ROLE: Verifies
+
+[TC]
+UID: TC-005
+TITLE: User disabled during a session
+OBJECTIVE: >>>
+Show that disabling a User stops a session already open.
+<<<
+PRECONDITIONS: >>>
+A User is signed in, and is then disabled.
+<<<
+INPUTS: >>>
+The User asks for their own account.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the call.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-004
+  ROLE: Verifies
+
+[TC]
+UID: TC-006
+TITLE: Sign out
+OBJECTIVE: >>>
+Show that a session can't be used after signing out.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+1. The User signs out.
+2. Someone makes a call in the same session.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the call.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-005
+  ROLE: Verifies
+
+[TC]
+UID: TC-007
+TITLE: Session a day old
+OBJECTIVE: >>>
+Show that a session ends on its own.
+<<<
+PRECONDITIONS: >>>
+A User signed in 24 hours ago and hasn't signed out.
+<<<
+INPUTS: >>>
+The User makes a call in that session.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the call.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-006
+  ROLE: Verifies
+
+[TC]
+UID: TC-008
+TITLE: User tries to manage Users
+OBJECTIVE: >>>
+Show that managing Users is reserved to Administrators.
+<<<
+PRECONDITIONS: >>>
+A User who isn't an Administrator is signed in. Another User exists.
+<<<
+INPUTS: >>>
+The User asks to list the Users, to add a User, and to change and delete the other User.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses each request, and the Users stay as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-007
+  ROLE: Verifies
+
+[TC]
+UID: TC-009
+TITLE: User tries to become an Administrator
+OBJECTIVE: >>>
+Show that a User can't give themselves the Administrator role.
+<<<
+PRECONDITIONS: >>>
+A User who isn't an Administrator is signed in.
+<<<
+INPUTS: >>>
+The User asks to change their own role to Administrator.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the request, and the User's role stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-007
+  ROLE: Verifies
+
+[TC]
+UID: TC-010
+TITLE: See one's own account
+OBJECTIVE: >>>
+Show that a User can see their own account.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User asks for their own account.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend returns that User's username and role.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-011
+  ROLE: Verifies
+
+[TC]
+UID: TC-011
+TITLE: Change one's own username
+OBJECTIVE: >>>
+Show that a User can change their username.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User gives themselves a username no other User has.
+<<<
+EXPECTED_RESULTS: >>>
+The User has the new username.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-012
+  ROLE: Verifies
+
+[TC]
+UID: TC-012
+TITLE: Change one's own password
+OBJECTIVE: >>>
+Show that a User can change their password.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+1. The User gives their current password and a new one.
+2. The User signs in with the new password.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend accepts the change and the sign-in.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-013
+  ROLE: Verifies
+
+[TC]
+UID: TC-013
+TITLE: Change one's own password without the current one
+OBJECTIVE: >>>
+Show that a User's password can't be changed by someone who doesn't know it.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+1. The User asks for a new password without giving the current one.
+2. The User asks for a new password, giving a wrong current one.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses both changes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-014
+  ROLE: Verifies
+
+[TC]
+UID: TC-014
+TITLE: Delete one's own account
+OBJECTIVE: >>>
+Show that a User can delete their account.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User deletes their own account.
+<<<
+EXPECTED_RESULTS: >>>
+The User no longer exists.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-015
+  ROLE: Verifies
+
+[TC]
+UID: TC-015
+TITLE: Short password
+OBJECTIVE: >>>
+Show that a password of fewer than 8 characters is refused.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Another User exists.
+<<<
+INPUTS: >>>
+1. The Administrator adds a User with a password of 7 characters.
+2. The Administrator gives the other User a password of 7 characters.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses both, and adds no User.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-016
+  ROLE: Verifies
+
+[TC]
+UID: TC-016
+TITLE: Add a User
+OBJECTIVE: >>>
+Show that an Administrator can add a User.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in.
+<<<
+INPUTS: >>>
+The Administrator adds a User with a username no other User has, a password and a role.
+<<<
+EXPECTED_RESULTS: >>>
+The User exists, with that username and role.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-018
+  ROLE: Verifies
+
+[TC]
+UID: TC-017
+TITLE: List the Users
+OBJECTIVE: >>>
+Show that an Administrator can see every User.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Two other Users exist.
+<<<
+INPUTS: >>>
+The Administrator asks for the Users.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend returns the three Users, each with its username, role and enabled state.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-019
+  ROLE: Verifies
+
+[TC]
+UID: TC-018
+TITLE: Find Users by username
+OBJECTIVE: >>>
+Show that an Administrator can find a User by part of the username.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Users ``alice`` and ``bob`` exist.
+<<<
+INPUTS: >>>
+The Administrator searches for ``ali``.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend returns ``alice`` and not ``bob``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-020
+  ROLE: Verifies
+
+[TC]
+UID: TC-019
+TITLE: Find Users by enabled state
+OBJECTIVE: >>>
+Show that an Administrator can find the disabled Users.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. An enabled and a disabled User exist.
+<<<
+INPUTS: >>>
+The Administrator searches for disabled Users.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend returns the disabled User and no enabled one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-020
+  ROLE: Verifies
+
+[TC]
+UID: TC-020
+TITLE: Change a User's username
+OBJECTIVE: >>>
+Show that an Administrator can change a User's username.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Another User exists.
+<<<
+INPUTS: >>>
+The Administrator gives the other User a username no User has.
+<<<
+EXPECTED_RESULTS: >>>
+The other User has the new username.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-021
+  ROLE: Verifies
+
+[TC]
+UID: TC-021
+TITLE: Change a User's role
+OBJECTIVE: >>>
+Show that an Administrator can make a User an Administrator.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Another User exists.
+<<<
+INPUTS: >>>
+The Administrator gives the other User the Administrator role.
+<<<
+EXPECTED_RESULTS: >>>
+The other User is an Administrator.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-022
+  ROLE: Verifies
+
+[TC]
+UID: TC-022
+TITLE: Disable and enable a User
+OBJECTIVE: >>>
+Show that an Administrator can withdraw a User's access and give it back.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Another User exists.
+<<<
+INPUTS: >>>
+1. The Administrator disables the other User.
+2. The Administrator enables them again.
+<<<
+EXPECTED_RESULTS: >>>
+The other User is disabled after the first step and enabled after the second.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-023
+  ROLE: Verifies
+
+[TC]
+UID: TC-023
+TITLE: Set a User's password
+OBJECTIVE: >>>
+Show that an Administrator can give a User a new password.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Another User exists.
+<<<
+INPUTS: >>>
+1. The Administrator gives the other User a new password.
+2. The other User signs in with it.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend accepts the change and the sign-in.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-024
+  ROLE: Verifies
+
+[TC]
+UID: TC-024
+TITLE: Delete a User
+OBJECTIVE: >>>
+Show that an Administrator can delete a User who is signed in.
+<<<
+PRECONDITIONS: >>>
+An Administrator and another User are signed in.
+<<<
+INPUTS: >>>
+The Administrator deletes the other User.
+<<<
+EXPECTED_RESULTS: >>>
+The other User no longer exists.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-025
+  ROLE: Verifies

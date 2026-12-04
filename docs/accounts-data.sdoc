@@ -1,0 +1,58 @@
+[DOCUMENT]
+TITLE: Accounts and sessions
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TEXT]
+STATEMENT: >>>
+.. image:: _assets/accounts-classes.svg
+   :alt: Class diagram of Accounts and sessions
+<<<
+
+[DR]
+UID: DR-001
+TITLE: Unique usernames
+STATEMENT: >>>
+The Backend shall keep each username unique among the Users.
+<<<
+RATIONALE: >>>
+A username identifies one person at sign-in.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_auth.py``: ``test_create_user_duplicate_username``,
+  ``test_update_user_to_duplicate_username``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[DR]
+UID: DR-002
+TITLE: Passwords kept as hashes
+STATEMENT: >>>
+The Backend shall store each User's password only as a salted one-way hash.
+<<<
+RATIONALE: >>>
+Whoever reads the database can't sign in as a User, nor try their password elsewhere.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``: ``hash_password`` in ``security/utils.py`` hashes with bcrypt, and
+``routers/auth.py`` stores only its result.
+<<<
+VERIFICATION: Inspection
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from

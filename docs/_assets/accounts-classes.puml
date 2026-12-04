@@ -1,0 +1,27 @@
+@startuml
+' Class model: Accounts and sessions.
+!theme plain
+hide empty members
+hide circle
+skinparam nodesep 70
+skinparam classAttributeIconSize 0
+
+class User {
+  username : String
+  password : String
+  enabled : Boolean
+  role : Role
+  created : DateTime
+  updated : DateTime
+}
+class Session {
+  opened : DateTime
+  ends : DateTime
+}
+enum Role <<enumeration>> {
+  User
+  Administrator
+}
+User "1" *-right- "0..*" Session
+User -[hidden]left- Role
+@enduml
