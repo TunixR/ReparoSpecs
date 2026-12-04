@@ -308,10 +308,10 @@ RELATIONS:
 
 [FR]
 UID: FR-051
-TITLE: Refuse runs without an enabled graph
+TITLE: Refuse runs without a Recovery graph
 STATEMENT: >>>
-While no graph is enabled for Recoveries, the Backend shall refuse each run a Robot hands over,
-with the reason.
+While there is no enabled Recovery graph, the Backend shall refuse each run a Robot hands over, with
+the reason.
 <<<
 RATIONALE: >>>
 There are no agents to recover the run with, and the Process would wait for nothing.
@@ -399,7 +399,7 @@ RELATIONS:
 UID: FR-054
 TITLE: Recover an accepted run
 STATEMENT: >>>
-When the Backend accepts a run, the Backend shall run the agents of the enabled graph to recover
+When the Backend accepts a run, the Backend shall run the agents of the Recovery graph to recover
 it.
 <<<
 RATIONALE: >>>

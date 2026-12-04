@@ -200,6 +200,12 @@ EVIDENCE: >>>
 - ``tests/unit/routers/test_auth.py``: ``test_update_current_user_cannot_change_role``
 - ``tests/unit/routers/test_robot_keys.py``: ``test_robot_keys_create_requires_admin``,
   ``test_robot_keys_toggle_requires_admin``, ``test_robot_keys_delete_requires_admin``
+- ``tests/unit/routers/test_provider.py``: ``test_router_create_requires_admin``,
+  ``test_router_update_requires_admin``, ``test_router_delete_requires_admin``
+- ``tests/unit/routers/test_agents.py``: ``test_agents_create_requires_admin``,
+  ``test_agents_update_requires_admin``, ``test_agents_delete_requires_admin``
+- ``tests/unit/routers/test_agent_graphs.py``:
+  ``test_writes_are_rejected_for_non_administrators``
 <<<
 VERIFICATION: Test
 REVIEW: Proposed
@@ -209,6 +215,12 @@ RELATIONS:
   ROLE: Realises
 - TYPE: Parent
   VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-009
   ROLE: Realises
 - TYPE: Parent
   VALUE: SN-17
@@ -295,6 +307,12 @@ RELATIONS:
   VALUE: SC-004
   ROLE: Realises
 - TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
   VALUE: SN-17
   ROLE: Derives from
 - TYPE: Parent
@@ -319,7 +337,40 @@ RELATIONS:
   VALUE: FR-037
   ROLE: Relies on
 - TYPE: Parent
+  VALUE: FR-091
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-092
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-094
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-095
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-102
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-103
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-106
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-107
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-114
+  ROLE: Relies on
+- TYPE: Parent
   VALUE: DR-001
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: DR-005
   ROLE: Relies on
 
 [FR]

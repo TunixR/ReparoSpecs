@@ -1,0 +1,83 @@
+[DOCUMENT]
+TITLE: Recovery configuration
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[SC]
+UID: SC-008
+TITLE: Set up an agent
+PRECONDITIONS: >>>
+An Administrator is signed in.
+<<<
+MAIN_FLOW: >>>
+1. The Administrator adds a Model, with its Model provider and the API key to call it with.
+2. The Backend stores the Model.
+3. The Administrator adds an agent, with its prompt, its inputs and outputs, and the Model.
+4. The Backend checks the agent and stores it.
+5. The Administrator chooses the tools and the other agents it can call.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- *1a. A User who isn't an Administrator adds a Model or an agent.* The Backend refuses.
+- *3a. The agent exists already.* The Administrator changes it. The Backend refuses a change that
+  breaks an enabled graph, and names the graph.
+- *3b. The Administrator deletes an agent or a Model.* The Backend deletes it if it is unused, and
+  refuses otherwise.
+- *4a. The agent couldn't run.* The Backend refuses it, and says what is wrong.
+<<<
+POSTCONDITIONS: >>>
+A graph can run the agent.
+<<<
+SEQUENCE: >>>
+.. image:: _assets/recovery-config-sc-008.svg
+   :alt: Sequence diagram of set up an agent
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: ACT-07
+  ROLE: Involves
+
+[SC]
+UID: SC-009
+TITLE: Change how Reparo recovers
+PRECONDITIONS: >>>
+An Administrator is signed in. The agents exist.
+<<<
+MAIN_FLOW: >>>
+1. The Administrator builds a graph from the agents, step by step.
+2. The Administrator enables the graph.
+3. The Backend checks that the graph is valid, and enables it.
+4. The Administrator makes it the Recovery graph.
+5. The Backend checks that the graph can recover runs, and recovers the next runs with it.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- *3a. The graph isn't valid.* The Backend refuses, and names each rule it breaks.
+- *5a. The graph can't recover runs.* The Backend refuses, and says what it lacks.
+- *5b. A Recovery is running.* It goes on with the graph it started with.
+- *5c. An agent does damage.* The Administrator disables the Recovery graph and the agent. The
+  Backend ends the Recoveries that run the graph.
+<<<
+POSTCONDITIONS: >>>
+The runs handed over from then on are recovered as the Administrator decided.
+<<<
+SEQUENCE: >>>
+.. image:: _assets/recovery-config-sc-009.svg
+   :alt: Sequence diagram of change how Reparo recovers
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: ACT-07
+  ROLE: Involves
