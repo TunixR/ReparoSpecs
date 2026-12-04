@@ -1,0 +1,32 @@
+[DOCUMENT]
+TITLE: Recovery
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TEXT]
+STATEMENT: >>>
+.. image:: _assets/recovery-classes.svg
+   :alt: Class diagram of Recovery
+<<<
+
+[DR]
+UID: DR-004
+TITLE: Run outcomes not reported yet
+STATEMENT: >>>
+The Backend shall keep a Recovery whose Run outcome hasn't been reported apart from one whose run
+was reported not to complete.
+<<<
+RATIONALE: >>>
+A Robot can stop before it reports. Counted as a failed run, it would make Reparo look worse than
+it is.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Derives from

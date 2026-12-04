@@ -1,0 +1,40 @@
+@startuml
+' SC-006, Recover a run.
+!theme plain
+hide footbox
+participant Robot
+participant Bridge
+participant Backend
+participant "Model provider" as models
+
+Robot -> Bridge : UI failure
+Bridge -> Backend : run, Robot key
+alt accepted
+  Backend -> Backend : record Recovery
+  loop until the Process can continue
+    Backend -> Bridge : ask for Observation
+    Bridge --> Backend : Observation
+    Backend -> models : Observation
+    models --> Backend : Recovery action
+    Backend -> Bridge : Recovery action
+    Bridge -> Robot : act on the UI
+    Robot --> Bridge : done or failed
+    Bridge --> Backend : done, or why it failed
+  end
+  alt the Recovery succeeds
+    Backend --> Bridge : Event to continue from, Variables
+    Bridge -> Robot : resume at that Event
+    Robot --> Bridge : end of the Process
+    Bridge -> Robot : Completion checks
+    Robot --> Bridge : met or not met
+  else it fails
+    Backend --> Bridge : failed, with the reason
+    Bridge --> Robot : Failure, with the reason
+  end
+  Bridge -> Backend : Run outcome
+  Backend --> Bridge : recorded
+else refused
+  Backend --> Bridge : refused, with the reason
+  Bridge --> Robot : Failure, with the reason
+end
+@enduml

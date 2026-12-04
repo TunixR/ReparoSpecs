@@ -1,0 +1,15 @@
+@startuml
+' SC-007, End a Recovery early.
+!theme plain
+hide footbox
+participant Robot
+participant Bridge
+participant Backend
+
+Backend -> Bridge : Recovery action
+Robot -> Bridge : end the Recovery, with the reason
+Bridge -> Backend : Recovery over, with the reason
+Backend -> Backend : stop the agents
+Backend -> Backend : record the Recovery as failed
+Bridge --> Robot : Failure, with the reason
+@enduml

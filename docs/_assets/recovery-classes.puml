@@ -1,0 +1,53 @@
+@startuml
+' Class model: Recovery.
+!theme plain
+hide empty members
+hide circle
+skinparam nodesep 70
+skinparam classAttributeIconSize 0
+
+class RobotKey
+class Recovery {
+  processName : String
+  platform : String
+  os : String
+  processModel : String
+  modalities : Modality [1..*] {ordered}
+  textTargeting : Boolean
+  started : DateTime
+  ended : DateTime [0..1]
+  claimedSuccess : Boolean [0..1]
+  runCompleted : Boolean [0..1]
+  endedByRobot : String [0..1]
+}
+abstract class EventPerformance {
+  caseId : String
+  eventId : String [0..1]
+  name : String
+  activity : String
+  application : String [0..1]
+  action : String
+  input : String [0..1]
+}
+class LoggedEvent {
+  target : String [0..1]
+  group : String [0..1]
+  performed : DateTime
+  stateBefore : String [0..1]
+  stateAfter : String [0..1]
+}
+class ErroredActivity {
+  errorCode : String
+  errorDescription : String
+}
+class Variable {
+  name : String
+  value : Any
+}
+RobotKey "1" -right- "0..*" Recovery
+Recovery "1" *-right- "0..*" Variable
+Recovery "1" *-- "0..* {ordered}" LoggedEvent
+Recovery "1" *-- "1" ErroredActivity
+LoggedEvent --|> EventPerformance
+ErroredActivity --|> EventPerformance
+@enduml
