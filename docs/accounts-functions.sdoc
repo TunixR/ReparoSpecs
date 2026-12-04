@@ -221,7 +221,7 @@ way back in.
 <<<
 PARTS: Frontend
 STATUS: Not implemented
-VERIFICATION: Demonstration
+VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
 - TYPE: Parent
@@ -233,6 +233,12 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SN-17
   ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-001
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-004
+  ROLE: Relies on
 
 [FR]
 UID: FR-009
@@ -245,7 +251,7 @@ Only the User knows when they are done at a shared computer.
 <<<
 PARTS: Frontend
 STATUS: Not implemented
-VERIFICATION: Demonstration
+VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
 - TYPE: Parent
@@ -254,6 +260,9 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SN-17
   ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-005
+  ROLE: Relies on
 
 [FR]
 UID: FR-010
@@ -262,11 +271,11 @@ STATEMENT: >>>
 When the Backend refuses a User's request, the Frontend shall show the reason the Backend gives.
 <<<
 RATIONALE: >>>
-The reason tells the User what to change, such as a password that is too short.
+The reason tells the User what to change, such as an invalid password.
 <<<
 PARTS: Frontend
 STATUS: Not implemented
-VERIFICATION: Demonstration
+VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
 - TYPE: Parent
@@ -281,6 +290,77 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SN-17
   ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-002
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-003
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-007
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-014
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-016
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-027
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: DR-001
+  ROLE: Relies on
+
+[FR]
+UID: FR-029
+TITLE: Require a new password at first sign-in
+STATEMENT: >>>
+Until a User whom an Administrator added has changed their own password, the Backend shall refuse
+the User's calls to its HTTP API other than to change it or to sign out.
+<<<
+RATIONALE: >>>
+The Administrator who added the User knows their first password.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-030
+TITLE: Ask for a new password at first sign-in
+STATEMENT: >>>
+When a User whom an Administrator added signs in for the first time, the Frontend shall ask them
+for a new password.
+<<<
+RATIONALE: >>>
+The User can't use Reparo until they change the password.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-013
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-029
+  ROLE: Relies on
 
 [[/SECTION]]
 
@@ -348,7 +428,7 @@ When a User gives their current password and a new one, the Backend shall change
 the new one.
 <<<
 RATIONALE: >>>
-The Administrator who added the User knows their first password, and any password can leak.
+For security.
 <<<
 PARTS: Backend
 STATUS: Implemented
@@ -423,10 +503,10 @@ RELATIONS:
 
 [FR]
 UID: FR-016
-TITLE: Refuse short passwords
+TITLE: Refuse invalid passwords
 STATEMENT: >>>
-When someone sets a User's password to one of fewer than 8 characters, the Backend shall refuse the
-password.
+When someone sets a User's password, the Backend shall refuse the password unless it has 8
+characters or more.
 <<<
 RATIONALE: >>>
 Short passwords are easily guessed.
@@ -464,11 +544,48 @@ People use Reparo only through the Frontend.
 <<<
 PARTS: Frontend
 STATUS: Not implemented
-VERIFICATION: Demonstration
+VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
 - TYPE: Parent
   VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-011
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-012
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-013
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-015
+  ROLE: Relies on
+
+[FR]
+UID: FR-028
+TITLE: End the other sessions when a password changes
+STATEMENT: >>>
+When a User's password changes, the Backend shall end each session of that User except the one the
+change was made in.
+<<<
+RATIONALE: >>>
+Whoever signed in with the old password loses access.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-003
   ROLE: Realises
 - TYPE: Parent
   VALUE: SN-17
@@ -705,9 +822,58 @@ People use Reparo only through the Frontend.
 <<<
 PARTS: Frontend
 STATUS: Not implemented
-VERIFICATION: Demonstration
+VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
+- TYPE: Parent
+  VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-018
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-019
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-020
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-021
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-022
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-023
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-024
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-025
+  ROLE: Relies on
+
+[FR]
+UID: FR-027
+TITLE: Refuse removing the only Administrator
+STATEMENT: >>>
+When deleting or disabling a User, or changing their role, would leave no enabled Administrator,
+the Backend shall refuse the change.
+<<<
+RATIONALE: >>>
+With none left, nobody can decide who uses Reparo.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-002
+  ROLE: Realises
 - TYPE: Parent
   VALUE: SC-003
   ROLE: Realises

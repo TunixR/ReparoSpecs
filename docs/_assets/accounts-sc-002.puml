@@ -21,6 +21,9 @@ else delete the account
   Frontend -> Backend : delete own account
 end
 alt accepted
+  opt new password
+    Backend -> Backend : end the other sessions
+  end
   Backend --> Frontend : done
   Frontend --> User : done
 else refused

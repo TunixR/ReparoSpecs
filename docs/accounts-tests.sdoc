@@ -12,7 +12,7 @@ OBJECTIVE: >>>
 Show that a User can sign in and work in Reparo.
 <<<
 PRECONDITIONS: >>>
-An enabled User exists.
+An enabled User exists, and has changed their first password.
 <<<
 INPUTS: >>>
 1. Someone signs in with the User's username and password.
@@ -297,7 +297,7 @@ RELATIONS:
 
 [TC]
 UID: TC-015
-TITLE: Short password
+TITLE: Invalid password
 OBJECTIVE: >>>
 Show that a password of fewer than 8 characters is refused.
 <<<
@@ -496,4 +496,230 @@ The other User no longer exists.
 RELATIONS:
 - TYPE: Parent
   VALUE: FR-025
+  ROLE: Verifies
+
+[TC]
+UID: TC-026
+TITLE: Last Administrator
+OBJECTIVE: >>>
+Show that Reparo can't be left without an enabled Administrator.
+<<<
+PRECONDITIONS: >>>
+The only enabled Administrator is signed in.
+<<<
+INPUTS: >>>
+1. The Administrator disables themselves.
+2. The Administrator gives themselves the User role.
+3. The Administrator deletes their own account.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses each change, and the Administrator stays as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-027
+  ROLE: Verifies
+
+[TC]
+UID: TC-027
+TITLE: Open the Frontend
+OBJECTIVE: >>>
+Show that the Frontend asks people to sign in.
+<<<
+PRECONDITIONS: >>>
+Nobody is signed in.
+<<<
+INPUTS: >>>
+Someone opens the Frontend.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend asks for a username and a password.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-008
+  ROLE: Verifies
+
+[TC]
+UID: TC-028
+TITLE: Session expires while working
+OBJECTIVE: >>>
+Show that the Frontend asks a User to sign in again.
+<<<
+PRECONDITIONS: >>>
+A User is signed in, and their session has expired.
+<<<
+INPUTS: >>>
+The User makes a request in the Frontend.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend asks for a username and a password.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-008
+  ROLE: Verifies
+
+[TC]
+UID: TC-029
+TITLE: Offer to sign out
+OBJECTIVE: >>>
+Show that a User can sign out in the Frontend.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User looks at the Frontend.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend offers to sign the User out.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-009
+  ROLE: Verifies
+
+[TC]
+UID: TC-030
+TITLE: Refusal shown
+OBJECTIVE: >>>
+Show that the Frontend tells a User why a request was refused.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User asks the Frontend to change their password, giving a wrong current one.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend shows the reason the Backend gives.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-010
+  ROLE: Verifies
+
+[TC]
+UID: TC-031
+TITLE: Own account in the Frontend
+OBJECTIVE: >>>
+Show that a User can change their account in the Frontend.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User opens their account.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend offers to change the username, to change the password and to delete the account.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-017
+  ROLE: Verifies
+
+[TC]
+UID: TC-032
+TITLE: Users in the Frontend
+OBJECTIVE: >>>
+Show that an Administrator can manage the Users in the Frontend.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Another User exists.
+<<<
+INPUTS: >>>
+The Administrator opens the Users.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend offers to list, find and add Users, and to change the other User's username, role and
+password, disable or enable them, and delete them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-026
+  ROLE: Verifies
+
+[TC]
+UID: TC-033
+TITLE: Change one's own password with another session open
+OBJECTIVE: >>>
+Show that changing a password ends the User's other sessions.
+<<<
+PRECONDITIONS: >>>
+A User is signed in, in two sessions.
+<<<
+INPUTS: >>>
+1. The User changes their password in the first session.
+2. The User makes a call in each session.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend answers the call in the first session and refuses the one in the second.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-028
+  ROLE: Verifies
+
+[TC]
+UID: TC-034
+TITLE: Set the password of a User who is signed in
+OBJECTIVE: >>>
+Show that an Administrator's change of a password ends the User's sessions.
+<<<
+PRECONDITIONS: >>>
+An Administrator and another User are signed in.
+<<<
+INPUTS: >>>
+1. The Administrator gives the other User a new password.
+2. The other User makes a call in their session.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the call.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-028
+  ROLE: Verifies
+
+[TC]
+UID: TC-035
+TITLE: First sign-in
+OBJECTIVE: >>>
+Show that a new User must change their password before using Reparo.
+<<<
+PRECONDITIONS: >>>
+An Administrator has added a User, who hasn't signed in yet.
+<<<
+INPUTS: >>>
+1. The User signs in and asks for their own account.
+2. The User changes their password and asks again.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the first request for the account and answers the second.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-029
+  ROLE: Verifies
+
+[TC]
+UID: TC-036
+TITLE: First sign-in in the Frontend
+OBJECTIVE: >>>
+Show that the Frontend asks a new User for a new password.
+<<<
+PRECONDITIONS: >>>
+An Administrator has added a User, who hasn't signed in yet.
+<<<
+INPUTS: >>>
+The User signs in.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend asks the User for a new password.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-030
   ROLE: Verifies

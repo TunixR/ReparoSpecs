@@ -23,6 +23,8 @@ MAIN_FLOW: >>>
 ALTERNATIVE_FLOWS: >>>
 - *4a. The username or the password is wrong, or the User is disabled.* The Backend refuses the
   sign-in, and the Frontend shows why. The User tries again from step 3.
+- *4b. An Administrator added the User, and this is their first sign-in.* The Frontend asks for a
+  new password. The Backend refuses everything else until the User changes it.
 - *5a. The session has expired, or the User has been disabled.* The Backend refuses the call,
   and the Frontend asks for a username and a password.
 <<<
@@ -45,20 +47,21 @@ RELATIONS:
 UID: SC-002
 TITLE: Change one's own account
 PRECONDITIONS: >>>
-The User is signed in. To delete their account, they aren't the only enabled Administrator.
+The User is signed in.
 <<<
 MAIN_FLOW: >>>
 1. The User opens their account.
 2. The Backend returns their username and role, and the Frontend shows them.
 3. The User gives their current password and a new one.
 4. The Backend changes the password.
+5. The Backend ends the User's other sessions.
 <<<
 ALTERNATIVE_FLOWS: >>>
 - *3a. The User gives a new username.* The Backend changes the username.
 - *3b. The User deletes their account.* The Backend deletes the User, and the Frontend asks for a
   username and a password.
-- *4a. The current password is missing or wrong, the new password is too short, or another User has
-  the new username.* The Backend refuses the change, and the Frontend shows why.
+- *4a. The current password is missing or wrong, the new password is invalid, or another User has the
+  new username.* The Backend refuses the change, and the Frontend shows why.
 <<<
 POSTCONDITIONS: >>>
 The account is as the User left it.
@@ -79,8 +82,7 @@ RELATIONS:
 UID: SC-003
 TITLE: Manage who uses Reparo
 PRECONDITIONS: >>>
-The Administrator is signed in. To disable or delete an Administrator, or take the role from one,
-another enabled Administrator exists.
+The Administrator is signed in.
 <<<
 MAIN_FLOW: >>>
 1. The Administrator asks for the Users.
@@ -93,7 +95,7 @@ MAIN_FLOW: >>>
 <<<
 ALTERNATIVE_FLOWS: >>>
 - *1a. Someone who isn't an Administrator asks for any of this.* The Backend refuses.
-- *4a. Another User has the username, or the password is too short.* The Backend refuses, and the
+- *4a. Another User has the username, or the password is invalid.* The Backend refuses, and the
   Frontend shows why.
 - *5a. The person forgot their password, or changed name or job.* The Administrator gives the User
   another password, username or role, and the Backend changes it.

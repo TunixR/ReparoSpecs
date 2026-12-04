@@ -92,6 +92,8 @@ a `UID` and a short `TITLE`.
   - `Review`: `Proposed` or `Accepted`. Agents write `Proposed`; a human reviewer sets `Accepted`.
   - *Derives from* the `SN` it answers: required of every requirement but a `DC`, which may come
     from a standard, a regulation or a project limit instead, named in its `Rationale`.
+  - *Relies on*, on a Frontend `FR` only: each Backend `FR` or `DR` whose behaviour it presents. It
+    links the two sides of one function, which 29148's upward and downward traces don't.
   - `Characteristic`, on a `QR` only: its ISO/IEC 25010:2023 characteristic and sub-characteristic.
 - **Quality requirements** are cross-cutting qualities, each holding across the whole system.
   A quality of one feature or endpoint is that feature's `FR`.

@@ -18,6 +18,12 @@ loop until the sign-in is accepted
     Frontend --> User : the reason
   end
 end
+opt first sign-in
+  Frontend --> User : ask for a new password
+  User -> Frontend : current password, new password
+  Frontend -> Backend : change password
+  Backend --> Frontend : done
+end
 loop while the User works
   User -> Frontend : request
   Frontend -> Backend : call in the session

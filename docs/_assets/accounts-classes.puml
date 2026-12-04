@@ -9,6 +9,7 @@ skinparam classAttributeIconSize 0
 class User {
   username : String
   password : String
+  passwordChanged : Boolean
   enabled : Boolean
   role : Role
   created : DateTime

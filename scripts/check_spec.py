@@ -26,6 +26,7 @@ TARGETS = {
     "Inherits from": ("ACT",),
     "Realises": ("SC",),
     "Derives from": ("SN",),
+    "Relies on": ("FR", "DR"),
     "Verifies": REQUIREMENTS,
 }
 # Roles each element type must carry at least once. A DC may come from a standard, a regulation or
