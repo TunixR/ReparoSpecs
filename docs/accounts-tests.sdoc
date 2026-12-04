@@ -297,7 +297,7 @@ RELATIONS:
 
 [TC]
 UID: TC-015
-TITLE: Invalid password
+TITLE: Password too short
 OBJECTIVE: >>>
 Show that a password of fewer than 8 characters is refused.
 <<<
@@ -305,8 +305,8 @@ PRECONDITIONS: >>>
 An Administrator is signed in. Another User exists.
 <<<
 INPUTS: >>>
-1. The Administrator adds a User with a password of 7 characters.
-2. The Administrator gives the other User a password of 7 characters.
+1. The Administrator adds a User with a password of 7 characters, valid otherwise.
+2. The Administrator gives the other User the same password.
 <<<
 EXPECTED_RESULTS: >>>
 The Backend refuses both, and adds no User.
@@ -743,4 +743,85 @@ The Backend refuses the first request for the account and answers the second.
 RELATIONS:
 - TYPE: Parent
   VALUE: FR-029
+  ROLE: Verifies
+
+[TC]
+UID: TC-038
+TITLE: Password too long
+OBJECTIVE: >>>
+Show that a password of more than 64 characters is refused.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User changes their password to one of 65 characters, valid otherwise.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the password.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-016
+  ROLE: Verifies
+
+[TC]
+UID: TC-039
+TITLE: Password without an uppercase letter
+OBJECTIVE: >>>
+Show that a password needs an uppercase letter.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User changes their password to one with no uppercase letter, valid otherwise.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the password.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-016
+  ROLE: Verifies
+
+[TC]
+UID: TC-040
+TITLE: Password without a special character
+OBJECTIVE: >>>
+Show that a password needs a special character.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User changes their password to one with only letters and digits, valid otherwise.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the password.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-016
+  ROLE: Verifies
+
+[TC]
+UID: TC-041
+TITLE: Shortest and longest passwords
+OBJECTIVE: >>>
+Show that valid passwords of 8 and of 64 characters are accepted.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+1. The User changes their password to a valid one of 8 characters.
+2. The User changes it to a valid one of 64 characters.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend changes the password both times.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-016
   ROLE: Verifies

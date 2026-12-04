@@ -505,21 +505,14 @@ RELATIONS:
 UID: FR-016
 TITLE: Refuse invalid passwords
 STATEMENT: >>>
-When someone sets a User's password, the Backend shall refuse the password unless it has 8
-characters or more.
+When someone sets a User's password, the Backend shall refuse the password unless it has 8 to 64
+characters, including an uppercase letter and a special character (neither a letter nor a digit).
 <<<
 RATIONALE: >>>
-Short passwords are easily guessed.
+Short or simple passwords are easily guessed.
 <<<
 PARTS: Backend
-STATUS: Implemented
-EVIDENCE: >>>
-``TunixR/Reparo``:
-
-- ``tests/unit/database/auth/test_user_model.py``:
-  ``test_user_create_schema_validation_password_too_short``,
-  ``test_user_password_change_schema_validation``
-<<<
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
