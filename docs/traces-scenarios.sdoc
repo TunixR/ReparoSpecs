@@ -21,7 +21,8 @@ MAIN_FLOW: >>>
 ALTERNATIVE_FLOWS: >>>
 - *1a. A Robot key has leaked.* The User asks only for the Recoveries of that key.
 - *5a. The Process author only needs the repair.* The User exports the Recovery actions.
-- *5b. The screenshots show data that has to be deleted.* The User deletes the Recovery.
+- *5b. The screenshots show data that has to be deleted.* An Administrator deletes the Recovery. The
+  Backend refuses if another User tries.
 <<<
 POSTCONDITIONS: >>>
 The User knows what Reparo did, whether it worked and what it cost.
@@ -48,6 +49,9 @@ RELATIONS:
   ROLE: Serves
 - TYPE: Parent
   VALUE: ACT-06
+  ROLE: Involves
+- TYPE: Parent
+  VALUE: ACT-07
   ROLE: Involves
 - TYPE: Parent
   VALUE: ACT-03

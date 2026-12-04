@@ -705,7 +705,8 @@ OBJECTIVE: >>>
 Show that deleting a graph leaves the others alone.
 <<<
 PRECONDITIONS: >>>
-An Administrator is signed in. Two graphs run the same agent.
+An Administrator is signed in. Two graphs run the same agent, and the second is the Recovery
+graph.
 <<<
 INPUTS: >>>
 The Administrator deletes the first graph.
@@ -784,6 +785,28 @@ RELATIONS:
   ROLE: Verifies
 
 [TC]
+UID: TC-156
+TITLE: Only Recovery graph
+OBJECTIVE: >>>
+Show that Reparo can't be left without an enabled Recovery graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. The Recovery graph is enabled, and a second graph is disabled.
+<<<
+INPUTS: >>>
+1. The Administrator disables the Recovery graph.
+2. The Administrator deletes it.
+3. The Administrator makes the second graph the Recovery graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses each change, and the Recovery graph stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-139
+  ROLE: Verifies
+
+[TC]
 UID: TC-127
 TITLE: Use of a graph
 OBJECTIVE: >>>
@@ -856,7 +879,7 @@ PRECONDITIONS: >>>
 An Administrator is signed in. The first step of a Recovery is running.
 <<<
 INPUTS: >>>
-The Administrator disables the Recovery graph, and then the agent of its second step.
+The Administrator replaces the agent of the Recovery graph's second step, and then disables it.
 <<<
 EXPECTED_RESULTS: >>>
 The second step doesn't run. The Backend ends the Recovery as failed.

@@ -374,11 +374,12 @@ TITLE: Deletion
 UID: FR-134
 TITLE: Delete a Recovery
 STATEMENT: >>>
-When a User deletes a Recovery, the Backend shall delete all it recorded of it, and its
+When an Administrator deletes a Recovery, the Backend shall delete all it recorded of it, and its
 screenshots.
 <<<
 RATIONALE: >>>
-A customer whose data was on the screen can ask for it to be deleted.
+A customer whose data was on the screen can ask for it to be deleted. The proof of what the Robot
+did goes with it, so not every User can decide that.
 <<<
 PARTS: Backend
 STATUS: Not implemented
@@ -461,10 +462,10 @@ RELATIONS:
 UID: FR-137
 TITLE: Offer to export and delete a Recovery
 STATEMENT: >>>
-The Frontend shall let a User export and delete a Recovery.
+The Frontend shall let a User export a Recovery, and an Administrator delete it.
 <<<
 RATIONALE: >>>
-It is while reading a Recovery that a User finds that it belongs in a bug report, or shows data
+It is while reading a Recovery that people find that it belongs in a bug report, or shows data
 that has to go.
 <<<
 PARTS: Frontend

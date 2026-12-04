@@ -64,10 +64,10 @@ Show that a record outlives the graph it came from.
 <<<
 PRECONDITIONS: >>>
 An Administrator is signed in. A Recovery went from its first step to the second because a
-condition was met.
+condition was met. Another graph is the Recovery graph by now.
 <<<
 INPUTS: >>>
-The Administrator deletes the graph, and asks for the Recovery.
+The Administrator deletes the graph the Recovery ran, and asks for the Recovery.
 <<<
 EXPECTED_RESULTS: >>>
 The record has both steps, and the condition that led to the second.
@@ -274,10 +274,10 @@ OBJECTIVE: >>>
 Show that nothing of a deleted Recovery is left.
 <<<
 PRECONDITIONS: >>>
-A User is signed in. A Recovery has ended.
+An Administrator is signed in. A Recovery has ended.
 <<<
 INPUTS: >>>
-The User deletes the Recovery.
+The Administrator deletes the Recovery.
 <<<
 EXPECTED_RESULTS: >>>
 The Backend has no record left of what the Robot handed over, nor of what any agent did. Its
@@ -286,6 +286,26 @@ screenshots are gone from the Object storage.
 RELATIONS:
 - TYPE: Parent
   VALUE: FR-134
+  ROLE: Verifies
+
+[TC]
+UID: TC-157
+TITLE: User tries to delete a Recovery
+OBJECTIVE: >>>
+Show that only Administrators can remove the proof of what a Robot did.
+<<<
+PRECONDITIONS: >>>
+A User who isn't an Administrator is signed in. A Recovery has ended.
+<<<
+INPUTS: >>>
+The User deletes the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and the Recovery stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-007
   ROLE: Verifies
 
 [TC]
@@ -354,17 +374,37 @@ RELATIONS:
 UID: TC-153
 TITLE: Export and deletion in the Frontend
 OBJECTIVE: >>>
-Show that a User can take a Recovery out of Reparo, and remove it.
+Show that an Administrator can take a Recovery out of Reparo, and remove it.
 <<<
 PRECONDITIONS: >>>
-A User is signed in. A Recovery has ended.
+An Administrator is signed in. A Recovery has ended.
 <<<
 INPUTS: >>>
-1. The User exports the Recovery in the Frontend.
-2. The User deletes it.
+1. The Administrator exports the Recovery in the Frontend.
+2. The Administrator deletes it.
 <<<
 EXPECTED_RESULTS: >>>
-The User gets the document. The Frontend no longer shows the Recovery.
+The Administrator gets the document. The Frontend no longer shows the Recovery.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-137
+  ROLE: Verifies
+
+[TC]
+UID: TC-158
+TITLE: Recovery shown to a User
+OBJECTIVE: >>>
+Show that a User is only offered what they can do.
+<<<
+PRECONDITIONS: >>>
+A User who isn't an Administrator is signed in. A Recovery has ended.
+<<<
+INPUTS: >>>
+The User opens the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend offers to export it, and not to delete it.
 <<<
 RELATIONS:
 - TYPE: Parent

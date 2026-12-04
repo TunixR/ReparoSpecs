@@ -298,7 +298,7 @@ OBJECTIVE: >>>
 Show that a Process doesn't wait for a Reparo that can't recover.
 <<<
 PRECONDITIONS: >>>
-The Recovery graph is disabled. A Robot has an enabled Robot key.
+No graph has been made the Recovery graph yet. A Robot has an enabled Robot key.
 <<<
 INPUTS: >>>
 The Robot hands over a run.
