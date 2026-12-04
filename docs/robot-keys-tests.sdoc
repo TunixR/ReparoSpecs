@@ -117,14 +117,13 @@ OBJECTIVE: >>>
 Show that a Robot needs a Robot key.
 <<<
 PRECONDITIONS: >>>
-A Recovery is on record. A Robot has no Robot key.
+A Robot has no Robot key.
 <<<
 INPUTS: >>>
-1. The Robot hands over a run.
-2. The Robot reports the Run outcome of an earlier Recovery.
+The Robot hands over a run.
 <<<
 EXPECTED_RESULTS: >>>
-The Backend refuses both. It records no Recovery and no Run outcome.
+The Backend refuses, and records no Recovery.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -138,14 +137,13 @@ OBJECTIVE: >>>
 Show that a Robot can't make up a Robot key.
 <<<
 PRECONDITIONS: >>>
-A Recovery is on record. A Robot presents a key that Reparo never issued.
+A Robot presents a key that Reparo never issued.
 <<<
 INPUTS: >>>
-1. The Robot hands over a run.
-2. The Robot reports the Run outcome of an earlier Recovery.
+The Robot hands over a run.
 <<<
 EXPECTED_RESULTS: >>>
-The Backend refuses both. It records no Recovery and no Run outcome.
+The Backend refuses, and records no Recovery.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -159,14 +157,13 @@ OBJECTIVE: >>>
 Show that disabling a Robot key stops its Robot.
 <<<
 PRECONDITIONS: >>>
-A Recovery is on record. A Robot presents a Robot key that is disabled.
+A Robot presents a Robot key that is disabled.
 <<<
 INPUTS: >>>
-1. The Robot hands over a run.
-2. The Robot reports the Run outcome of an earlier Recovery.
+The Robot hands over a run.
 <<<
 EXPECTED_RESULTS: >>>
-The Backend refuses both. It records no Recovery and no Run outcome.
+The Backend refuses, and records no Recovery.
 <<<
 RELATIONS:
 - TYPE: Parent

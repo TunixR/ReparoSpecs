@@ -203,8 +203,8 @@ RELATIONS:
 UID: FR-038
 TITLE: Refuse Robots without an enabled Robot key
 STATEMENT: >>>
-When a Robot hands over a run or reports a Run outcome, the Backend shall refuse it unless the
-Robot presents an enabled Robot key.
+When a Robot hands over a run, the Backend shall refuse it unless the Robot presents an enabled
+Robot key.
 <<<
 RATIONALE: >>>
 Only the Robots an Administrator allows can spend model usage or add to the records.
@@ -218,10 +218,6 @@ EVIDENCE: >>>
   ``test_recovery_ws_requires_robot_key_header``,
   ``test_recovery_ws_rejects_invalid_robot_key``,
   ``test_recovery_ws_rejects_disabled_robot_key``
-- ``tests/unit/routers/test_recovery_report_result.py``:
-  ``test_report_result_missing_robot_key_header``,
-  ``test_report_result_invalid_robot_key``,
-  ``test_report_result_disabled_robot_key``
 <<<
 VERIFICATION: Test
 REVIEW: Proposed

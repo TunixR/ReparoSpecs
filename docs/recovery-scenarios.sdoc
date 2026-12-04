@@ -70,9 +70,9 @@ ALTERNATIVE_FLOWS: >>>
   Failure to the Process's own failure handling.
 - *4a. The Bridge can't perform a Recovery action.* It gives the reason, and the Backend chooses
   another.
-- *4b. The Robot key is disabled.* The Recovery goes on.
-- *5a. The Recovery can't succeed.* The Backend says so with the reason, and the Bridge returns the
-  Failure to the Process's own failure handling.
+- *4b. The Robot key is disabled.* The Recovery goes on, and its Run outcome can still be reported.
+- *5a. The Recovery can't succeed.* The Backend records why, and says that it failed. The Bridge
+  returns the Failure to the Process's own failure handling.
 - *5b. The Recovery has finished the Process.* The Backend says so, and the Bridge goes on to the
   Completion checks.
 - *6a. The Process doesn't have that Event.* The Bridge returns the Failure to the Process's own
@@ -115,14 +115,13 @@ PRECONDITIONS: >>>
 A Recovery is running.
 <<<
 MAIN_FLOW: >>>
-1. The Process asks the Bridge to end the Recovery.
-2. The Bridge tells the Backend that the Recovery is over, and why.
+1. The Recovery passes the deadline the Process author set.
+2. The Bridge asks the Backend to end the Recovery, with the reason.
 3. The Backend stops the agents, and records the Recovery as failed, with that reason.
 4. The Bridge returns the Failure to the Process's own failure handling.
 <<<
 ALTERNATIVE_FLOWS: >>>
-- *1a. The Recovery passes its deadline, the Backend goes silent or the application is gone.* The
-  Bridge ends the Recovery by itself.
+- *1a. The Backend goes silent, or the application is gone.* The Bridge ends the Recovery too.
 - *1b. The connection between the Bridge and the Backend breaks.* The Backend stops the agents, and
   the Bridge returns the Failure to the Process's own failure handling.
 <<<

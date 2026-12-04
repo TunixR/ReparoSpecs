@@ -28,7 +28,8 @@ alt accepted
     Bridge -> Robot : Completion checks
     Robot --> Bridge : met or not met
   else it fails
-    Backend --> Bridge : failed, with the reason
+    Backend -> Backend : record the reason
+    Backend --> Bridge : failed
     Bridge --> Robot : Failure, with the reason
   end
   Bridge -> Backend : Run outcome

@@ -825,16 +825,24 @@ RELATIONS:
 
 [FR]
 UID: FR-069
-TITLE: Say why a Recovery failed
+TITLE: Record why a Recovery failed
 STATEMENT: >>>
-When a Recovery fails, the Backend shall tell the Robot the reason.
+When the Backend ends a Recovery as failed, the Backend shall record the reason.
 <<<
 RATIONALE: >>>
-A Process retries later when the application is down, and alerts a person when an account is
-locked. It can't choose without knowing which happened.
+The Robot isn't told the cause. Without a record of it, nobody could tell a locked account from a
+fault in Reparo.
 <<<
 PARTS: Backend
-STATUS: Not implemented
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_agent_graph_traces.py``:
+  ``test_a_run_that_raises_leaves_a_failed_trace_and_an_internal_error``,
+  ``test_a_node_cancelled_mid_run_is_traced_without_an_agent_trace``,
+  ``test_the_markdown_export_is_the_header_then_each_node_with_its_agent_trace``
+<<<
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -842,7 +850,7 @@ RELATIONS:
   VALUE: SC-006
   ROLE: Realises
 - TYPE: Parent
-  VALUE: SN-05
+  VALUE: SN-07
   ROLE: Derives from
 
 [FR]
@@ -1081,17 +1089,47 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
-UID: FR-078
-TITLE: End a Recovery when the Process asks
+UID: FR-086
+TITLE: Accept a Run outcome after the Robot key is disabled
 STATEMENT: >>>
-When the Process asks to end its Recovery, the Bridge shall end the Recovery with the reason the
-Process gives.
+When a Recovery has ended, the Backend shall accept its Run outcome even if the Robot key the run
+was handed over with is disabled.
 <<<
 RATIONALE: >>>
-Only the Process knows of a business reason to stop, such as a request cancelled in the meantime.
+The Recovery has been paid for, and nobody would know whether the run completed.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Derives from
+
+[FR]
+UID: FR-078
+TITLE: Ask the Backend to end a Recovery
+STATEMENT: >>>
+When the Bridge ends a Recovery, the Bridge shall ask the Backend to end it, with the reason.
+<<<
+RATIONALE: >>>
+The Backend can't see that the Process has stopped waiting. It would go on asking for Recovery
+actions.
 <<<
 PARTS: Bridge
-STATUS: Not implemented
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery_robustness.py``:
+  ``test_silence_ends_the_recovery_as_a_timeout_and_aborts``,
+  ``test_the_deadline_ends_the_recovery_even_while_reparo_pings``,
+  ``test_the_browser_going_away_during_a_recovery_ends_the_run_local``
+<<<
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:

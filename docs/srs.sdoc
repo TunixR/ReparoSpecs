@@ -774,6 +774,27 @@ Quality requirements (``QR``) whose ISO/IEC 25010:2023 characteristic is perform
 each a measure of Reparo as a whole. A bound on one function stays with that function's ``FR``.
 <<<
 
+[QR]
+UID: QR-001
+TITLE: Many Recoveries at once
+STATEMENT: >>>
+The Backend shall run at least 1000 Recoveries at the same time, each taking at most 10%
+longer than it would alone.
+<<<
+RATIONALE: >>>
+When an application many Processes share changes, their Robots fail within minutes of each other. A
+slow Recovery can pass its deadline, and that run is lost.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+CHARACTERISTIC: Performance efficiency / Capacity
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-19
+  ROLE: Derives from
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -921,6 +942,33 @@ Each message between the Bridge and the Backend follows the robot contract.
 RELATIONS:
 - TYPE: Parent
   VALUE: IR-001
+  ROLE: Verifies
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Quality
+
+[TC]
+UID: TC-089
+TITLE: A thousand Recoveries at once
+OBJECTIVE: >>>
+Show that Reparo keeps up when many Robots fail together.
+<<<
+PRECONDITIONS: >>>
+The Model provider and the Robots answer as fast under load as for a single Recovery.
+<<<
+INPUTS: >>>
+1. One Robot hands over a run.
+2. 1000 Robots hand over the same run at the same time.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend accepts all 1000 runs. Each of their Recoveries takes at most 10% longer than the first
+one did.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: QR-001
   ROLE: Verifies
 
 [[/SECTION]]

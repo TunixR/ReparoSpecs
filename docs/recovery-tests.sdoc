@@ -513,7 +513,7 @@ RELATIONS:
 UID: TC-075
 TITLE: Failed Recovery
 OBJECTIVE: >>>
-Show that a Process learns why a Recovery failed.
+Show that a Process can act on a Recovery that failed, and a User can see why it did.
 <<<
 PRECONDITIONS: >>>
 A Robot has handed over a run whose application has locked its account.
@@ -522,8 +522,9 @@ INPUTS: >>>
 The Backend's agents find that they can't repair the run.
 <<<
 EXPECTED_RESULTS: >>>
-The Backend tells the Robot that the Recovery failed because the account is locked. The Process's
-own failure handling gets the Failure with that reason.
+The Backend tells the Robot that the Recovery failed. The Process's own failure handling gets the
+Failure, and is told that the Recovery failed. The Recovery's record says that the account is
+locked.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -603,26 +604,43 @@ RELATIONS:
   ROLE: Verifies
 
 [TC]
-UID: TC-079
-TITLE: Recovery ended by the Process
+UID: TC-087
+TITLE: Run outcome without a Robot key
 OBJECTIVE: >>>
-Show that a Process can stop waiting for Reparo.
+Show that reporting a Run outcome takes a Robot key.
 <<<
 PRECONDITIONS: >>>
-A Recovery is running.
+A Robot's run has had a Recovery.
 <<<
 INPUTS: >>>
-The Process asks to end the Recovery, with a reason.
+The Run outcome of that Recovery is reported without a Robot key.
 <<<
 EXPECTED_RESULTS: >>>
-The Bridge ends the Recovery with that reason. The Process's own failure handling gets the Failure.
+The Backend refuses, and the Recovery's record stays as it was.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: FR-078
+  VALUE: FR-077
   ROLE: Verifies
+
+[TC]
+UID: TC-088
+TITLE: Run outcome with a disabled Robot key
+OBJECTIVE: >>>
+Show that disabling a Robot key doesn't lose the results of its Recoveries.
+<<<
+PRECONDITIONS: >>>
+A Robot's run has had a Recovery. An Administrator has disabled the Robot's key since.
+<<<
+INPUTS: >>>
+The Robot reports the Run outcome.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend records the Run outcome.
+<<<
+RELATIONS:
 - TYPE: Parent
-  VALUE: FR-074
+  VALUE: FR-086
   ROLE: Verifies
 
 [TC]
@@ -638,10 +656,14 @@ INPUTS: >>>
 The minute passes while the Backend goes on signalling that the Recovery is running.
 <<<
 EXPECTED_RESULTS: >>>
-The Bridge ends the Recovery. The Backend's agents stop, and the Recovery's record says that it
-failed because time ran out. The Process's own failure handling gets the Failure with that reason.
+The Bridge asks the Backend to end the Recovery. The Backend's agents stop, and the Recovery's
+record says that it failed because time ran out. The Process's own failure handling gets the Failure
+with that reason.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: FR-078
+  ROLE: Verifies
 - TYPE: Parent
   VALUE: FR-079
   ROLE: Verifies
