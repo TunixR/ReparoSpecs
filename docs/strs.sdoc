@@ -151,29 +151,28 @@ Process that carried on with its old Variables would act on data that no longer 
 
 [SN]
 UID: SN-04
-TITLE: End a Recovery at will
+TITLE: End a Recovery in time
 STATEMENT: >>>
-A Process author needs the Process to be able to end a Recovery whenever its own logic decides to.
+A Process author needs a Recovery to end before it takes the run past the limits of its Process.
 <<<
 STAKEHOLDERS: Process author
 RATIONALE: >>>
-A Process works under limits Reparo doesn't know, such as a deadline for the run or a business rule
-that makes going on pointless. Only the Process can tell when one of them is reached; otherwise the
-run overruns its deadline, or pays for a Recovery whose result it discards.
+A Process works under limits Reparo doesn't know, such as a deadline for the run. A run that
+overruns one can delay others, or pay for a Recovery whose result it discards.
 <<<
 
 [SN]
 UID: SN-05
 TITLE: Learn early that a Recovery can't succeed
 STATEMENT: >>>
-A Process author needs the Process to be told, with a reason, that a Recovery can't succeed, early
-enough for the Process's own failure handling to act.
+A Process author needs the Process to be told that a Recovery can't succeed, early enough for the
+Process's own failure handling to act.
 <<<
 STAKEHOLDERS: Process author
 RATIONALE: >>>
 A Process already handles failures it can't get past: it retries later, raises a business
 exception or alerts a person. Waiting on a Recovery that won't succeed uses up the time that
-handling needs, and a reason tells it which handling fits.
+handling needs.
 <<<
 
 [SN]

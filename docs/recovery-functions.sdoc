@@ -1,0 +1,1343 @@
+[DOCUMENT]
+TITLE: Recovery
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[FR]
+UID: FR-041
+TITLE: Run a Process
+STATEMENT: >>>
+The Bridge shall run a Process that the Process author builds from Events, conditions and loops.
+<<<
+RATIONALE: >>>
+The Bridge can resume a run in the middle only when it knows the order its Events run in. Otherwise
+the Process author writes that into every Process.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_run.py``:
+  ``test_a_sequence_runs_its_events_in_order_and_completes``,
+  ``test_nested_loops_run_the_inner_block_per_item_of_each_outer_pass``,
+  ``test_an_xor_runs_only_the_first_arm_whose_condition_holds``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-005
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-06
+  ROLE: Derives from
+
+[FR]
+UID: FR-042
+TITLE: Exclude an Event from Recovery
+STATEMENT: >>>
+The Bridge shall let the Process author exclude an Event from Recovery.
+<<<
+RATIONALE: >>>
+Some actions can't be taken back, such as a payment. The Process author may want nobody but the
+Process to repeat them.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery.py``:
+  ``test_an_opted_out_ui_failure_ends_local_and_logs_what_would_have_been_sent``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-005
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-02
+  ROLE: Derives from
+
+[FR]
+UID: FR-043
+TITLE: Mask Secret Events
+STATEMENT: >>>
+When the Bridge hands over a run, the Bridge shall mask the value of each Secret Event.
+<<<
+RATIONALE: >>>
+The Backend stores what it is handed and passes it on to the Model provider, and a password would
+go with it.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_ui_log.py``:
+  ``test_a_secret_events_input_and_states_are_masked_in_the_ui_log_and_errored_act``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-005
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-16
+  ROLE: Derives from
+
+[FR]
+UID: FR-044
+TITLE: Carry out the Completion checks
+STATEMENT: >>>
+When a run reaches the end of its Process, the Bridge shall carry out the Completion checks of the
+Process.
+<<<
+RATIONALE: >>>
+A run can go through its last Event without having done its work, for instance when a Recovery
+resumed it too far ahead.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_completion_checks.py``:
+  ``test_every_check_runs_in_declaration_order_even_after_one_is_unmet``,
+  ``test_an_unmet_check_gives_checks_failed_with_its_reason``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-005
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Derives from
+
+[FR]
+UID: FR-045
+TITLE: Keep run data out of the Bridge's logs
+STATEMENT: >>>
+The Bridge shall keep typed text, Variable values, Observations and the Robot key out of its logs.
+<<<
+RATIONALE: >>>
+A Robot's logs are often collected where more people can read them than may see the data the
+Process works on.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_logging.py``:
+  ``test_a_recovering_run_at_debug_logs_no_secret_text_value_or_screenshot``
+- ``tests/test_recovery.py``:
+  ``test_recovery_milestones_are_logged_at_info_without_secrets``
+- ``tests/test_settings.py``:
+  ``test_the_robot_key_is_never_shown``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-005
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-16
+  ROLE: Derives from
+
+[FR]
+UID: FR-046
+TITLE: Hand over a UI failure
+STATEMENT: >>>
+When a UI failure stops a run, the Bridge shall hand the run over to the Backend, unless the
+failing Event is excluded from Recovery or the run has already had a Recovery.
+<<<
+RATIONALE: >>>
+The run waits at the point where it failed, with its work so far intact. A run that fails again
+after a Recovery could otherwise pay for one Recovery after another and never end.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery.py``:
+  ``test_a_ui_failure_sends_one_payload_and_a_failed_recovery_ends_the_run_recovery_failed``,
+  ``test_an_opted_out_ui_failure_ends_local_and_logs_what_would_have_been_sent``
+- ``tests/test_continuation.py``:
+  ``test_a_second_ui_failure_is_not_handed_over_and_ends_continuation_failed``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-047
+TITLE: Leave other Failures to the Process
+STATEMENT: >>>
+When a Process bug or an Infrastructure failure stops a run, the Bridge shall leave the Failure to
+the Process's own failure handling.
+<<<
+RATIONALE: >>>
+Nothing done on the application's UI repairs wrong code or a service that is down.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery.py``:
+  ``test_process_bugs_and_infrastructure_failures_never_reach_reparo``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-048
+TITLE: Hand over the Variables from before the failing Event
+STATEMENT: >>>
+When the Bridge hands over a run, the Bridge shall give the Variables the values they had when the
+failing Event started.
+<<<
+RATIONALE: >>>
+The failing Event may run again after the Recovery. Values it changed before it failed would then
+be changed twice.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery.py``:
+  ``test_the_payload_carries_the_failing_events_start_snapshot_and_the_model``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-03
+  ROLE: Derives from
+
+[FR]
+UID: FR-049
+TITLE: Try again to reach the Backend
+STATEMENT: >>>
+When the Bridge can't reach the Backend to hand over a run, the Bridge shall try again up to the
+number of attempts the Process author sets.
+<<<
+RATIONALE: >>>
+A network fault of a few seconds would otherwise lose a run that Reparo can recover.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery_robustness.py``:
+  ``test_connecting_retries_with_backoff_and_logs_each_retry``,
+  ``test_connecting_gives_up_after_connect_attempts``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-050
+TITLE: Refuse a run outside the robot contract
+STATEMENT: >>>
+When a Robot hands over a run in a way the robot contract ([LINK: SRS-REFERENCES]) doesn't allow,
+the Backend shall refuse the run with the reason.
+<<<
+RATIONALE: >>>
+A Recovery working from missing or misread data fails late, after the Process has waited for it.
+The reason tells the Process author what to correct, such as a Bridge of another Contract version.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_contract_version.py``:
+  ``test_unsupported_contract_version_is_refused``,
+  ``test_non_json_payload_is_an_invalid_payload``
+- ``tests/unit/routers/test_recovery_payload.py``:
+  ``test_recovery_ws_ingest_rejects_invalid_payload``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-051
+TITLE: Refuse runs without an enabled graph
+STATEMENT: >>>
+While no graph is enabled for Recoveries, the Backend shall refuse each run a Robot hands over,
+with the reason.
+<<<
+RATIONALE: >>>
+There are no agents to recover the run with, and the Process would wait for nothing.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_payload.py``:
+  ``test_missing_agent_graph_is_an_error_not_done``
+- ``tests/unit/routers/test_recovery_agent_graph.py``:
+  ``test_without_an_enabled_default_recovery_graph_nothing_runs``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-052
+TITLE: Record a Recovery
+STATEMENT: >>>
+When the Backend accepts a run, the Backend shall record its Recovery with what the Robot handed
+over.
+<<<
+RATIONALE: >>>
+A list of Recovery actions means little to a User who can't see where the run was and what had
+failed.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_payload.py``:
+  ``test_recovery_ws_ingest_stores_raw_payload_and_normalized_context``,
+  ``test_recovery_ws_ingest_stores_declared_capabilities``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-053
+TITLE: End the Recovery of a Failure the UI can't repair
+STATEMENT: >>>
+When the Backend finds that a run it accepted didn't stop on a UI failure, the Backend shall end
+the Recovery as failed before any Recovery action.
+<<<
+RATIONALE: >>>
+A Bridge can take a fault in the Process for a UI failure. Acting on the UI would then change
+business data without helping the run.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_ui_recovery_graph.py``:
+  ``test_a_failure_that_is_no_ui_exception_runs_only_the_gateway``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-054
+TITLE: Recover an accepted run
+STATEMENT: >>>
+When the Backend accepts a run, the Backend shall run the agents of the enabled graph to recover
+it.
+<<<
+RATIONALE: >>>
+Robots run unattended, so nobody is there to start a Recovery.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_ui_recovery_graph.py``:
+  ``test_a_ui_failure_runs_all_four_nodes_and_is_recovered``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-055
+TITLE: Observe the UI after each Recovery action
+STATEMENT: >>>
+When a Robot has performed a Recovery action, the Backend shall ask it for a new Observation.
+<<<
+RATIONALE: >>>
+The action can have changed what the UI shows. The agents would go on acting on what is no longer
+there.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/database/agents/behaviours/test_gui_actions.py``:
+  ``test_each_action_is_one_robot_message``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-056
+TITLE: Use the Modalities a Robot declares
+STATEMENT: >>>
+The Backend shall observe and act on a Robot's UI only through a Modality the Robot declares.
+<<<
+RATIONALE: >>>
+Robots differ in what they can do: one may have no screen to take a screenshot of.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/robot/test_capabilities.py``:
+  ``test_require_vision_accepts_robots_that_support_vision``,
+  ``test_require_vision_rejects_robots_without_vision``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-18
+  ROLE: Derives from
+
+[FR]
+UID: FR-057
+TITLE: Give Observations
+STATEMENT: >>>
+When the Backend asks for an Observation, the Bridge shall give one of the application's UI as it
+is at that moment.
+<<<
+RATIONALE: >>>
+The Backend runs on another machine and has no other sight of the UI.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_vision.py``:
+  ``test_observe_returns_a_viewport_jpeg``
+- ``tests/test_recovery_actions.py``:
+  ``test_the_recovery_follows_a_tab_reparo_opens_and_the_continuation_runs_there``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-058
+TITLE: Perform Recovery actions
+STATEMENT: >>>
+When the Backend asks for a Recovery action, the Bridge shall perform the action on the
+application's UI.
+<<<
+RATIONALE: >>>
+The repair happens in the Robot's own session, so the run finds it there when it resumes.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery_actions.py``:
+  ``test_a_changed_ui_is_recovered_by_clicks_and_the_run_completes``
+- ``tests/test_vision.py``:
+  ``test_pointer_actions_reach_the_element_at_the_coordinates``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-059
+TITLE: Tell why a Recovery action failed
+STATEMENT: >>>
+When the Bridge can't perform a Recovery action, the Bridge shall tell the Backend the reason.
+<<<
+RATIONALE: >>>
+The Backend can then try another way, where silence would end the Recovery.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery_actions.py``:
+  ``test_an_unknown_action_type_gets_a_failure_reply_and_the_recovery_goes_on``,
+  ``test_a_modality_that_raises_gets_a_failure_reply``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-060
+TITLE: Keep the type of a changed Variable
+STATEMENT: >>>
+When the Backend changes a Variable that holds a number, a boolean, a list or an object, the
+Backend shall keep the Variable's type.
+<<<
+RATIONALE: >>>
+A Process that adds up amounts fails on one that comes back as text.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/database/agents/test_gui_agent_variables.py``:
+  ``test_a_number_given_as_a_json_string_is_stored_as_a_number``,
+  ``test_a_value_of_another_type_is_rejected_and_leaves_the_variable``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-03
+  ROLE: Derives from
+
+[FR]
+UID: FR-061
+TITLE: End a Recovery at its graph's limits
+STATEMENT: >>>
+When a Recovery reaches a limit of its graph, the Backend shall end the Recovery as failed.
+<<<
+RATIONALE: >>>
+Agents that go round in circles would hold the run, and spend model usage, until someone noticed.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_agent_graph.py``:
+  ``test_hitting_max_node_executions_is_done_without_success``,
+  ``test_a_passed_execution_timeout_is_done_without_success``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-062
+TITLE: Finish a Recovery whose Robot key is disabled
+STATEMENT: >>>
+When an Administrator disables a Robot key, the Backend shall go on with the Recoveries already
+running with that key.
+<<<
+RATIONALE: >>>
+Stopping halfway leaves the application in a state that neither the Process nor a person expects.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``: ``routers/recovery.py`` reads the Robot key only when the Robot connects to hand
+over its run.
+<<<
+VERIFICATION: Inspection
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-063
+TITLE: Keep a faulty Recovery from the others
+STATEMENT: >>>
+When a fault in the Backend ends a Recovery, the Backend shall go on with the other Recoveries.
+<<<
+RATIONALE: >>>
+One run with unusual data would otherwise stop every Robot being recovered at that time.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``: in ``routers/recovery.py`` each Recovery runs on its own connection and its own
+copy of the run's data, and an unexpected error is caught there and ends only that connection.
+<<<
+VERIFICATION: Analysis
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-20
+  ROLE: Derives from
+
+[FR]
+UID: FR-064
+TITLE: Say where the Process continues
+STATEMENT: >>>
+When a Recovery succeeds with Events of the Process left to run, the Backend shall name the Event
+the Process continues from.
+<<<
+RATIONALE: >>>
+A Recovery can do the work of some Events or undo that of others, so the failing Event isn't always
+the right one to resume at.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_ui_recovery_graph.py``:
+  ``test_a_ui_failure_runs_all_four_nodes_and_is_recovered``
+- ``tests/unit/routers/test_recovery_answer.py``:
+  ``test_success_without_continuation_is_sent_back_to_set_it``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-02
+  ROLE: Derives from
+
+[FR]
+UID: FR-065
+TITLE: Continue only from an Event of the Process
+STATEMENT: >>>
+The Backend shall name in a Continuation only an Event of the Process model the Robot handed over.
+<<<
+RATIONALE: >>>
+The model that chooses the Event can make one up, and a repaired run would then be lost for want of
+a place to resume.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/agent_tools/test_utils_tools.py``:
+  ``test_rejects_an_unknown_model_event_id``,
+  ``test_rejects_a_ui_log_event_id_that_is_not_a_task_id``,
+  ``test_rejects_a_loop_iteration_of_the_wrong_length``
+- ``tests/unit/routers/test_recovery_answer.py``:
+  ``test_invalid_continuation_is_corrected_inside_the_agent_loop``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-02
+  ROLE: Derives from
+
+[FR]
+UID: FR-066
+TITLE: Say that a Recovery finished the Process
+STATEMENT: >>>
+When a Recovery leaves no Event of the Process to run, the Backend shall tell the Robot that the
+Process is finished.
+<<<
+RATIONALE: >>>
+A Failure in the last Events can be repaired only by doing their work, and no Event is left to
+name.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/agent_tools/test_utils_tools.py``:
+  ``test_stores_a_finished_process``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-067
+TITLE: Return the Variables
+STATEMENT: >>>
+When a Recovery succeeds, the Backend shall return the Variables as the Recovery left them.
+<<<
+RATIONALE: >>>
+A value the Recovery corrected exists nowhere else, and the Process would go on with the old one.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_answer.py``:
+  ``test_variables_come_from_code_not_from_the_llm``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-03
+  ROLE: Derives from
+
+[FR]
+UID: FR-068
+TITLE: Say that a Recovery failed
+STATEMENT: >>>
+When a Recovery fails, the Backend shall tell the Robot that it failed.
+<<<
+RATIONALE: >>>
+The Process can go straight to its own failure handling, without waiting for a time limit.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_answer.py``:
+  ``test_a_failed_agent_graph_is_done_without_success``,
+  ``test_declared_failure_is_sent_without_a_failure_reason``,
+  ``test_an_exception_inside_the_gateway_node_is_an_internal_error``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-069
+TITLE: Record why a Recovery failed
+STATEMENT: >>>
+When the Backend ends a Recovery as failed, the Backend shall record the reason.
+<<<
+RATIONALE: >>>
+The Robot isn't told the cause. Without a record of it, nobody could tell a locked account from a
+fault in Reparo.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_agent_graph_traces.py``:
+  ``test_a_run_that_raises_leaves_a_failed_trace_and_an_internal_error``,
+  ``test_a_node_cancelled_mid_run_is_traced_without_an_agent_trace``,
+  ``test_the_markdown_export_is_the_header_then_each_node_with_its_agent_trace``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-070
+TITLE: Resume the Process
+STATEMENT: >>>
+When a Recovery names an Event to continue from, the Bridge shall resume the Process at that Event,
+in the loop passes the Recovery names.
+<<<
+RATIONALE: >>>
+Started again from its beginning, the Process would repeat work it has already done.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_continuation.py``:
+  ``test_continuing_at_a_later_event_skips_ahead_and_completes``,
+  ``test_continuing_at_the_errored_or_an_earlier_event_runs_from_there``,
+  ``test_resuming_inside_nested_loops_runs_on_from_the_named_passes``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: SN-02
+  ROLE: Derives from
+
+[FR]
+UID: FR-071
+TITLE: Resume with the returned Variables
+STATEMENT: >>>
+When the Bridge resumes a Process, the Bridge shall give its Variables the values the Recovery
+returned.
+<<<
+RATIONALE: >>>
+The next Event reads its data from the Variables, whatever the Recovery left on screen.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_continuation.py``:
+  ``test_returned_variables_override_local_ones_key_by_key``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-03
+  ROLE: Derives from
+
+[FR]
+UID: FR-072
+TITLE: Refuse a Continuation the Process doesn't have
+STATEMENT: >>>
+When a Recovery names an Event or a loop pass that the Process doesn't have, the Bridge shall
+return the Failure to the Process's own failure handling.
+<<<
+RATIONALE: >>>
+Resuming at a guess could carry out business steps for the wrong case.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_continuation.py``:
+  ``test_an_answer_naming_no_event_or_the_wrong_number_of_passes_is_rejected``,
+  ``test_a_pass_beyond_its_list_is_rejected``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-02
+  ROLE: Derives from
+
+[FR]
+UID: FR-073
+TITLE: Run no more Events of a finished Process
+STATEMENT: >>>
+When a Recovery has finished the Process, the Bridge shall go on to the Completion checks without
+running another Event.
+<<<
+RATIONALE: >>>
+Work the Recovery has done would be done again, such as a form submitted twice.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_continuation.py``:
+  ``test_process_finished_runs_no_more_events_and_checks_the_returned_variables``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-074
+TITLE: Return the Failure to the Process
+STATEMENT: >>>
+When a run handed over ends without a Continuation, the Bridge shall return its Failure to the
+Process's own failure handling, with the reason the run wasn't recovered.
+<<<
+RATIONALE: >>>
+The Process author fixes a wrong Robot key in one way and a Recovery that ran out of time in
+another.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery.py``:
+  ``test_a_reparo_error_gives_recovery_unavailable``,
+  ``test_a_rejected_payload_gives_payload_rejected_logged_with_reparos_text``,
+  ``test_a_rejected_robot_key_ends_the_run_local_at_once``
+- ``tests/test_recovery_robustness.py``:
+  ``test_a_drop_before_done_is_unavailable_and_never_reconnects``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-007
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-075
+TITLE: Report the Run outcome
+STATEMENT: >>>
+When a run that has a Recovery id ends, the Bridge shall report to the Backend whether the run
+completed.
+<<<
+RATIONALE: >>>
+The Backend sees nothing of the run once the Recovery is over.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery.py``:
+  ``test_a_done_with_an_id_sets_recovery_id_and_reports_once``,
+  ``test_no_report_without_a_recovery_id``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Derives from
+
+[FR]
+UID: FR-076
+TITLE: Record the Run outcome
+STATEMENT: >>>
+When a Robot reports the Run outcome of a Recovery, the Backend shall record it apart from the
+success the Backend claimed.
+<<<
+RATIONALE: >>>
+Recoveries that only looked successful show up where the two differ.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_report_result.py``:
+  ``test_report_result_updates_reported_success``,
+  ``test_report_result_updates_reported_success_false``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Derives from
+
+[FR]
+UID: FR-077
+TITLE: Accept a Run outcome only with the Recovery's Robot key
+STATEMENT: >>>
+When a Robot reports the Run outcome of a Recovery, the Backend shall refuse the report unless the
+Robot presents the Robot key the run was handed over with.
+<<<
+RATIONALE: >>>
+A Robot that mixed up its Recoveries, or a stranger's, could otherwise overwrite the result of
+another Process.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-20
+  ROLE: Derives from
+
+[FR]
+UID: FR-086
+TITLE: Accept a Run outcome after the Robot key is disabled
+STATEMENT: >>>
+When a Recovery has ended, the Backend shall accept its Run outcome even if the Robot key the run
+was handed over with is disabled.
+<<<
+RATIONALE: >>>
+The Recovery has been paid for, and nobody would know whether the run completed.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Derives from
+
+[FR]
+UID: FR-078
+TITLE: Ask the Backend to end a Recovery
+STATEMENT: >>>
+When the Bridge ends a Recovery, the Bridge shall ask the Backend to end it, with the reason.
+<<<
+RATIONALE: >>>
+The Backend can't see that the Process has stopped waiting. It would go on asking for Recovery
+actions.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery_robustness.py``:
+  ``test_silence_ends_the_recovery_as_a_timeout_and_aborts``,
+  ``test_the_deadline_ends_the_recovery_even_while_reparo_pings``,
+  ``test_the_browser_going_away_during_a_recovery_ends_the_run_local``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-007
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-04
+  ROLE: Derives from
+
+[FR]
+UID: FR-079
+TITLE: End a Recovery at its deadline
+STATEMENT: >>>
+When a Recovery lasts longer than the Process author allows, the Bridge shall end the Recovery.
+<<<
+RATIONALE: >>>
+A run that has to finish before others start can't wait for a slow repair.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery_robustness.py``:
+  ``test_the_deadline_ends_the_recovery_even_while_reparo_pings``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-007
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-04
+  ROLE: Derives from
+
+[FR]
+UID: FR-080
+TITLE: End a Recovery the Backend has gone silent on
+STATEMENT: >>>
+When the Backend has sent nothing during a Recovery for longer than the Process author allows, the
+Bridge shall end the Recovery.
+<<<
+RATIONALE: >>>
+A Backend that stopped working looks the same as a connection left open, and the run would wait
+until its deadline.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery_robustness.py``:
+  ``test_silence_ends_the_recovery_as_a_timeout_and_aborts``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-007
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-081
+TITLE: End a Recovery whose application is gone
+STATEMENT: >>>
+When an Infrastructure failure takes away the application's UI during a Recovery, the Bridge shall
+end the Recovery.
+<<<
+RATIONALE: >>>
+No UI is left to repair or to resume on, for instance after the browser crashed.
+<<<
+PARTS: Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery_robustness.py``:
+  ``test_the_browser_going_away_during_a_recovery_ends_the_run_local``,
+  ``test_a_crash_in_a_tab_opened_during_the_recovery_ends_the_run_local``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-007
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-082
+TITLE: Show that a Recovery is still running
+STATEMENT: >>>
+During a Recovery, the Backend shall signal to the Robot every 10 seconds that the Recovery is
+still running.
+<<<
+RATIONALE: >>>
+A model can take minutes to answer, and the Bridge would take the wait for a Backend that stopped.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/robot/test_connection.py``:
+  ``test_pings_are_sent_and_serialised_with_other_sends``
+
+``KEEP_ALIVE_INTERVAL`` in ``robot/channel.py`` sets the 10 seconds.
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-007
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-083
+TITLE: Stop a Recovery its Robot ended
+STATEMENT: >>>
+When a Robot ends a Recovery, the Backend shall stop the agents of that Recovery.
+<<<
+RATIONALE: >>>
+They would go on spending model usage on a run that has moved on.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_abort.py``:
+  ``test_abort_mid_llm_turn_cancels_the_gateway``,
+  ``test_abort_mid_action_is_not_read_as_the_action_result``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-007
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-04
+  ROLE: Derives from
+
+[FR]
+UID: FR-084
+TITLE: Record why a Robot ended a Recovery
+STATEMENT: >>>
+When a Robot ends a Recovery, the Backend shall record the Recovery as failed, with the reason the
+Robot gives.
+<<<
+RATIONALE: >>>
+A User would otherwise look for a fault in the agents when the Process had simply run out of time.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_abort.py``:
+  ``test_abort_mid_llm_turn_cancels_the_gateway``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-007
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-085
+TITLE: Stop a Recovery that lost its Robot
+STATEMENT: >>>
+When the connection to a Robot breaks during a Recovery, the Backend shall stop the agents of that
+Recovery.
+<<<
+RATIONALE: >>>
+Nobody is left to perform the Recovery actions they ask for, and each one costs model usage.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_abort.py``:
+  ``test_disconnect_mid_llm_turn_cancels_the_gateway_and_is_recorded``
+- ``tests/unit/robot/test_connection.py``:
+  ``test_disconnect_cancels_the_running_work_at_once``,
+  ``test_failed_ping_ends_the_connection``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-007
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Derives from

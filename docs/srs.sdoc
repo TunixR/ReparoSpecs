@@ -35,6 +35,9 @@ Figures:
 4. Class diagram of Accounts and sessions, in [LINK: SRS-LOGICAL-DATABASE].
 5. Sequence diagram of Robot keys, in [LINK: SC-004].
 6. Class diagram of Robot keys, in [LINK: SRS-LOGICAL-DATABASE].
+7. Sequence diagrams of Recovery, one in each of [LINK: SC-005], [LINK: SC-006] and [LINK: SC-007].
+8. Class diagram of Recovery, in [LINK: SRS-LOGICAL-DATABASE].
+9. Class diagram of the whole class model, in [LINK: SRS-LOGICAL-DATABASE].
 
 Tables:
 
@@ -420,6 +423,9 @@ FILE: accounts-scenarios.sdoc
 [DOCUMENT_FROM_FILE]
 FILE: robot-keys-scenarios.sdoc
 
+[DOCUMENT_FROM_FILE]
+FILE: recovery-scenarios.sdoc
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -565,6 +571,7 @@ specification adds its own terms:
 - **Robot key**: the credential an Administrator issues to let a Robot hand runs over to Reparo.
 - **Recovery configuration**: the agents that recover failures, the graphs that chain them, their
   tools and their model providers.
+- **Graph**: the agents a Recovery runs, the order they run in, and the limits they run under.
 - **Agent**: one model-driven worker of the recovery configuration, with its prompt, model and
   tools.
 - **Trace**: the record of what a Recovery did, kept by the Traces subsystem: its agents, tool calls
@@ -660,6 +667,66 @@ robot contract counts as external here, though it runs between two Parts (see
 functional requirements of their subsystem.
 <<<
 
+[IR]
+UID: IR-001
+TITLE: Robot contract
+STATEMENT: >>>
+Reparo shall exchange runs with the Robots of each Platform that has a Bridge over the robot
+contract ([LINK: SRS-REFERENCES]).
+<<<
+RATIONALE: >>>
+A Platform gains recovery with a Bridge of its own, and nothing changes in the Backend or in the
+other Bridges.
+<<<
+PARTS: Backend, Bridge
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_ui_recovery_graph.py``:
+  ``test_a_ui_failure_runs_all_four_nodes_and_is_recovered``
+
+``TunixR/PlaywrightReparoBridge``:
+
+- ``tests/test_recovery_actions.py``:
+  ``test_a_changed_ui_is_recovered_by_clicks_and_the_run_completes``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-18
+  ROLE: Derives from
+
+[IR]
+UID: IR-002
+TITLE: Model provider API
+STATEMENT: >>>
+The Backend shall call the Model provider through the OpenAI Chat Completions API
+([LINK: SRS-REFERENCES]).
+<<<
+RATIONALE: >>>
+Many providers offer this API, so an Administrator can change provider for its price or its models.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``: ``Router.get_model`` in ``database/provider/models.py`` calls each type of
+provider through the OpenAI client of the Strands SDK.
+<<<
+VERIFICATION: Inspection
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -677,6 +744,9 @@ FILE: accounts-functions.sdoc
 
 [DOCUMENT_FROM_FILE]
 FILE: robot-keys-functions.sdoc
+
+[DOCUMENT_FROM_FILE]
+FILE: recovery-functions.sdoc
 
 [[/SECTION]]
 
@@ -704,6 +774,27 @@ Quality requirements (``QR``) whose ISO/IEC 25010:2023 characteristic is perform
 each a measure of Reparo as a whole. A bound on one function stays with that function's ``FR``.
 <<<
 
+[QR]
+UID: QR-001
+TITLE: Many Recoveries at once
+STATEMENT: >>>
+The Backend shall run at least 1000 Recoveries at the same time, each taking at most 10%
+longer than it would alone.
+<<<
+RATIONALE: >>>
+When an application many Processes share changes, their Robots fail within minutes of each other. A
+slow Recovery can pass its deadline, and that run is lost.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+CHARACTERISTIC: Performance efficiency / Capacity
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-19
+  ROLE: Derives from
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -714,6 +805,9 @@ TITLE: Logical database requirements
 STATEMENT: >>>
 The class model of the information Reparo keeps, as an overview and one diagram per subsystem,
 and the data requirements (``DR``) that state the rules the diagrams can't show.
+
+.. image:: _assets/classes.svg
+   :alt: Overview of the class model
 <<<
 
 [DOCUMENT_FROM_FILE]
@@ -721,6 +815,9 @@ FILE: accounts-data.sdoc
 
 [DOCUMENT_FROM_FILE]
 FILE: robot-keys-data.sdoc
+
+[DOCUMENT_FROM_FILE]
+FILE: recovery-data.sdoc
 
 [[/SECTION]]
 
@@ -821,6 +918,61 @@ FILE: accounts-tests.sdoc
 [DOCUMENT_FROM_FILE]
 FILE: robot-keys-tests.sdoc
 
+[DOCUMENT_FROM_FILE]
+FILE: recovery-tests.sdoc
+
+[[SECTION]]
+TITLE: External interfaces
+
+[TC]
+UID: TC-086
+TITLE: Messages of a Recovery
+OBJECTIVE: >>>
+Show that a Bridge and the Backend understand each other through the robot contract alone.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge.
+<<<
+INPUTS: >>>
+A UI failure stops the run, Reparo recovers it and the run completes.
+<<<
+EXPECTED_RESULTS: >>>
+Each message between the Bridge and the Backend follows the robot contract.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: IR-001
+  ROLE: Verifies
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Quality
+
+[TC]
+UID: TC-089
+TITLE: A thousand Recoveries at once
+OBJECTIVE: >>>
+Show that Reparo keeps up when many Robots fail together.
+<<<
+PRECONDITIONS: >>>
+The Model provider and the Robots answer as fast under load as for a single Recovery.
+<<<
+INPUTS: >>>
+1. One Robot hands over a run.
+2. 1000 Robots hand over the same run at the same time.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend accepts all 1000 runs. Each of their Recoveries takes at most 10% longer than the first
+one did.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: QR-001
+  ROLE: Verifies
+
+[[/SECTION]]
+
 [[SECTION]]
 TITLE: Logical database
 
@@ -843,6 +995,28 @@ The Backend refuses both, and the Users stay as they were.
 RELATIONS:
 - TYPE: Parent
   VALUE: DR-001
+  ROLE: Verifies
+
+[TC]
+UID: TC-085
+TITLE: Unknown Run outcome
+OBJECTIVE: >>>
+Show that a run nobody reported on isn't taken for a failed one.
+<<<
+PRECONDITIONS: >>>
+The runs of two Recoveries have ended. The first Recovery's Robot reported that its run didn't
+complete, and the second's reported nothing.
+<<<
+INPUTS: >>>
+A User asks for both Recoveries.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend says that the first run didn't complete, and that the second one's Run outcome is
+unknown.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DR-004
   ROLE: Verifies
 
 [[/SECTION]]

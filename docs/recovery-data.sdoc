@@ -1,0 +1,31 @@
+[DOCUMENT]
+TITLE: Recovery
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TEXT]
+STATEMENT: >>>
+.. image:: _assets/recovery-classes.svg
+   :alt: Class diagram of Recovery
+<<<
+
+[DR]
+UID: DR-004
+TITLE: Unknown Run outcome
+STATEMENT: >>>
+The Backend shall store the Run outcome of a Recovery as unknown until a Robot reports it.
+<<<
+RATIONALE: >>>
+A Robot can stop before it reports. Counted as a failed run, it would make Reparo look worse than
+it is.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Derives from

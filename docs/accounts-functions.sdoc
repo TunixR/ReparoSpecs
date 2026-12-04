@@ -97,12 +97,12 @@ RELATIONS:
 UID: FR-004
 TITLE: Refuse calls outside a session
 STATEMENT: >>>
-The Backend shall refuse a call to its HTTP API, other than a sign-in or a sign-out, made outside
-an open session of an enabled User.
+The Backend shall refuse a call to its HTTP API, other than a sign-in, a sign-out or a report of a
+Run outcome, made outside an open session of an enabled User.
 <<<
 RATIONALE: >>>
-Everything the HTTP API returns or changes is for Users only. Disabling a User takes effect at
-once, even in a session already open.
+What the HTTP API returns is for Users only. A Robot reports with its Robot key instead. Disabling a
+User takes effect at once, even in a session already open.
 <<<
 PARTS: Backend
 STATUS: Implemented

@@ -1,0 +1,758 @@
+[DOCUMENT]
+TITLE: Recovery
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TC]
+UID: TC-053
+TITLE: Run a Process
+OBJECTIVE: >>>
+Show that the Bridge follows the order the Process author built.
+<<<
+PRECONDITIONS: >>>
+A Process has two Events in a loop, and a condition with one Event in each branch.
+<<<
+INPUTS: >>>
+A Robot runs the Process with a list of three items for the loop.
+<<<
+EXPECTED_RESULTS: >>>
+Both Events run in order three times. Only the Event of the branch whose condition holds runs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-041
+  ROLE: Verifies
+
+[TC]
+UID: TC-054
+TITLE: Failure in an excluded Event
+OBJECTIVE: >>>
+Show that the Process author decides where Reparo takes part.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. The Process author excluded one of its Events from Recovery.
+<<<
+INPUTS: >>>
+A UI failure stops the run in that Event.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend receives no run. The Process's own failure handling gets the Failure.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-042
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-046
+  ROLE: Verifies
+
+[TC]
+UID: TC-055
+TITLE: Secret Event
+OBJECTIVE: >>>
+Show that the value of a Secret Event stays with the Robot.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. A Secret Event of the Process types a password, which no
+Variable holds.
+<<<
+INPUTS: >>>
+1. A UI failure stops a run after the Secret Event.
+2. A UI failure stops another run in the Secret Event.
+<<<
+EXPECTED_RESULTS: >>>
+The Bridge hands over both runs, and the password is in neither.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-043
+  ROLE: Verifies
+
+[TC]
+UID: TC-056
+TITLE: Completion check not met
+OBJECTIVE: >>>
+Show that a run that reaches its end without its work done isn't completed.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. The Process has two Completion checks, and the first one
+isn't met.
+<<<
+INPUTS: >>>
+The run reaches the end of the Process.
+<<<
+EXPECTED_RESULTS: >>>
+The Bridge carries out both checks. The Run outcome is checks failed, with the reason the first
+check gives.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-044
+  ROLE: Verifies
+
+[TC]
+UID: TC-057
+TITLE: Bridge logs
+OBJECTIVE: >>>
+Show that the Bridge's logs are safe to collect.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. The Bridge logs all it can. The Process types text, and one
+of its Variables holds a known value.
+<<<
+INPUTS: >>>
+A UI failure stops the run, and Reparo recovers it.
+<<<
+EXPECTED_RESULTS: >>>
+The logs hold no typed text, Variable value, Observation or Robot key.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-045
+  ROLE: Verifies
+
+[TC]
+UID: TC-058
+TITLE: Recover a run
+OBJECTIVE: >>>
+Show that a run stopped by a UI failure completes.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. The button its next Event clicks has moved into a menu. That
+Event changes a Variable before it clicks.
+<<<
+INPUTS: >>>
+The run reaches that Event.
+<<<
+EXPECTED_RESULTS: >>>
+1. The Bridge hands over the run, with the Variable as it was before the Event.
+2. The Backend records a Recovery with what the Bridge handed over.
+3. The Backend asks for an Observation, and for another after each Recovery action. The Bridge
+   answers each request.
+4. The Backend names an Event of the Process, and the Bridge resumes the run there.
+5. The run completes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-046
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-048
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-052
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-054
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-055
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-057
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-058
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-064
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-070
+  ROLE: Verifies
+
+[TC]
+UID: TC-059
+TITLE: UI failure after a Recovery
+OBJECTIVE: >>>
+Show that a run has one Recovery.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. Reparo has recovered the run once.
+<<<
+INPUTS: >>>
+Another UI failure stops the run.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend receives no second run. The Process's own failure handling gets the Failure.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-046
+  ROLE: Verifies
+
+[TC]
+UID: TC-060
+TITLE: Failures that aren't of the UI
+OBJECTIVE: >>>
+Show that Reparo gets no run it can't repair.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge.
+<<<
+INPUTS: >>>
+1. A Process bug stops a run.
+2. An Infrastructure failure stops another run.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend receives neither run. The Process's own failure handling gets both Failures.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-047
+  ROLE: Verifies
+
+[TC]
+UID: TC-061
+TITLE: Backend out of reach for a moment
+OBJECTIVE: >>>
+Show that a short network fault doesn't lose a run.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. The Process author allows three attempts to reach the
+Backend.
+<<<
+INPUTS: >>>
+A UI failure stops the run. The Backend is out of reach for the first attempt and within reach for
+the second.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend receives the run once.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-049
+  ROLE: Verifies
+
+[TC]
+UID: TC-062
+TITLE: Backend out of reach
+OBJECTIVE: >>>
+Show that the Process gets its run back when there is no Reparo.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. The Process author allows three attempts to reach the
+Backend.
+<<<
+INPUTS: >>>
+A UI failure stops the run while the Backend is out of reach.
+<<<
+EXPECTED_RESULTS: >>>
+After the third attempt, the Process's own failure handling gets the Failure, and learns that the
+Backend couldn't be reached.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-049
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-074
+  ROLE: Verifies
+
+[TC]
+UID: TC-063
+TITLE: Unsupported Contract version
+OBJECTIVE: >>>
+Show that a Robot of another Contract version is told so.
+<<<
+PRECONDITIONS: >>>
+A Robot has an enabled Robot key, and speaks a Contract version the Backend doesn't.
+<<<
+INPUTS: >>>
+The Robot hands over a run.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the run, and names both Contract versions. It records no Recovery.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-050
+  ROLE: Verifies
+
+[TC]
+UID: TC-064
+TITLE: Incomplete run
+OBJECTIVE: >>>
+Show that a run without the data the robot contract requires is refused.
+<<<
+PRECONDITIONS: >>>
+A Robot has an enabled Robot key.
+<<<
+INPUTS: >>>
+The Robot hands over a run without its Process model.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the run, and says what is missing. It records no Recovery.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-050
+  ROLE: Verifies
+
+[TC]
+UID: TC-065
+TITLE: No enabled graph
+OBJECTIVE: >>>
+Show that a Process doesn't wait for a Reparo that can't recover.
+<<<
+PRECONDITIONS: >>>
+No graph is enabled for Recoveries. A Robot has an enabled Robot key.
+<<<
+INPUTS: >>>
+The Robot hands over a run.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the run with that reason. It records no Recovery.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-051
+  ROLE: Verifies
+
+[TC]
+UID: TC-066
+TITLE: Failure wrongly handed over
+OBJECTIVE: >>>
+Show that Reparo doesn't act on a UI that isn't at fault.
+<<<
+PRECONDITIONS: >>>
+A Robot has an enabled Robot key.
+<<<
+INPUTS: >>>
+The Robot hands over a run that a fault in its own code stopped.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend asks for no Recovery action, and tells the Robot that the Recovery failed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-053
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-068
+  ROLE: Verifies
+
+[TC]
+UID: TC-067
+TITLE: Robot without a usable Modality
+OBJECTIVE: >>>
+Show that the Backend asks a Robot only for what it declares.
+<<<
+PRECONDITIONS: >>>
+The Backend can work with one Modality. A Robot declares only another.
+<<<
+INPUTS: >>>
+The Robot hands over a run.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend asks for no Observation and no Recovery action.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-056
+  ROLE: Verifies
+
+[TC]
+UID: TC-068
+TITLE: Recovery action that can't be performed
+OBJECTIVE: >>>
+Show that one failed Recovery action doesn't end a Recovery.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running.
+<<<
+INPUTS: >>>
+The Backend asks for a Recovery action the Robot can't perform.
+<<<
+EXPECTED_RESULTS: >>>
+The Bridge gives the reason, and the Recovery goes on.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-059
+  ROLE: Verifies
+
+[TC]
+UID: TC-069
+TITLE: Changed Variables
+OBJECTIVE: >>>
+Show that a Process can use the Variables a Recovery changed.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running. One of the run's Variables holds a number.
+<<<
+INPUTS: >>>
+1. An agent sets the Variable to a word.
+2. An agent sets the Variable to another number.
+3. The Recovery succeeds.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend rejects the word. The run resumes with the new number in the Variable.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-060
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-067
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-071
+  ROLE: Verifies
+
+[TC]
+UID: TC-070
+TITLE: Graph limit
+OBJECTIVE: >>>
+Show that a Recovery ends.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running. Its graph allows a limited time.
+<<<
+INPUTS: >>>
+The time passes.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend ends the Recovery, and tells the Robot that it failed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-061
+  ROLE: Verifies
+
+[TC]
+UID: TC-071
+TITLE: Continuation from an unknown Event
+OBJECTIVE: >>>
+Show that the Backend checks where the Process continues.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running.
+<<<
+INPUTS: >>>
+An agent names an Event that isn't in the Process model, and then one that is.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend rejects the first, and the Robot receives only the second.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-065
+  ROLE: Verifies
+
+[TC]
+UID: TC-072
+TITLE: Continuation the Process doesn't have
+OBJECTIVE: >>>
+Show that a Process resumes only where it can.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. The Process has an Event in a loop over three items.
+<<<
+INPUTS: >>>
+A Recovery ends and names:
+1. an Event the Process doesn't have;
+2. in another run, the Event in the loop with a fifth pass.
+<<<
+EXPECTED_RESULTS: >>>
+The Bridge runs no more Events in either run. The Process's own failure handling gets both
+Failures.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-072
+  ROLE: Verifies
+
+[TC]
+UID: TC-073
+TITLE: Continuation inside a loop
+OBJECTIVE: >>>
+Show that a run resumes in the loop pass where the Recovery left it.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. The Process has an Event in a loop over three items.
+<<<
+INPUTS: >>>
+A Recovery names that Event in the second pass.
+<<<
+EXPECTED_RESULTS: >>>
+The Event runs for the second item and the third, and not for the first.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-070
+  ROLE: Verifies
+
+[TC]
+UID: TC-074
+TITLE: Process finished by a Recovery
+OBJECTIVE: >>>
+Show that nothing is done twice.
+<<<
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge. A UI failure stopped it in its last Event.
+<<<
+INPUTS: >>>
+The Recovery does the work of that Event.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend tells the Robot that the Process is finished. The Bridge runs no more Events, and
+carries out the Completion checks.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-066
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-073
+  ROLE: Verifies
+
+[TC]
+UID: TC-075
+TITLE: Failed Recovery
+OBJECTIVE: >>>
+Show that a Process can act on a Recovery that failed, and a User can see why it did.
+<<<
+PRECONDITIONS: >>>
+A Robot has handed over a run whose application has locked its account.
+<<<
+INPUTS: >>>
+The Backend's agents find that they can't repair the run.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend tells the Robot that the Recovery failed. The Process's own failure handling gets the
+Failure, and is told that the Recovery failed. The Recovery's record says that the account is
+locked.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-068
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-069
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-074
+  ROLE: Verifies
+
+[TC]
+UID: TC-076
+TITLE: Run outcome of a completed run
+OBJECTIVE: >>>
+Show that a User can tell that a recovered run completed.
+<<<
+PRECONDITIONS: >>>
+Reparo has recovered a run.
+<<<
+INPUTS: >>>
+The run reaches its end with its Completion checks met.
+<<<
+EXPECTED_RESULTS: >>>
+The Bridge reports the run once, as completed. The Recovery's record says that the run completed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-075
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-076
+  ROLE: Verifies
+
+[TC]
+UID: TC-077
+TITLE: Run outcome of a run that didn't complete
+OBJECTIVE: >>>
+Show that a User can tell a claimed success from a real one.
+<<<
+PRECONDITIONS: >>>
+The Backend has claimed that a Recovery succeeded.
+<<<
+INPUTS: >>>
+The run ends with a Completion check not met.
+<<<
+EXPECTED_RESULTS: >>>
+The Recovery's record says that the Backend claimed success and that the run didn't complete.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-075
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-076
+  ROLE: Verifies
+
+[TC]
+UID: TC-078
+TITLE: Run outcome with another Robot key
+OBJECTIVE: >>>
+Show that a Robot can't report on another Robot's run.
+<<<
+PRECONDITIONS: >>>
+Two Robots have enabled Robot keys of their own. The first one's run has had a Recovery.
+<<<
+INPUTS: >>>
+The second Robot reports the Run outcome of that Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and the Recovery's record stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-077
+  ROLE: Verifies
+
+[TC]
+UID: TC-087
+TITLE: Run outcome without a Robot key
+OBJECTIVE: >>>
+Show that reporting a Run outcome takes a Robot key.
+<<<
+PRECONDITIONS: >>>
+A Robot's run has had a Recovery.
+<<<
+INPUTS: >>>
+The Run outcome of that Recovery is reported without a Robot key.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and the Recovery's record stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-077
+  ROLE: Verifies
+
+[TC]
+UID: TC-088
+TITLE: Run outcome with a disabled Robot key
+OBJECTIVE: >>>
+Show that disabling a Robot key doesn't lose the results of its Recoveries.
+<<<
+PRECONDITIONS: >>>
+A Robot's run has had a Recovery. An Administrator has disabled the Robot's key since.
+<<<
+INPUTS: >>>
+The Robot reports the Run outcome.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend records the Run outcome.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-086
+  ROLE: Verifies
+
+[TC]
+UID: TC-080
+TITLE: Recovery past its deadline
+OBJECTIVE: >>>
+Show that a Recovery takes no longer than the Process can wait.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running. The Process author allows it one minute.
+<<<
+INPUTS: >>>
+The minute passes while the Backend goes on signalling that the Recovery is running.
+<<<
+EXPECTED_RESULTS: >>>
+The Bridge asks the Backend to end the Recovery. The Backend's agents stop, and the Recovery's
+record says that it failed because time ran out. The Process's own failure handling gets the Failure
+with that reason.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-078
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-079
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-083
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-084
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-074
+  ROLE: Verifies
+
+[TC]
+UID: TC-081
+TITLE: Silent Backend
+OBJECTIVE: >>>
+Show that a Process doesn't wait for a Backend that stopped.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running. The Process author allows the Backend 30 seconds of silence.
+<<<
+INPUTS: >>>
+The Backend sends nothing for 30 seconds.
+<<<
+EXPECTED_RESULTS: >>>
+The Bridge ends the Recovery. The Process's own failure handling gets the Failure.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-080
+  ROLE: Verifies
+
+[TC]
+UID: TC-082
+TITLE: Application gone during a Recovery
+OBJECTIVE: >>>
+Show that a Recovery ends with the application it repairs.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running.
+<<<
+INPUTS: >>>
+The application closes.
+<<<
+EXPECTED_RESULTS: >>>
+The Bridge ends the Recovery with that reason.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-081
+  ROLE: Verifies
+
+[TC]
+UID: TC-083
+TITLE: Slow model
+OBJECTIVE: >>>
+Show that the Bridge can tell a slow Recovery from a Backend that stopped.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running.
+<<<
+INPUTS: >>>
+A model takes 30 seconds to answer.
+<<<
+EXPECTED_RESULTS: >>>
+The Robot receives a signal from the Backend every 10 seconds.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-082
+  ROLE: Verifies
+
+[TC]
+UID: TC-084
+TITLE: Robot lost during a Recovery
+OBJECTIVE: >>>
+Show that a Recovery ends with its Robot.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running.
+<<<
+INPUTS: >>>
+The connection to the Robot breaks.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend's agents stop.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-085
+  ROLE: Verifies

@@ -1,0 +1,144 @@
+[DOCUMENT]
+TITLE: Recovery
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[SC]
+UID: SC-005
+TITLE: Add recovery to a Process
+PRECONDITIONS: >>>
+The Process author has a Robot key.
+<<<
+MAIN_FLOW: >>>
+1. The Process author builds the Process with the Bridge, from Events, conditions and loops.
+2. The Process author marks the Secret Events, and excludes from Recovery the Events Reparo is to
+   keep away from.
+3. The Process author writes the Completion checks.
+4. The Process author sets the Bridge up with the Robot key, and with how long a Recovery may take.
+5. The Robot runs the Process. The Bridge carries out its Events, and then its Completion checks.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- *5a. A UI failure stops the run.* Reparo recovers it ([LINK: SC-006]).
+<<<
+POSTCONDITIONS: >>>
+A UI failure in any Event the Process author didn't exclude can be recovered.
+<<<
+SEQUENCE: >>>
+.. image:: _assets/recovery-sc-005.svg
+   :alt: Sequence diagram of add recovery to a Process
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-06
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-16
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: ACT-05
+  ROLE: Involves
+- TYPE: Parent
+  VALUE: ACT-01
+  ROLE: Involves
+
+[SC]
+UID: SC-006
+TITLE: Recover a run
+PRECONDITIONS: >>>
+A Robot runs a Process with a Bridge, and has an enabled Robot key.
+<<<
+MAIN_FLOW: >>>
+1. A UI failure stops the run.
+2. The Bridge hands the run over to the Backend.
+3. The Backend records the Recovery.
+4. The Backend asks the Bridge for an Observation, and then for a Recovery action a model of the
+   Model provider chose from it. This repeats until the Process can continue.
+5. The Backend names the Event to continue from, and returns the Variables.
+6. The Bridge resumes the Process at that Event, with those Variables.
+7. The run reaches the end of the Process. The Bridge carries out the Completion checks, and
+   reports the Run outcome.
+8. The Backend records the Run outcome.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- *1a. The Failure isn't a UI failure, its Event is excluded from Recovery, or the run has already
+  had a Recovery.* The Process's own failure handling gets the Failure.
+- *2a. The Backend can't be reached.* The Bridge tries again. When no attempt is left, it returns
+  the Failure to the Process's own failure handling.
+- *3a. The Backend can't accept the run.* It refuses with the reason, and the Bridge returns the
+  Failure to the Process's own failure handling.
+- *4a. The Bridge can't perform a Recovery action.* It gives the reason, and the Backend chooses
+  another.
+- *4b. The Robot key is disabled.* The Recovery goes on, and its Run outcome can still be reported.
+- *5a. The Recovery can't succeed.* The Backend records why, and says that it failed. The Bridge
+  returns the Failure to the Process's own failure handling.
+- *5b. The Recovery has finished the Process.* The Backend says so, and the Bridge goes on to the
+  Completion checks.
+- *6a. The Process doesn't have that Event.* The Bridge returns the Failure to the Process's own
+  failure handling.
+<<<
+POSTCONDITIONS: >>>
+The run has completed, and the Recovery's record says so.
+<<<
+SEQUENCE: >>>
+.. image:: _assets/recovery-sc-006.svg
+   :alt: Sequence diagram of recover a run
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-02
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-03
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: ACT-01
+  ROLE: Involves
+- TYPE: Parent
+  VALUE: ACT-02
+  ROLE: Involves
+
+[SC]
+UID: SC-007
+TITLE: End a Recovery early
+PRECONDITIONS: >>>
+A Recovery is running.
+<<<
+MAIN_FLOW: >>>
+1. The Recovery passes the deadline the Process author set.
+2. The Bridge asks the Backend to end the Recovery, with the reason.
+3. The Backend stops the agents, and records the Recovery as failed, with that reason.
+4. The Bridge returns the Failure to the Process's own failure handling.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- *1a. The Backend goes silent, or the application is gone.* The Bridge ends the Recovery too.
+- *1b. The connection between the Bridge and the Backend breaks.* The Backend stops the agents, and
+  the Bridge returns the Failure to the Process's own failure handling.
+<<<
+POSTCONDITIONS: >>>
+Nothing acts on the application's UI but the Process.
+<<<
+SEQUENCE: >>>
+.. image:: _assets/recovery-sc-007.svg
+   :alt: Sequence diagram of end a Recovery early
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-04
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: ACT-01
+  ROLE: Involves
