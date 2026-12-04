@@ -240,7 +240,7 @@ STATEMENT: >>>
 The Frontend shall let an Administrator list, issue, disable, enable and delete Robot keys.
 <<<
 RATIONALE: >>>
-People use Reparo only through the Frontend.
+An Administrator can disable a key as soon as it leaks.
 <<<
 PARTS: Frontend
 STATUS: Not implemented
