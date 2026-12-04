@@ -1,0 +1,52 @@
+@startuml
+' Class model: Traces.
+!theme plain
+hide empty members
+hide circle
+skinparam nodesep 100
+skinparam classAttributeIconSize 0
+
+class Recovery
+class Agent
+class Tool
+class StepRun {
+  step : String
+  condition : String [0..1]
+  error : String [0..1]
+  started : DateTime
+  ended : DateTime [0..1]
+}
+class AgentRun {
+  inputs : String
+  cost : Decimal [0..1]
+  started : DateTime
+  ended : DateTime [0..1]
+}
+class Message {
+  sender : String
+  content : String
+  sent : DateTime
+}
+class ToolCall {
+  input : String
+  output : String [0..1]
+  worked : Boolean
+  started : DateTime
+  ended : DateTime [0..1]
+}
+class ActionPerformed {
+  action : String
+  worked : Boolean
+  screenshot : Image
+  started : DateTime
+  ended : DateTime
+}
+Recovery "1" *-- "0..* {ordered}" StepRun
+StepRun "0..1" *-- "0..1" AgentRun
+AgentRun "0..1" *-- "0..*" AgentRun : calls
+AgentRun "0..*" -left-> "1" Agent
+AgentRun "1" *-- "0..* {ordered}" Message
+AgentRun "1" *-- "0..* {ordered}" ToolCall
+AgentRun "1" *-- "0..* {ordered}" ActionPerformed
+ToolCall "0..*" --> "1" Tool
+@enduml

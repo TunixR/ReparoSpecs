@@ -1,0 +1,58 @@
+[DOCUMENT]
+TITLE: Traces
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[SC]
+UID: SC-010
+TITLE: Review a Recovery
+PRECONDITIONS: >>>
+A User is signed in. A Recovery has ended.
+<<<
+MAIN_FLOW: >>>
+1. The User looks for the Recovery among the others.
+2. The Backend returns the Recoveries, with the success Reparo claimed and the Run outcome of each.
+3. The User opens the Recovery.
+4. The Backend returns what it recorded, and the screenshots from the Object storage.
+5. The User exports the Recovery, to attach it to a bug report.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- *1a. A Robot key has leaked.* The User asks only for the Recoveries of that key.
+- *5a. The Process author only needs the repair.* The User exports the Recovery actions.
+- *5b. The screenshots show data that has to be deleted.* An Administrator deletes the Recovery. The
+  Backend refuses if another User tries.
+<<<
+POSTCONDITIONS: >>>
+The User knows what Reparo did, whether it worked and what it cost.
+<<<
+SEQUENCE: >>>
+.. image:: _assets/traces-sc-010.svg
+   :alt: Sequence diagram of review a Recovery
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-08
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: ACT-06
+  ROLE: Involves
+- TYPE: Parent
+  VALUE: ACT-07
+  ROLE: Involves
+- TYPE: Parent
+  VALUE: ACT-03
+  ROLE: Involves

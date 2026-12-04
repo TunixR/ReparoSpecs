@@ -1,0 +1,30 @@
+@startuml
+' SC-010, Review a Recovery.
+!theme plain
+hide footbox
+actor User
+participant Frontend
+participant Backend
+participant "Object storage" as Storage
+
+User -> Frontend : open the Recoveries
+Frontend -> Backend : list Recoveries
+Backend --> Frontend : Recoveries, newest first
+Frontend --> User : Recoveries
+User -> Frontend : open one
+Frontend -> Backend : get Recovery
+Backend --> Frontend : its record and cost
+loop for each Recovery action
+  Frontend -> Backend : get screenshot
+  Backend -> Storage : get screenshot
+  Storage --> Backend : screenshot
+  Backend --> Frontend : screenshot
+end
+Frontend --> User : what happened, in order
+User -> Frontend : export it
+Frontend -> Backend : export Recovery
+Backend -> Storage : get screenshots
+Storage --> Backend : screenshots
+Backend --> Frontend : document
+Frontend --> User : document
+@enduml

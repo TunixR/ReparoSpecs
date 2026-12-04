@@ -1,0 +1,12 @@
+[DOCUMENT]
+TITLE: Traces
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TEXT]
+STATEMENT: >>>
+.. image:: _assets/traces-classes.svg
+   :alt: Class diagram of Traces
+<<<

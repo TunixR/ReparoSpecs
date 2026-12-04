@@ -780,7 +780,8 @@ RELATIONS:
 UID: FR-112
 TITLE: Delete a graph
 STATEMENT: >>>
-When an Administrator deletes a graph, the Backend shall delete it and keep its agents.
+When an Administrator deletes a graph other than the Recovery graph, the Backend shall delete it
+and keep its agents.
 <<<
 RATIONALE: >>>
 Its agents can be running in other graphs.
@@ -851,6 +852,28 @@ EVIDENCE: >>>
   ``test_a_graph_missing_a_recovery_part_is_flagged_and_cannot_be_the_default``,
   ``test_a_write_cannot_make_the_default_recovery_graph_unfit``
 <<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-009
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-139
+TITLE: Refuse to be left without a Recovery graph
+STATEMENT: >>>
+While there is an enabled Recovery graph, the Backend shall refuse each change to the recovery
+configuration that would leave none.
+<<<
+RATIONALE: >>>
+Every run handed over would be refused until an Administrator noticed.
+<<<
+PARTS: Backend
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -1084,6 +1107,9 @@ RELATIONS:
   ROLE: Relies on
 - TYPE: Parent
   VALUE: FR-115
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-139
   ROLE: Relies on
 
 [[/SECTION]]

@@ -71,6 +71,8 @@ ALTERNATIVE_FLOWS: >>>
 - *4a. The Bridge can't perform a Recovery action.* It gives the reason, and the Backend chooses
   another.
 - *4b. The Robot key is disabled.* The Recovery goes on, and its Run outcome can still be reported.
+- *4c. A fault in the Backend stops the Recovery.* The Backend reports the fault to the Telemetry
+  collector, and the Recovery fails.
 - *5a. The Recovery can't succeed.* The Backend records why, and says that it failed. The Bridge
   returns the Failure to the Process's own failure handling.
 - *5b. The Recovery has finished the Process.* The Backend says so, and the Bridge goes on to the
@@ -102,10 +104,25 @@ RELATIONS:
   VALUE: SN-09
   ROLE: Serves
 - TYPE: Parent
+  VALUE: SN-07
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: SN-21
+  ROLE: Serves
+- TYPE: Parent
   VALUE: ACT-01
   ROLE: Involves
 - TYPE: Parent
   VALUE: ACT-02
+  ROLE: Involves
+- TYPE: Parent
+  VALUE: ACT-03
+  ROLE: Involves
+- TYPE: Parent
+  VALUE: ACT-04
   ROLE: Involves
 
 [SC]

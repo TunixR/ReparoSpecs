@@ -398,4 +398,15 @@ Runs of many Processes share one Reparo. A fault or a mix-up in one Recovery tha
 would turn one failed run into several.
 <<<
 
+[SN]
+UID: SN-21
+TITLE: Notice when Reparo itself fails
+STATEMENT: >>>
+A Process owner needs to notice when Reparo itself fails, and to find out why.
+<<<
+STAKEHOLDERS: Process owner
+RATIONALE: >>>
+While Reparo is down, runs fail as if there were no Reparo, and nobody is there to see it.
+<<<
+
 [[/SECTION]]

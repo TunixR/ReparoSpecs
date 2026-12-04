@@ -61,8 +61,9 @@ ALTERNATIVE_FLOWS: >>>
 - *3a. The graph isn't valid.* The Backend refuses, and names each rule it breaks.
 - *5a. The graph can't recover runs.* The Backend refuses, and says what it lacks.
 - *5b. A Recovery is running.* It goes on with the graph it started with.
-- *5c. An agent does damage.* The Administrator disables the Recovery graph and the agent. The
-  Backend ends the Recoveries that run the graph.
+- *5c. An agent does damage.* The Administrator replaces it in the Recovery graph, and disables it.
+  The Backend ends the Recoveries that started with it.
+- *5d. The Administrator disables or deletes the Recovery graph.* The Backend refuses.
 <<<
 POSTCONDITIONS: >>>
 The runs handed over from then on are recovered as the Administrator decided.

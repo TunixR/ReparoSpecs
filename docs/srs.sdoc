@@ -39,7 +39,9 @@ Figures:
 8. Class diagram of Recovery, in [LINK: SRS-LOGICAL-DATABASE].
 9. Sequence diagrams of Recovery configuration, one in each of [LINK: SC-008] and [LINK: SC-009].
 10. Class diagram of Recovery configuration, in [LINK: SRS-LOGICAL-DATABASE].
-11. Class diagram of the whole class model, in [LINK: SRS-LOGICAL-DATABASE].
+11. Sequence diagram of Traces, in [LINK: SC-010].
+12. Class diagram of Traces, in [LINK: SRS-LOGICAL-DATABASE].
+13. Class diagram of the whole class model, in [LINK: SRS-LOGICAL-DATABASE].
 
 Tables:
 
@@ -431,6 +433,9 @@ FILE: recovery-scenarios.sdoc
 [DOCUMENT_FROM_FILE]
 FILE: recovery-config-scenarios.sdoc
 
+[DOCUMENT_FROM_FILE]
+FILE: traces-scenarios.sdoc
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -738,6 +743,61 @@ RELATIONS:
   VALUE: SN-13
   ROLE: Derives from
 
+[IR]
+UID: IR-003
+TITLE: Object storage API
+STATEMENT: >>>
+The Backend shall store and read the screenshots of Recoveries in the Object storage through the
+Amazon S3 API ([LINK: SRS-REFERENCES]).
+<<<
+RATIONALE: >>>
+A Process owner can keep the screenshots on servers of its own or with the storage service it
+already uses, since most offer this API.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``: ``S3Client`` in ``s3/utils.py`` uses the AWS client for S3, with the address of
+the Object storage as a setting.
+<<<
+VERIFICATION: Inspection
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[IR]
+UID: IR-004
+TITLE: Telemetry collector protocol
+STATEMENT: >>>
+The Backend shall send its telemetry to the Telemetry collector over OTLP ([LINK: SRS-REFERENCES]).
+<<<
+RATIONALE: >>>
+A Process owner can watch Reparo with the monitoring tool it already has.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``: ``create_tracer_provider`` in ``observability/tracing.py`` and the logger
+provider in ``observability/logging.py`` export over OTLP.
+<<<
+VERIFICATION: Inspection
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-21
+  ROLE: Derives from
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -761,6 +821,9 @@ FILE: recovery-functions.sdoc
 
 [DOCUMENT_FROM_FILE]
 FILE: recovery-config-functions.sdoc
+
+[DOCUMENT_FROM_FILE]
+FILE: traces-functions.sdoc
 
 [[/SECTION]]
 
@@ -836,6 +899,9 @@ FILE: recovery-data.sdoc
 [DOCUMENT_FROM_FILE]
 FILE: recovery-config-data.sdoc
 
+[DOCUMENT_FROM_FILE]
+FILE: traces-data.sdoc
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -889,6 +955,27 @@ security, maintainability, flexibility, compatibility, functional suitability an
 holds across the whole system.
 <<<
 
+[QR]
+UID: QR-002
+TITLE: No business data in telemetry
+STATEMENT: >>>
+The Backend shall leave out of its telemetry what Robots hand over, what agents read and write,
+every screenshot and every credential.
+<<<
+RATIONALE: >>>
+Whoever watches over Reparo's servers isn't always someone who may see what is on the Robots'
+screens.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+CHARACTERISTIC: Security / Confidentiality
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
 [[/SECTION]]
 
 [[/SECTION]]
@@ -941,6 +1028,9 @@ FILE: recovery-tests.sdoc
 [DOCUMENT_FROM_FILE]
 FILE: recovery-config-tests.sdoc
 
+[DOCUMENT_FROM_FILE]
+FILE: traces-tests.sdoc
+
 [[SECTION]]
 TITLE: External interfaces
 
@@ -989,6 +1079,28 @@ one did.
 RELATIONS:
 - TYPE: Parent
   VALUE: QR-001
+  ROLE: Verifies
+
+[TC]
+UID: TC-154
+TITLE: Secrets in telemetry
+OBJECTIVE: >>>
+Show that telemetry gives away no data of the Process owner.
+<<<
+PRECONDITIONS: >>>
+A Telemetry collector is running. A Process types a customer's name and a password that are found
+nowhere else.
+<<<
+INPUTS: >>>
+A run of that Process is handed over and recovered, and a fault stops its next Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Telemetry collector has received neither the name nor the password, nor any screenshot or Robot
+key.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: QR-002
   ROLE: Verifies
 
 [[/SECTION]]

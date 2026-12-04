@@ -298,7 +298,7 @@ OBJECTIVE: >>>
 Show that a Process doesn't wait for a Reparo that can't recover.
 <<<
 PRECONDITIONS: >>>
-The Recovery graph is disabled. A Robot has an enabled Robot key.
+No graph has been made the Recovery graph yet. A Robot has an enabled Robot key.
 <<<
 INPUTS: >>>
 The Robot hands over a run.
@@ -755,4 +755,24 @@ The Backend's agents stop.
 RELATIONS:
 - TYPE: Parent
   VALUE: FR-085
+  ROLE: Verifies
+
+[TC]
+UID: TC-155
+TITLE: Fault reported
+OBJECTIVE: >>>
+Show that a fault in Reparo doesn't go unnoticed.
+<<<
+PRECONDITIONS: >>>
+A Telemetry collector is running. A Recovery is running.
+<<<
+INPUTS: >>>
+A fault in the Backend ends the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Telemetry collector has received the fault, and which Recovery it ended.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-138
   ROLE: Verifies
