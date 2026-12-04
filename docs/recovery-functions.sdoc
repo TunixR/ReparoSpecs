@@ -676,6 +676,34 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
+UID: FR-138
+TITLE: Report a fault to the Telemetry collector
+STATEMENT: >>>
+When a fault in the Backend ends a Recovery, the Backend shall report the fault to the Telemetry
+collector.
+<<<
+RATIONALE: >>>
+The Robot learns only that its Recovery failed, and the same fault can be failing every other run.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_logging.py``:
+  ``test_turn_failure_logs_and_records_redacted_exception``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-21
+  ROLE: Derives from
+
+[FR]
 UID: FR-064
 TITLE: Say where the Process continues
 STATEMENT: >>>

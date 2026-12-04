@@ -1,0 +1,372 @@
+[DOCUMENT]
+TITLE: Traces
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TC]
+UID: TC-137
+TITLE: Recovery actions on record
+OBJECTIVE: >>>
+Show that nothing Reparo did on an application is lost.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Recovery is running.
+<<<
+INPUTS: >>>
+1. The Robot performs a Recovery action.
+2. The Robot can't perform the next one.
+3. The User asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The record has both actions, says that only the first one worked, and names the screenshot each was
+chosen from.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-122
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-129
+  ROLE: Verifies
+
+[TC]
+UID: TC-138
+TITLE: Agent on record
+OBJECTIVE: >>>
+Show that a User can find out why an agent acted as it did.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. The Recovery graph has one step, and its agent calls a tool.
+<<<
+INPUTS: >>>
+1. A Robot hands over a run.
+2. The User asks for its Recovery once it has ended.
+<<<
+EXPECTED_RESULTS: >>>
+The record has what the Robot handed over, the agent's inputs, its messages in order, and the
+tool's result.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-123
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-129
+  ROLE: Verifies
+
+[TC]
+UID: TC-139
+TITLE: Steps on record after the graph changed
+OBJECTIVE: >>>
+Show that a record outlives the graph it came from.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Recovery went from its first step to the second because a
+condition was met.
+<<<
+INPUTS: >>>
+The Administrator deletes the graph, and asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The record has both steps, and the condition that led to the second.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-124
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-129
+  ROLE: Verifies
+
+[TC]
+UID: TC-140
+TITLE: Cost of an agent
+OBJECTIVE: >>>
+Show that a cost matches the price of the Model.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Model costs 3 dollars for a million input tokens, and 15 for a million
+output tokens.
+<<<
+INPUTS: >>>
+1. An agent uses 10,000 input tokens and 2,000 output tokens of the Model in a Recovery.
+2. The User asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The agent cost 0.06 dollars.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-125
+  ROLE: Verifies
+
+[TC]
+UID: TC-141
+TITLE: Agent without a known cost
+OBJECTIVE: >>>
+Show that a Model without a price doesn't look free.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Model has no price, and its Model provider publishes none.
+<<<
+INPUTS: >>>
+1. An agent uses the Model in a Recovery.
+2. The User asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The agent's cost is unknown.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-126
+  ROLE: Verifies
+
+[TC]
+UID: TC-142
+TITLE: Recoveries listed
+OBJECTIVE: >>>
+Show that a User finds the latest Recoveries first.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. Two Recoveries have ended. Reparo claimed success for both, and only the older
+one's run completed.
+<<<
+INPUTS: >>>
+The User asks for the Recoveries.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend returns the newer Recovery and then the older one, each with the success claimed and
+its Run outcome.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-127
+  ROLE: Verifies
+
+[TC]
+UID: TC-143
+TITLE: Recoveries of one Robot key
+OBJECTIVE: >>>
+Show that the Recoveries of one key can be told apart.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. Two runs were handed over, each with its own Robot key.
+<<<
+INPUTS: >>>
+The User asks for the Recoveries of the first key.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend returns only the Recovery of the first run.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-128
+  ROLE: Verifies
+
+[TC]
+UID: TC-144
+TITLE: Screenshot of a Recovery action
+OBJECTIVE: >>>
+Show that a User can see what an agent saw.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Recovery has ended.
+<<<
+INPUTS: >>>
+The User asks for the screenshot of its first Recovery action.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend returns the screenshot that the Robot took.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-130
+  ROLE: Verifies
+
+[TC]
+UID: TC-145
+TITLE: Cost of a Recovery
+OBJECTIVE: >>>
+Show that the cost of a Recovery includes all its agents.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. Two agents ran in a Recovery. One cost 0.06 dollars and the other 0.04.
+<<<
+INPUTS: >>>
+The User asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Recovery cost 0.10 dollars.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-131
+  ROLE: Verifies
+
+[TC]
+UID: TC-146
+TITLE: Recovery without a known cost
+OBJECTIVE: >>>
+Show that part of the cost isn't taken for all of it.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. Two agents ran in a Recovery. One cost 0.06 dollars, and the other's cost is
+unknown.
+<<<
+INPUTS: >>>
+The User asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The cost of the Recovery is unknown.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-131
+  ROLE: Verifies
+
+[TC]
+UID: TC-147
+TITLE: Recovery exported
+OBJECTIVE: >>>
+Show that a Recovery can be read without Reparo.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Recovery has ended.
+<<<
+INPUTS: >>>
+The User exports the Recovery, and opens the document on a computer that can't reach Reparo.
+<<<
+EXPECTED_RESULTS: >>>
+The document shows each step, the agents' messages and their screenshots.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-132
+  ROLE: Verifies
+
+[TC]
+UID: TC-148
+TITLE: Recovery actions exported
+OBJECTIVE: >>>
+Show that the repair can be taken out of Reparo on its own.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. Three Recovery actions were asked for in a Recovery, and the second didn't
+work.
+<<<
+INPUTS: >>>
+The User exports the Recovery actions.
+<<<
+EXPECTED_RESULTS: >>>
+The table has the first and the third action, in that order, and their screenshots come with it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-133
+  ROLE: Verifies
+
+[TC]
+UID: TC-149
+TITLE: Recovery deleted
+OBJECTIVE: >>>
+Show that nothing of a deleted Recovery is left.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Recovery has ended.
+<<<
+INPUTS: >>>
+The User deletes the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend has no record left of what the Robot handed over, nor of what any agent did. Its
+screenshots are gone from the Object storage.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-134
+  ROLE: Verifies
+
+[TC]
+UID: TC-150
+TITLE: Records outside a session
+OBJECTIVE: >>>
+Show that nobody without an account can see a Recovery.
+<<<
+PRECONDITIONS: >>>
+Nobody is signed in. A Recovery has ended.
+<<<
+INPUTS: >>>
+Someone asks for the Recoveries, for that Recovery and for its export.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses each request.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-004
+  ROLE: Verifies
+
+[TC]
+UID: TC-151
+TITLE: Recoveries in the Frontend
+OBJECTIVE: >>>
+Show that a User notices where Reparo was mistaken.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. Reparo claimed success for two Recoveries, and only one of their runs
+completed.
+<<<
+INPUTS: >>>
+The User opens the Recoveries.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend shows both, and the one whose run didn't complete stands apart.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-135
+  ROLE: Verifies
+
+[TC]
+UID: TC-152
+TITLE: Recovery in the Frontend
+OBJECTIVE: >>>
+Show that a User can follow a Recovery.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Recovery has ended.
+<<<
+INPUTS: >>>
+The User opens the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend shows its Recovery actions in the order they were performed, each with its screenshot,
+and what the Recovery cost.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-136
+  ROLE: Verifies
+
+[TC]
+UID: TC-153
+TITLE: Export and deletion in the Frontend
+OBJECTIVE: >>>
+Show that a User can take a Recovery out of Reparo, and remove it.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Recovery has ended.
+<<<
+INPUTS: >>>
+1. The User exports the Recovery in the Frontend.
+2. The User deletes it.
+<<<
+EXPECTED_RESULTS: >>>
+The User gets the document. The Frontend no longer shows the Recovery.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-137
+  ROLE: Verifies

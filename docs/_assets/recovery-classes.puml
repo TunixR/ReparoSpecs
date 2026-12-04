@@ -24,6 +24,7 @@ class Recovery {
   claimedSuccess : Boolean [0..1]
   runOutcome : RunOutcome
   endedByRobot : String [0..1]
+  failureReason : String [0..1]
 }
 abstract class EventPerformance {
   caseId : String

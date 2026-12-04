@@ -1,0 +1,494 @@
+[DOCUMENT]
+TITLE: Traces
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[[SECTION]]
+TITLE: Record
+
+[FR]
+UID: FR-122
+TITLE: Record each Recovery action
+STATEMENT: >>>
+When a Robot answers a Recovery action, the Backend shall record the action, whether it worked and
+the screenshot the agent chose it from.
+<<<
+RATIONALE: >>>
+A User who finds a wrong value in a business application can tell whether Reparo typed it, and what
+it saw when it did.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/agent_tools/test_agent_logging_hook.py``:
+  ``test_register_gui_trace_saves_a_gui_entry``,
+  ``test_register_gui_trace_fills_the_pending_image``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-123
+TITLE: Record what each agent did
+STATEMENT: >>>
+The Backend shall record the inputs of each agent that runs in a Recovery, the messages it
+exchanges with its Model and the result of each tool it calls.
+<<<
+RATIONALE: >>>
+A wrong Recovery action often starts with something an agent misread several messages earlier.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/agent_tools/test_agent_logging_hook.py``:
+  ``test_log_start_creates_agent_trace``,
+  ``test_log_message_updates_trace_output_and_finished``
+- ``tests/unit/agent_tools/test_tool_logging_hook.py``:
+  ``test_log_tool_call_inserts_trace_for_tracked_tool``,
+  ``test_log_tool_response_success_updates_trace``,
+  ``test_log_tool_response_failure_updates_trace_with_exception``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-124
+TITLE: Record the steps of a Recovery
+STATEMENT: >>>
+The Backend shall record each step that runs in a Recovery, with the condition that led to it.
+<<<
+RATIONALE: >>>
+An Administrator can change the graph the next day, and nobody could tell from the new one why the
+Recovery went the way it did.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_agent_graph_traces.py``:
+  ``test_a_run_is_one_agent_graph_trace_with_flat_ordered_node_traces``,
+  ``test_the_copied_entry_condition_survives_editing_and_deleting_the_graph``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-125
+TITLE: Record what each agent cost
+STATEMENT: >>>
+When an agent ends, the Backend shall record what it cost, from the tokens it used and the price of
+its Model.
+<<<
+RATIONALE: >>>
+An Administrator can see which agent makes Recoveries expensive, and give it a cheaper Model.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/database/agents/test_agent_usage.py``:
+  ``test_usage_sums_both_invocations``,
+  ``test_a_run_on_a_vllm_router_with_router_rates_records_its_cost``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Derives from
+
+[FR]
+UID: FR-126
+TITLE: Record an unknown cost
+STATEMENT: >>>
+When an agent whose Model has no known price ends, the Backend shall record its cost as unknown.
+<<<
+RATIONALE: >>>
+Recorded as nothing, it would make the Model look free.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/database/provider/test_router.py``:
+  ``test_router_cost_is_in_dollars_priced_by_the_openrouter_catalogue``
+- ``tests/unit/database/agents/test_agent_usage.py``:
+  ``test_a_run_cancelled_while_pricing_still_finishes_its_trace``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Derives from
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Review
+
+[FR]
+UID: FR-127
+TITLE: List the Recoveries
+STATEMENT: >>>
+When a User asks for the Recoveries, the Backend shall return them from the newest to the oldest,
+each with the success Reparo claimed and its Run outcome.
+<<<
+RATIONALE: >>>
+A User looks for the Recovery of a run that went wrong this morning, or for those where Reparo was
+mistaken.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_logging.py``:
+  ``test_logging_robot_exceptions_lists_existing_exceptions``
+- ``tests/unit/routers/test_logging_pagination.py``:
+  ``test_list_without_limit_returns_the_first_100_newest_first``,
+  ``test_list_pages_hold_every_row_once_in_order``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Derives from
+
+[FR]
+UID: FR-128
+TITLE: List the Recoveries of a Robot key
+STATEMENT: >>>
+When a User asks for the Recoveries of a Robot key, the Backend shall return only those of the runs
+handed over with it.
+<<<
+RATIONALE: >>>
+Once a key has leaked, someone has to find out what was done with it.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_logging_pagination.py``:
+  ``test_filtered_list_pages_only_the_rows_of_its_scope``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-129
+TITLE: Return a Recovery
+STATEMENT: >>>
+When a User asks for a Recovery, the Backend shall return what it recorded of it.
+<<<
+RATIONALE: >>>
+Whether a Recovery did the right thing depends on what had failed, what Reparo tried and why.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_logging_recovery_context.py``:
+  ``test_get_recovery_context``
+- ``tests/unit/routers/test_logging.py``:
+  ``test_logging_get_robot_exception_returns_exception``,
+  ``test_logging_get_agent_trace_returns_trace``,
+  ``test_logging_get_gui_trace_returns_trace``,
+  ``test_logging_get_tool_trace_returns_trace``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-130
+TITLE: Return a screenshot
+STATEMENT: >>>
+When a User asks for a screenshot of a Recovery, the Backend shall return it.
+<<<
+RATIONALE: >>>
+Coordinates of a click mean nothing to someone who can't see what was there.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-131
+TITLE: Return the cost of a Recovery
+STATEMENT: >>>
+When a User asks for a Recovery, the Backend shall return what its agents cost together, or that it
+is unknown if the cost of any of them is.
+<<<
+RATIONALE: >>>
+A Process owner compares the cost of a Recovery with the cost of finishing the run by hand.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Derives from
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Export
+
+[FR]
+UID: FR-132
+TITLE: Export a Recovery
+STATEMENT: >>>
+When a User exports a Recovery, the Backend shall return one document with its steps, what each
+agent did and the screenshots it saw.
+<<<
+RATIONALE: >>>
+An auditor, or a Process author who reads a bug report, has no account in Reparo.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/database/logging/test_trace_markdown_export.py``:
+  ``test_the_markdown_endpoints_serve_the_exports``
+- ``tests/unit/routers/test_recovery_agent_graph_traces.py``:
+  ``test_the_markdown_export_is_the_header_then_each_node_with_its_agent_trace``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-08
+  ROLE: Derives from
+
+[FR]
+UID: FR-133
+TITLE: Export the Recovery actions
+STATEMENT: >>>
+When a User exports the Recovery actions of a Recovery, the Backend shall return those that worked
+as a table, in the order they were performed, with their screenshots.
+<<<
+RATIONALE: >>>
+A Process author who corrects the Process needs the repair alone, without the agents' messages.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_logging.py``:
+  ``test_logging_exception_ui_log_returns_zip``,
+  ``test_logging_exception_ui_log_lists_steps_in_the_order_they_ran``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-08
+  ROLE: Derives from
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Deletion
+
+[FR]
+UID: FR-134
+TITLE: Delete a Recovery
+STATEMENT: >>>
+When a User deletes a Recovery, the Backend shall delete all it recorded of it, and its
+screenshots.
+<<<
+RATIONALE: >>>
+A customer whose data was on the screen can ask for it to be deleted.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-135
+TITLE: Show the Recoveries
+STATEMENT: >>>
+The Frontend shall show a User the Recoveries, and those where Reparo claimed success but the run
+didn't complete apart from the rest.
+<<<
+RATIONALE: >>>
+Those are the ones that need a person, because Reparo believes it did well.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: SN-09
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-127
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-128
+  ROLE: Relies on
+
+[FR]
+UID: FR-136
+TITLE: Show a Recovery
+STATEMENT: >>>
+The Frontend shall show a User what happened in a Recovery in the order it happened, with the
+screenshot of each Recovery action and what the Recovery cost.
+<<<
+RATIONALE: >>>
+A User who knows the application can follow the screenshots, even without knowing how agents work.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-129
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-130
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-131
+  ROLE: Relies on
+
+[FR]
+UID: FR-137
+TITLE: Offer to export and delete a Recovery
+STATEMENT: >>>
+The Frontend shall let a User export and delete a Recovery.
+<<<
+RATIONALE: >>>
+It is while reading a Recovery that a User finds that it belongs in a bug report, or shows data
+that has to go.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-08
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-132
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-133
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-134
+  ROLE: Relies on
+
+[[/SECTION]]

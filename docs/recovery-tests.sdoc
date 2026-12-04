@@ -756,3 +756,23 @@ RELATIONS:
 - TYPE: Parent
   VALUE: FR-085
   ROLE: Verifies
+
+[TC]
+UID: TC-155
+TITLE: Fault reported
+OBJECTIVE: >>>
+Show that a fault in Reparo doesn't go unnoticed.
+<<<
+PRECONDITIONS: >>>
+A Telemetry collector is running. A Recovery is running.
+<<<
+INPUTS: >>>
+A fault in the Backend ends the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Telemetry collector has received the fault, and which Recovery it ended.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-138
+  ROLE: Verifies

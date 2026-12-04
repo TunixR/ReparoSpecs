@@ -112,6 +112,8 @@ EVIDENCE: >>>
 - ``tests/unit/middlewares/test_auth.py``: ``test_get_current_user_invalid_token``,
   ``test_get_current_user_invalid_session``, ``test_get_current_user_expired_session``,
   ``test_get_current_user_disabled_user``
+- ``tests/unit/routers/test_logging.py``: ``test_logging_robot_exceptions_requires_auth``,
+  ``test_logging_agent_traces_requires_auth``
 <<<
 VERIFICATION: Test
 REVIEW: Proposed
@@ -121,6 +123,9 @@ RELATIONS:
   ROLE: Realises
 - TYPE: Parent
   VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-010
   ROLE: Realises
 - TYPE: Parent
   VALUE: SN-17
