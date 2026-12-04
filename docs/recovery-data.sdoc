@@ -13,10 +13,9 @@ STATEMENT: >>>
 
 [DR]
 UID: DR-004
-TITLE: Run outcomes not reported yet
+TITLE: Unknown Run outcome
 STATEMENT: >>>
-The Backend shall keep a Recovery whose Run outcome hasn't been reported apart from one whose run
-was reported not to complete.
+The Backend shall store the Run outcome of a Recovery as unknown until a Robot reports it.
 <<<
 RATIONALE: >>>
 A Robot can stop before it reports. Counted as a failed run, it would make Reparo look worse than
