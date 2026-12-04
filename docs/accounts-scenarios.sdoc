@@ -1,0 +1,118 @@
+[DOCUMENT]
+TITLE: Accounts and sessions
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[SC]
+UID: SC-001
+TITLE: Sign in and out
+PRECONDITIONS: >>>
+The User is enabled.
+<<<
+MAIN_FLOW: >>>
+1. The User opens the Frontend.
+2. The Frontend asks for a username and a password.
+3. The User gives theirs.
+4. The Backend opens a session for the User.
+5. The User works in Reparo. The Backend answers each call the Frontend makes in the session.
+6. The User signs out.
+7. The Backend ends the session.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- *4a. The username or the password is wrong, or the User is disabled.* The Backend refuses the
+  sign-in, and the Frontend shows why. The User tries again from step 3.
+- *4b. An Administrator gave the User this password.* The Frontend asks for a new one. The Backend
+  refuses everything else until the User changes it.
+- *5a. The session has expired, or the User has been disabled.* The Backend refuses the call,
+  and the Frontend asks for a username and a password.
+<<<
+POSTCONDITIONS: >>>
+The session has ended, and nobody can use it to reach Reparo.
+<<<
+SEQUENCE: >>>
+.. image:: _assets/accounts-sc-001.svg
+   :alt: Sequence diagram of sign in and out
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: ACT-06
+  ROLE: Involves
+
+[SC]
+UID: SC-002
+TITLE: Change one's own account
+PRECONDITIONS: >>>
+The User is signed in.
+<<<
+MAIN_FLOW: >>>
+1. The User opens their account.
+2. The Backend returns their username and role, and the Frontend shows them.
+3. The User gives their current password and a new one.
+4. The Backend changes the password.
+5. The Backend ends the User's other sessions.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- *3a. The User gives a new username.* The Backend changes the username.
+- *3b. The User deletes their account.* The Backend deletes the User, and the Frontend asks for a
+  username and a password.
+- *4a. The current password is missing or wrong, the new password is invalid, or another User has the
+  new username.* The Backend refuses the change, and the Frontend shows why.
+<<<
+POSTCONDITIONS: >>>
+The account is as the User left it.
+<<<
+SEQUENCE: >>>
+.. image:: _assets/accounts-sc-002.svg
+   :alt: Sequence diagram of change one's own account
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: ACT-06
+  ROLE: Involves
+
+[SC]
+UID: SC-003
+TITLE: Manage who uses Reparo
+PRECONDITIONS: >>>
+The Administrator is signed in.
+<<<
+MAIN_FLOW: >>>
+1. The Administrator asks for the Users.
+2. The Backend returns them, and the Frontend shows them.
+3. The Administrator adds a User for a person who needs access, with a username, a password and a
+   role.
+4. The Backend creates the User.
+5. The person no longer needs access. The Administrator finds their User and disables it.
+6. The Backend refuses what that User asks for from then on.
+<<<
+ALTERNATIVE_FLOWS: >>>
+- *1a. Someone who isn't an Administrator asks for any of this.* The Backend refuses.
+- *4a. Another User has the username, or the password is invalid.* The Backend refuses, and the
+  Frontend shows why.
+- *5a. The person forgot their password, or changed name or job.* The Administrator gives the User
+  another password, username or role, and the Backend changes it.
+- *5b. The person is gone for good.* The Administrator deletes the User, and the Backend removes
+  it.
+<<<
+POSTCONDITIONS: >>>
+The people an Administrator allows can sign in, and nobody else can.
+<<<
+SEQUENCE: >>>
+.. image:: _assets/accounts-sc-003.svg
+   :alt: Sequence diagram of manage who uses Reparo
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Serves
+- TYPE: Parent
+  VALUE: ACT-07
+  ROLE: Involves

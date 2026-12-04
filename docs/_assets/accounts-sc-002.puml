@@ -1,0 +1,33 @@
+@startuml
+' SC-002, Change one's own account.
+!theme plain
+hide footbox
+actor User
+participant Frontend
+participant Backend
+
+User -> Frontend : open own account
+Frontend -> Backend : get own account
+Backend --> Frontend : username, role
+Frontend --> User : username, role
+alt new password
+  User -> Frontend : current password, new password
+  Frontend -> Backend : change password
+else new username
+  User -> Frontend : new username
+  Frontend -> Backend : change username
+else delete the account
+  User -> Frontend : delete
+  Frontend -> Backend : delete own account
+end
+alt accepted
+  opt new password
+    Backend -> Backend : set passwordChanged,\nend the other sessions
+  end
+  Backend --> Frontend : done
+  Frontend --> User : done
+else refused
+  Backend --> Frontend : refused, with the reason
+  Frontend --> User : the reason
+end
+@enduml

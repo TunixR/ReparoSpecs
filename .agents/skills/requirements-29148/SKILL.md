@@ -70,6 +70,8 @@ the behaviour is incidental to this implementation, and it stays out: it fails *
 - `SC` *serves* `SN`, and `FR` *realises* `SC`, as an aid. An `IR` may *realise* an `SC` too.
 - Downward: `Parts` (the elements that carry it), `Verification method`, `TC` *verifies* it,
   `Evidence` (the code test).
+- Sideways: a Frontend `FR` *relies on* each Backend requirement it presents. 29148 names no such
+  link and forbids none.
 
 ## Wording a need
 

@@ -39,6 +39,7 @@ requirements (9.6.15) and design constraints (9.6.16).
 | The source of each requirement (6.3.3.7, 6.4.3.3) | The relations up to `SC` and `SN`; otherwise `Rationale`. Code is evidence that a requirement is met, never why it is needed. |
 | Trace to parent requirements or needs (6.4.3.5) | *Derives from* an `SN`, on every requirement; a `DC` with an outside source names it in `Rationale`. *Realises* (`FR`, `IR`) and *Serves* (`SC`) add the scenario between them. |
 | Trace to system elements (6.4.3.5, 9.6.9) | `Parts`. |
+| Links between requirements of one level: none named (3.1.23 and 6.4.3.5 trace up and down only) | *Relies on*, an addition, from a Frontend `FR` to the Backend requirements it presents. |
 | Trace to verification and test entities (6.4.3.5) | *Verified by* a `TC`, and `Evidence`. |
 | Verification method: inspection, analysis, demonstration or test (6.5.2.2) | `Verification method`, required. `Test` requires a `TC` that verifies the requirement. |
 | Inclusion in an approved baseline; explicit agreement (6.4.3.3, 6.4.3.5) | `Review`: `Accepted` is the human reviewer's agreement. |

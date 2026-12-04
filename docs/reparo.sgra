@@ -123,6 +123,9 @@ ELEMENTS:
   - TYPE: Parent
     ROLE: Derives from
     REVERSE_ROLE: Source of
+  - TYPE: Parent
+    ROLE: Relies on
+    REVERSE_ROLE: Relied on by
 - TAG: IR
   FIELDS:
   - TITLE: UID

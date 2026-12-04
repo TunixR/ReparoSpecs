@@ -1,0 +1,43 @@
+@startuml
+' SC-001, Sign in and out.
+!theme plain
+hide footbox
+actor User
+participant Frontend
+participant Backend
+
+User -> Frontend : open
+Frontend --> User : ask for username and password
+loop until the sign-in is accepted
+  User -> Frontend : username, password
+  Frontend -> Backend : sign in
+  alt username and password of an enabled User
+    Backend --> Frontend : session
+  else any other
+    Backend --> Frontend : refused, with the reason
+    Frontend --> User : the reason
+  end
+end
+opt password given by an Administrator
+  Frontend --> User : ask for a new password
+  User -> Frontend : current password, new password
+  Frontend -> Backend : change password
+  Backend --> Frontend : done
+end
+loop while the User works
+  User -> Frontend : request
+  Frontend -> Backend : call in the session
+  Backend --> Frontend : answer
+  Frontend --> User : answer
+end
+alt the User signs out
+  User -> Frontend : sign out
+  Frontend -> Backend : sign out
+  Backend --> Frontend : session ended
+else session expired, or User disabled
+  User -> Frontend : request
+  Frontend -> Backend : call in the session
+  Backend --> Frontend : refused
+end
+Frontend --> User : ask for username and password
+@enduml

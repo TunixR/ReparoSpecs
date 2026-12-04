@@ -48,6 +48,16 @@ class CheckSpec(unittest.TestCase):
         problems = check(export(SN, ACT, SC, fr(RELATIONS=relations)))
         self.assertEqual(problems, ["FR-001: 'Realises' must point at SC, not SN-01 (SN)"])
 
+    def test_an_fr_relies_only_on_an_fr_or_a_dr(self) -> None:
+        relations = [*fr()["RELATIONS"], link("Relies on", "FR-002")]
+        backend = fr(UID="FR-002")
+        self.assertEqual(check(export(SN, ACT, SC, backend, fr(RELATIONS=relations))), [])
+        relations = [*fr()["RELATIONS"], link("Relies on", "SC-001")]
+        self.assertEqual(
+            check(export(SN, ACT, SC, fr(RELATIONS=relations))),
+            ["FR-001: 'Relies on' must point at FR or DR, not SC-001 (SC)"],
+        )
+
     def test_an_fr_must_realise_a_scenario(self) -> None:
         problems = check(export(SN, ACT, SC, fr(RELATIONS=[link("Derives from", "SN-01")])))
         self.assertEqual(problems, ["FR-001: a FR needs at least one 'Realises' relation"])
