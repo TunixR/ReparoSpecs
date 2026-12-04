@@ -7,6 +7,11 @@ skinparam nodesep 70
 skinparam classAttributeIconSize 0
 
 class RobotKey
+enum RunOutcome <<enumeration>> {
+  Unknown
+  Completed
+  NotCompleted
+}
 class Recovery {
   processName : String
   platform : String
@@ -17,7 +22,7 @@ class Recovery {
   started : DateTime
   ended : DateTime [0..1]
   claimedSuccess : Boolean [0..1]
-  runCompleted : Boolean [0..1]
+  runOutcome : RunOutcome
   endedByRobot : String [0..1]
 }
 abstract class EventPerformance {
@@ -45,6 +50,7 @@ class Variable {
   value : Any
 }
 RobotKey "1" -right- "0..*" Recovery
+RunOutcome .. Recovery
 Recovery "1" *-right- "0..*" Variable
 Recovery "1" *-- "0..* {ordered}" LoggedEvent
 Recovery "1" *-- "1" ErroredActivity

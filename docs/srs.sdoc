@@ -999,7 +999,7 @@ RELATIONS:
 
 [TC]
 UID: TC-085
-TITLE: Run outcome not reported yet
+TITLE: Unknown Run outcome
 OBJECTIVE: >>>
 Show that a run nobody reported on isn't taken for a failed one.
 <<<
@@ -1011,8 +1011,8 @@ INPUTS: >>>
 A User asks for both Recoveries.
 <<<
 EXPECTED_RESULTS: >>>
-The Backend says that the first run didn't complete, and that the second one's Run outcome isn't
-known.
+The Backend says that the first run didn't complete, and that the second one's Run outcome is
+unknown.
 <<<
 RELATIONS:
 - TYPE: Parent
