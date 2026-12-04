@@ -185,8 +185,9 @@ A step with none is a missing requirement, or a step to cut.
 - **`Statement`**: the one sentence above.
 - **`Rationale`**: why the requirement is needed (5.2.8.2), the assumptions it rests on (5.2.7),
   and its source when no relation gives one (§ Three levels, tracing back). "The Backend does
-  this" is `Evidence`, never a reason. The detail that would over-constrain the `Statement` also
-  goes here (5.2.5, note on *appropriate*).
+  this" is `Evidence`, never a reason. Name what goes wrong for someone without this requirement: a
+  sentence that would fit the next requirement as well explains neither. The detail that would
+  over-constrain the `Statement` also goes here (5.2.5, note on *appropriate*).
 - **`Parts`**: the allocation to system elements (6.4.3.5, 9.6.9). It agrees with the subject.
 - **`Status`** and **`Evidence`**: the trace forward to the code that fulfils the requirement
   (6.5.2.3). `Evidence` proves that the code does it. It proves neither *necessary* nor

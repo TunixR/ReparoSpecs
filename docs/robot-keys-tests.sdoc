@@ -1,0 +1,234 @@
+[DOCUMENT]
+TITLE: Robot keys
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TC]
+UID: TC-042
+TITLE: Issue a Robot key
+OBJECTIVE: >>>
+Show that an Administrator can issue a Robot key.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in.
+<<<
+INPUTS: >>>
+The Administrator asks for a Robot key, giving a name and a description.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend returns the key in full. The Robot keys include it, with that name and description.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-031
+  ROLE: Verifies
+
+[TC]
+UID: TC-043
+TITLE: List the Robot keys
+OBJECTIVE: >>>
+Show that a Robot key can be told apart but not read again.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. An Administrator has issued a Robot key.
+<<<
+INPUTS: >>>
+The User asks for the Robot keys.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend returns the key's name, description, last 4 characters and enabled state, and no more
+of the key.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-033
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-034
+  ROLE: Verifies
+
+[TC]
+UID: TC-044
+TITLE: Disable a Robot key
+OBJECTIVE: >>>
+Show that an Administrator can disable and enable a Robot key.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. An enabled Robot key exists.
+<<<
+INPUTS: >>>
+1. The Administrator disables the key.
+2. The Administrator enables it.
+<<<
+EXPECTED_RESULTS: >>>
+The Robot keys show it disabled after the first step and enabled after the second.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-035
+  ROLE: Verifies
+
+[TC]
+UID: TC-045
+TITLE: Delete an unused Robot key
+OBJECTIVE: >>>
+Show that an Administrator can delete a Robot key.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Robot key exists that no run was handed over with.
+<<<
+INPUTS: >>>
+The Administrator deletes the key.
+<<<
+EXPECTED_RESULTS: >>>
+The Robot keys no longer include it.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-036
+  ROLE: Verifies
+
+[TC]
+UID: TC-046
+TITLE: Delete a used Robot key
+OBJECTIVE: >>>
+Show that a Robot key with Recoveries is kept.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A run has been handed over with a Robot key.
+<<<
+INPUTS: >>>
+The Administrator deletes the key.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses. The key and its Recovery stay as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-037
+  ROLE: Verifies
+
+[TC]
+UID: TC-047
+TITLE: Robot without a Robot key
+OBJECTIVE: >>>
+Show that a Robot needs a Robot key.
+<<<
+PRECONDITIONS: >>>
+A Recovery is on record. A Robot has no Robot key.
+<<<
+INPUTS: >>>
+1. The Robot hands over a run.
+2. The Robot reports the Run outcome of an earlier Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses both. It records no Recovery and no Run outcome.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-038
+  ROLE: Verifies
+
+[TC]
+UID: TC-048
+TITLE: Robot with an unknown Robot key
+OBJECTIVE: >>>
+Show that a Robot can't make up a Robot key.
+<<<
+PRECONDITIONS: >>>
+A Recovery is on record. A Robot presents a key that Reparo never issued.
+<<<
+INPUTS: >>>
+1. The Robot hands over a run.
+2. The Robot reports the Run outcome of an earlier Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses both. It records no Recovery and no Run outcome.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-038
+  ROLE: Verifies
+
+[TC]
+UID: TC-049
+TITLE: Robot with a disabled Robot key
+OBJECTIVE: >>>
+Show that disabling a Robot key stops its Robot.
+<<<
+PRECONDITIONS: >>>
+A Recovery is on record. A Robot presents a Robot key that is disabled.
+<<<
+INPUTS: >>>
+1. The Robot hands over a run.
+2. The Robot reports the Run outcome of an earlier Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses both. It records no Recovery and no Run outcome.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-038
+  ROLE: Verifies
+
+[TC]
+UID: TC-050
+TITLE: User tries to manage Robot keys
+OBJECTIVE: >>>
+Show that issuing, disabling and deleting Robot keys is reserved to Administrators.
+<<<
+PRECONDITIONS: >>>
+A User who isn't an Administrator is signed in. A Robot key exists.
+<<<
+INPUTS: >>>
+The User asks for a new Robot key, and to disable and delete the existing one.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses each request, and the Robot keys stay as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-007
+  ROLE: Verifies
+
+[TC]
+UID: TC-051
+TITLE: Robot keys in the Frontend
+OBJECTIVE: >>>
+Show that an Administrator can manage the Robot keys in the Frontend.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Robot key exists.
+<<<
+INPUTS: >>>
+The Administrator opens the Robot keys.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend lists the key, and offers to issue another and to disable, enable and delete this one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-039
+  ROLE: Verifies
+
+[TC]
+UID: TC-052
+TITLE: New Robot key in the Frontend
+OBJECTIVE: >>>
+Show that an Administrator can copy a new Robot key.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in.
+<<<
+INPUTS: >>>
+The Administrator issues a Robot key in the Frontend.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend shows the key in full.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-040
+  ROLE: Verifies

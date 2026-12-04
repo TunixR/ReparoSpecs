@@ -1,0 +1,27 @@
+@startuml
+' SC-004, Decide which Robots may use Reparo.
+!theme plain
+hide footbox
+actor Administrator
+participant Frontend
+participant Backend
+participant Bridge
+participant Robot
+
+Administrator -> Frontend : name, description
+Frontend -> Backend : issue Robot key
+Backend --> Frontend : key in full
+Frontend --> Administrator : key in full
+...the Process author sets the Bridge up with the key...
+Robot -> Bridge : hand over run
+Bridge -> Backend : run, key
+Backend --> Bridge : accepted
+...the key leaks, or the Robot is retired...
+Administrator -> Frontend : disable key
+Frontend -> Backend : disable Robot key
+Backend --> Frontend : done
+Frontend --> Administrator : done
+Robot -> Bridge : hand over run
+Bridge -> Backend : run, key
+Backend --> Bridge : refused
+@enduml

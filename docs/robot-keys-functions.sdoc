@@ -1,0 +1,295 @@
+[DOCUMENT]
+TITLE: Robot keys
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[FR]
+UID: FR-031
+TITLE: Issue a Robot key
+STATEMENT: >>>
+When an Administrator asks for a Robot key, the Backend shall create one with the name and
+description the Administrator gives.
+<<<
+RATIONALE: >>>
+With a key of its own, each Robot can lose access without the others losing theirs.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_robot_keys.py``:
+  ``test_robot_keys_create_returns_plaintext_once_and_masks_in_list``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from
+
+[FR]
+UID: FR-032
+TITLE: Make Robot keys unguessable
+STATEMENT: >>>
+The Backend shall generate each Robot key from at least 192 random bits.
+<<<
+RATIONALE: >>>
+Nobody can use Reparo by trying keys.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``: ``create_robot_key`` in ``routers/keys.py`` takes 24 bytes from Python's
+``secrets``.
+<<<
+VERIFICATION: Inspection
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from
+
+[FR]
+UID: FR-033
+TITLE: Show a Robot key once
+STATEMENT: >>>
+The Backend shall return a Robot key in full only to the Administrator who asked for it, when it
+creates the key.
+<<<
+RATIONALE: >>>
+A key that can't be read again can't leak from Reparo.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_robot_keys.py``:
+  ``test_robot_keys_create_returns_plaintext_once_and_masks_in_list``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from
+
+[FR]
+UID: FR-034
+TITLE: List the Robot keys
+STATEMENT: >>>
+When a User asks for the Robot keys, the Backend shall return the name, the description, the last 4
+characters and the enabled state of each.
+<<<
+RATIONALE: >>>
+The last characters tell which key a Robot holds.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_robot_keys.py``:
+  ``test_robot_keys_list_requires_user``,
+  ``test_robot_keys_create_returns_plaintext_once_and_masks_in_list``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from
+
+[FR]
+UID: FR-035
+TITLE: Disable a Robot key
+STATEMENT: >>>
+When an Administrator disables a Robot key, the Backend shall keep it disabled until an
+Administrator enables it again.
+<<<
+RATIONALE: >>>
+A Robot can lose access at once, and get it back without a new key.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_robot_keys.py``:
+  ``test_robot_keys_toggle_requires_admin``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from
+
+[FR]
+UID: FR-036
+TITLE: Delete an unused Robot key
+STATEMENT: >>>
+When an Administrator deletes a Robot key that no run was handed over with, the Backend shall
+delete it.
+<<<
+RATIONALE: >>>
+A key nobody uses is one more that can leak.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_robot_keys.py``:
+  ``test_robot_keys_delete_requires_admin``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from
+
+[FR]
+UID: FR-037
+TITLE: Keep a used Robot key
+STATEMENT: >>>
+When an Administrator deletes a Robot key that a run was handed over with, the Backend shall
+refuse.
+<<<
+RATIONALE: >>>
+The record of a Recovery says which Robot key it came with.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_robot_keys.py``:
+  ``test_robot_keys_delete_of_a_key_with_exceptions_keeps_both``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from
+
+[FR]
+UID: FR-038
+TITLE: Refuse Robots without an enabled Robot key
+STATEMENT: >>>
+When a Robot hands over a run or reports a Run outcome, the Backend shall refuse it unless the
+Robot presents an enabled Robot key.
+<<<
+RATIONALE: >>>
+Only the Robots an Administrator allows can spend model usage or add to the records.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_recovery_robot_key_ws.py``:
+  ``test_recovery_ws_requires_robot_key_header``,
+  ``test_recovery_ws_rejects_invalid_robot_key``,
+  ``test_recovery_ws_rejects_disabled_robot_key``
+- ``tests/unit/routers/test_recovery_report_result.py``:
+  ``test_report_result_missing_robot_key_header``,
+  ``test_report_result_invalid_robot_key``,
+  ``test_report_result_disabled_robot_key``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from
+
+[FR]
+UID: FR-039
+TITLE: Offer managing the Robot keys
+STATEMENT: >>>
+The Frontend shall let an Administrator list, issue, disable, enable and delete Robot keys.
+<<<
+RATIONALE: >>>
+An Administrator can disable a key as soon as it leaks.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-031
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-034
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-035
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-036
+  ROLE: Relies on
+
+[FR]
+UID: FR-040
+TITLE: Show a new Robot key
+STATEMENT: >>>
+When the Backend creates a Robot key, the Frontend shall show the key in full to the Administrator
+who asked for it.
+<<<
+RATIONALE: >>>
+The Administrator has no other chance to copy it.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-15
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-031
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-033
+  ROLE: Relies on

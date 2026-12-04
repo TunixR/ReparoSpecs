@@ -198,12 +198,17 @@ EVIDENCE: >>>
 
 - ``tests/unit/middlewares/test_auth.py``: ``test_require_admin_blocks_non_admin``
 - ``tests/unit/routers/test_auth.py``: ``test_update_current_user_cannot_change_role``
+- ``tests/unit/routers/test_robot_keys.py``: ``test_robot_keys_create_requires_admin``,
+  ``test_robot_keys_toggle_requires_admin``, ``test_robot_keys_delete_requires_admin``
 <<<
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
 - TYPE: Parent
   VALUE: SC-003
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SC-004
   ROLE: Realises
 - TYPE: Parent
   VALUE: SN-17
@@ -216,8 +221,7 @@ STATEMENT: >>>
 While nobody is signed in, the Frontend shall ask for a username and a password.
 <<<
 RATIONALE: >>>
-People sign in through the Frontend. A session can end while someone is working, and they need a
-way back in.
+A session can end while someone is working, and they need a way back in.
 <<<
 PARTS: Frontend
 STATUS: Not implemented
@@ -288,6 +292,9 @@ RELATIONS:
   VALUE: SC-003
   ROLE: Realises
 - TYPE: Parent
+  VALUE: SC-004
+  ROLE: Realises
+- TYPE: Parent
   VALUE: SN-17
   ROLE: Derives from
 - TYPE: Parent
@@ -307,6 +314,9 @@ RELATIONS:
   ROLE: Relies on
 - TYPE: Parent
   VALUE: FR-027
+  ROLE: Relies on
+- TYPE: Parent
+  VALUE: FR-037
   ROLE: Relies on
 - TYPE: Parent
   VALUE: DR-001
@@ -533,7 +543,7 @@ STATEMENT: >>>
 The Frontend shall offer a User each change the Backend lets them make to their own account.
 <<<
 RATIONALE: >>>
-People use Reparo only through the Frontend.
+A User whose password leaks can replace it at once, without waiting for an Administrator.
 <<<
 PARTS: Frontend
 STATUS: Not implemented
@@ -811,7 +821,7 @@ The Frontend shall offer an Administrator each request about Users that is reser
 Administrators.
 <<<
 RATIONALE: >>>
-People use Reparo only through the Frontend.
+An Administrator can shut someone out as soon as they leave.
 <<<
 PARTS: Frontend
 STATUS: Not implemented
