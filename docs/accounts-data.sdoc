@@ -56,3 +56,21 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SN-17
   ROLE: Derives from
+
+[DR]
+UID: DR-003
+TITLE: An enabled Administrator remains
+STATEMENT: >>>
+The Backend shall refuse a change that would leave no enabled Administrator.
+<<<
+RATIONALE: >>>
+With none left, nobody can decide who uses Reparo.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from

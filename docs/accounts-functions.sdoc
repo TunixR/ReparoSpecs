@@ -156,12 +156,13 @@ RELATIONS:
 
 [FR]
 UID: FR-006
-TITLE: End a session within a day
+TITLE: End a session that expires
 STATEMENT: >>>
-The Backend shall end each session at most 24 hours after it opens.
+When a session expires, the Backend shall end the session.
 <<<
 RATIONALE: >>>
-A session nobody signed out of would otherwise let whoever finds it reach the records.
+A session nobody signed out of would otherwise let whoever finds it reach the records. One day is
+a suitable length.
 <<<
 PARTS: Backend
 STATUS: Implemented
@@ -169,8 +170,6 @@ EVIDENCE: >>>
 ``TunixR/Reparo``:
 
 - ``tests/unit/middlewares/test_auth.py``: ``test_get_current_user_expired_session``
-
-No code test covers the 24 hours themselves; ``login`` in ``routers/auth.py`` sets them.
 <<<
 VERIFICATION: Test
 REVIEW: Proposed

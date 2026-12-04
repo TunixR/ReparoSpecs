@@ -831,6 +831,28 @@ RELATIONS:
   VALUE: DR-001
   ROLE: Verifies
 
+[TC]
+UID: TC-026
+TITLE: Last Administrator
+OBJECTIVE: >>>
+Show that Reparo can't be left without an enabled Administrator.
+<<<
+PRECONDITIONS: >>>
+The only enabled Administrator is signed in.
+<<<
+INPUTS: >>>
+1. The Administrator disables themselves.
+2. The Administrator gives themselves the User role.
+3. The Administrator deletes their own account.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses each change, and the Administrator stays as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DR-003
+  ROLE: Verifies
+
 [[/SECTION]]
 
 [[/SECTION]]

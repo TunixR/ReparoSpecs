@@ -23,7 +23,7 @@ MAIN_FLOW: >>>
 ALTERNATIVE_FLOWS: >>>
 - *4a. The username or the password is wrong, or the User is disabled.* The Backend refuses the
   sign-in, and the Frontend shows why. The User tries again from step 3.
-- *5a. The session is 24 hours old, or the User has been disabled.* The Backend refuses the call,
+- *5a. The session has expired, or the User has been disabled.* The Backend refuses the call,
   and the Frontend asks for a username and a password.
 <<<
 POSTCONDITIONS: >>>
@@ -45,7 +45,7 @@ RELATIONS:
 UID: SC-002
 TITLE: Change one's own account
 PRECONDITIONS: >>>
-The User is signed in.
+The User is signed in. To delete their account, they aren't the only enabled Administrator.
 <<<
 MAIN_FLOW: >>>
 1. The User opens their account.
@@ -79,7 +79,8 @@ RELATIONS:
 UID: SC-003
 TITLE: Manage who uses Reparo
 PRECONDITIONS: >>>
-The Administrator is signed in.
+The Administrator is signed in. To disable or delete an Administrator, or take the role from one,
+another enabled Administrator exists.
 <<<
 MAIN_FLOW: >>>
 1. The Administrator asks for the Users.

@@ -28,7 +28,7 @@ alt the User signs out
   User -> Frontend : sign out
   Frontend -> Backend : sign out
   Backend --> Frontend : session ended
-else session 24 hours old, or User disabled
+else session expired, or User disabled
   User -> Frontend : request
   Frontend -> Backend : call in the session
   Backend --> Frontend : refused

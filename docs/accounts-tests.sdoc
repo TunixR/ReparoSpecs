@@ -135,12 +135,12 @@ RELATIONS:
 
 [TC]
 UID: TC-007
-TITLE: Session a day old
+TITLE: Expired session
 OBJECTIVE: >>>
 Show that a session ends on its own.
 <<<
 PRECONDITIONS: >>>
-A User signed in 24 hours ago and hasn't signed out.
+A User is signed in, and their session has expired.
 <<<
 INPUTS: >>>
 The User makes a call in that session.
