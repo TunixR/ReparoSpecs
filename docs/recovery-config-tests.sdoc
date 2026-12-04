@@ -1,0 +1,975 @@
+[DOCUMENT]
+TITLE: Recovery configuration
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TC]
+UID: TC-090
+TITLE: New Model
+OBJECTIVE: >>>
+Show that agents can use a model that came out after Reparo.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in.
+<<<
+INPUTS: >>>
+The Administrator adds a Model with its Model provider, API key, kinds of input and price, and
+lists the Models.
+<<<
+EXPECTED_RESULTS: >>>
+The list shows the Model as it was added, without its API key.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-088
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-087
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-090
+  ROLE: Verifies
+
+[TC]
+UID: TC-091
+TITLE: Changed Model
+OBJECTIVE: >>>
+Show that a Model stays usable when its API key expires.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Model exists.
+<<<
+INPUTS: >>>
+The Administrator changes the Model's API key and price.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend stores both. What it returns shows the new price and no API key.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-089
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-090
+  ROLE: Verifies
+
+[TC]
+UID: TC-092
+TITLE: Price for input tokens only
+OBJECTIVE: >>>
+Show that the cost of a Recovery isn't worked out from half a price.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Model exists.
+<<<
+INPUTS: >>>
+The Administrator sets a price for its input tokens and none for its output tokens.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and the Model stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-091
+  ROLE: Verifies
+
+[TC]
+UID: TC-093
+TITLE: Negative price
+OBJECTIVE: >>>
+Show that a typing mistake can't lower the cost of a Recovery.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Model exists.
+<<<
+INPUTS: >>>
+The Administrator sets a price below zero for its output tokens.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and the Model stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-091
+  ROLE: Verifies
+
+[TC]
+UID: TC-094
+TITLE: Price the Model provider publishes
+OBJECTIVE: >>>
+Show that a published price isn't replaced by hand.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. The Model provider of a Model publishes its prices.
+<<<
+INPUTS: >>>
+The Administrator sets a price for the Model.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and the Model stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-092
+  ROLE: Verifies
+
+[TC]
+UID: TC-095
+TITLE: Unused Model deleted
+OBJECTIVE: >>>
+Show that an old Model can be cleared away.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. No agent uses a Model.
+<<<
+INPUTS: >>>
+The Administrator deletes the Model.
+<<<
+EXPECTED_RESULTS: >>>
+The Model is gone from the list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-093
+  ROLE: Verifies
+
+[TC]
+UID: TC-096
+TITLE: Used Model deleted
+OBJECTIVE: >>>
+Show that an agent can't lose its Model.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. An agent uses a Model.
+<<<
+INPUTS: >>>
+The Administrator deletes the Model.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses. The Model and the agent stay as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-094
+  ROLE: Verifies
+
+[TC]
+UID: TC-097
+TITLE: Model without the input of its agent
+OBJECTIVE: >>>
+Show that an agent can't lose sight of the screen.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. An agent that works from screenshots uses a Model that takes text
+and images.
+<<<
+INPUTS: >>>
+The Administrator changes the Model to take only text.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and the Model stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-095
+  ROLE: Verifies
+
+[TC]
+UID: TC-098
+TITLE: New agent
+OBJECTIVE: >>>
+Show that an Administrator can add an agent of their own.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Model exists.
+<<<
+INPUTS: >>>
+The Administrator adds an agent with a prompt, the Model, inputs and outputs, and lists the agents.
+<<<
+EXPECTED_RESULTS: >>>
+The list shows the agent as it was added.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-097
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-096
+  ROLE: Verifies
+
+[TC]
+UID: TC-099
+TITLE: Changed prompt
+OBJECTIVE: >>>
+Show that an Administrator can correct an agent.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. An agent exists.
+<<<
+INPUTS: >>>
+The Administrator changes the agent's prompt.
+<<<
+EXPECTED_RESULTS: >>>
+The list of agents shows the new prompt.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-098
+  ROLE: Verifies
+
+[TC]
+UID: TC-100
+TITLE: Tools on offer
+OBJECTIVE: >>>
+Show that an Administrator can find out what tools do.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in.
+<<<
+INPUTS: >>>
+The Administrator asks for the tools.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend returns the name and the description of each.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-099
+  ROLE: Verifies
+
+[TC]
+UID: TC-101
+TITLE: Tools and agents chosen
+OBJECTIVE: >>>
+Show that an Administrator decides what an agent can do.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Two agents exist.
+<<<
+INPUTS: >>>
+The Administrator lets the first agent call a tool and the second agent, and lists the agents.
+<<<
+EXPECTED_RESULTS: >>>
+The list shows that the first agent can call both.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-100
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-096
+  ROLE: Verifies
+
+[TC]
+UID: TC-102
+TITLE: Call over the limit
+OBJECTIVE: >>>
+Show that an agent can't repeat a call for ever.
+<<<
+PRECONDITIONS: >>>
+An agent may call a tool once. A Recovery runs the agent.
+<<<
+INPUTS: >>>
+The agent calls the tool twice.
+<<<
+EXPECTED_RESULTS: >>>
+The first call runs. The Backend refuses the second, and the agent goes on.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-101
+  ROLE: Verifies
+
+[TC]
+UID: TC-103
+TITLE: Agent whose Model lacks its input
+OBJECTIVE: >>>
+Show that an agent gets a Model it can work with.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Model takes only text.
+<<<
+INPUTS: >>>
+The Administrator adds an agent that works from screenshots, with that Model.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and adds no agent.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-102
+  ROLE: Verifies
+
+[TC]
+UID: TC-104
+TITLE: Invalid inputs
+OBJECTIVE: >>>
+Show that an agent's inputs can be relied on.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in.
+<<<
+INPUTS: >>>
+The Administrator adds three agents:
+
+1. one with two inputs of the same name;
+2. one with an input of a type the Backend doesn't know;
+3. one with a number as input, and a text as its default value.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses each, and says which input is wrong.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-103
+  ROLE: Verifies
+
+[TC]
+UID: TC-105
+TITLE: Setting an agent doesn't use
+OBJECTIVE: >>>
+Show that an Administrator learns which settings have no effect.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in.
+<<<
+INPUTS: >>>
+The Administrator adds an agent that acts on the application's UI, with outputs of its own.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend adds the agent, and says that it doesn't use those outputs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-104
+  ROLE: Verifies
+
+[TC]
+UID: TC-106
+TITLE: Unused agent deleted
+OBJECTIVE: >>>
+Show that an agent tried out can be cleared away.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. An agent has never run, and no graph or other agent uses it.
+<<<
+INPUTS: >>>
+The Administrator deletes the agent.
+<<<
+EXPECTED_RESULTS: >>>
+The agent is gone from the list.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-105
+  ROLE: Verifies
+
+[TC]
+UID: TC-107
+TITLE: Used agents deleted
+OBJECTIVE: >>>
+Show that deleting an agent breaks no graph and no record.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Three agents exist. The first has run in a Recovery, a graph runs
+the second, and another agent can call the third.
+<<<
+INPUTS: >>>
+The Administrator deletes each of them.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses each, and the agents stay as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-106
+  ROLE: Verifies
+
+[TC]
+UID: TC-108
+TITLE: Agent of an enabled graph disabled
+OBJECTIVE: >>>
+Show that an enabled graph keeps its agents.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. An enabled graph runs an agent.
+<<<
+INPUTS: >>>
+The Administrator disables the agent.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and names the graph.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-107
+  ROLE: Verifies
+
+[TC]
+UID: TC-109
+TITLE: Output of an agent removed
+OBJECTIVE: >>>
+Show that a change to an agent doesn't break a graph unnoticed.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A condition of an enabled graph compares an output of an agent.
+<<<
+INPUTS: >>>
+The Administrator removes that output.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and names the graph.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-107
+  ROLE: Verifies
+
+[TC]
+UID: TC-110
+TITLE: New graph
+OBJECTIVE: >>>
+Show that an Administrator can decide how Reparo recovers.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Two agents exist.
+<<<
+INPUTS: >>>
+The Administrator builds a graph that runs the first agent, then the second if a condition is met,
+for ten minutes at most. They list the graphs.
+<<<
+EXPECTED_RESULTS: >>>
+The list shows the graph as it was built.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-109
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-108
+  ROLE: Verifies
+
+[TC]
+UID: TC-111
+TITLE: Unfinished graph
+OBJECTIVE: >>>
+Show that a graph can be built in several sittings.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph has no steps.
+<<<
+INPUTS: >>>
+The Administrator adds a step that nothing leads to.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend stores the step.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-110
+  ROLE: Verifies
+
+[TC]
+UID: TC-112
+TITLE: Graph with a disabled agent
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. It runs a disabled agent.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that the agent is disabled.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-113
+TITLE: Graph without a first step
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. None of its steps is the first.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that the graph needs a first step.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-114
+TITLE: Graph that returns to its first step
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. Its last step leads back to the
+first, and it has a limit of 10 steps.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that no step can lead back to the first.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-115
+TITLE: Graph with a step out of reach
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. No step leads to its last step.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that the step can't be reached.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-116
+TITLE: Graph with a missing input
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. Its second step needs an input
+that nothing before it gives.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that the input is missing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-117
+TITLE: Graph with a condition on nothing
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. One of its conditions compares an
+output that the step before it doesn't have.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that the output doesn't exist.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-118
+TITLE: Graph with a condition of the wrong type
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. One of its conditions compares a
+number with a text.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that they can't be compared.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-119
+TITLE: Graph with two steps to go on to
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. Two steps follow the first one
+without a condition.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that only one of them could run.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-120
+TITLE: Graph without an end
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. Its second and third steps lead to
+each other, and it has no limit of steps.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that the graph needs a limit.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-121
+TITLE: Graph with too high a limit
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. Its second and third steps lead to
+each other, and it has a limit of 101 steps.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that the limit is too high.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-122
+TITLE: Enabled graph made invalid
+OBJECTIVE: >>>
+Show that a graph in use can't be broken by a change.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. An enabled graph has three steps in a row.
+<<<
+INPUTS: >>>
+The Administrator removes what leads from the second step to the third.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and the graph stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-123
+TITLE: Deleted graph
+OBJECTIVE: >>>
+Show that deleting a graph leaves the others alone.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Two graphs run the same agent.
+<<<
+INPUTS: >>>
+The Administrator deletes the first graph.
+<<<
+EXPECTED_RESULTS: >>>
+The graph is gone from the list. The agent and the second graph stay as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-112
+  ROLE: Verifies
+
+[TC]
+UID: TC-124
+TITLE: New Recovery graph
+OBJECTIVE: >>>
+Show that an Administrator can change how Reparo recovers.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Two enabled graphs can recover runs, and the first is the Recovery
+graph.
+<<<
+INPUTS: >>>
+1. The Administrator makes the second graph the Recovery graph.
+2. A Robot hands over a run.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend recovers the run with the second graph.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-113
+  ROLE: Verifies
+
+[TC]
+UID: TC-125
+TITLE: Recovery graphs that can't recover
+OBJECTIVE: >>>
+Show that a graph unable to recover runs is never used for it.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Three enabled graphs exist. No agent of the first can act on the
+application's UI, none of the second can name the Event to continue from, and none of the third
+says whether the run is recovered.
+<<<
+INPUTS: >>>
+The Administrator makes each of them the Recovery graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses each, and the Recovery graph stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-114
+  ROLE: Verifies
+
+[TC]
+UID: TC-126
+TITLE: Recovery graph made unable to recover
+OBJECTIVE: >>>
+Show that a change can't take away what Recoveries need.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. One agent of the enabled Recovery graph can act on the application's
+UI.
+<<<
+INPUTS: >>>
+The Administrator replaces it with an agent that can't.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and the Recovery graph stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-114
+  ROLE: Verifies
+
+[TC]
+UID: TC-127
+TITLE: Use of a graph
+OBJECTIVE: >>>
+Show that an Administrator can check a graph beforehand.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A graph runs a disabled agent, and has no agent that can act on the
+application's UI.
+<<<
+INPUTS: >>>
+The Administrator asks for the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend says that the graph can't run, and that it can't recover runs.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-115
+  ROLE: Verifies
+
+[TC]
+UID: TC-128
+TITLE: Condition met
+OBJECTIVE: >>>
+Show that a Recovery takes the way its first steps choose.
+<<<
+PRECONDITIONS: >>>
+From its first step, the Recovery graph goes to a second step or, if a condition isn't met, to a
+third. A Robot has handed over a run.
+<<<
+INPUTS: >>>
+The first step ends with outputs that meet the condition.
+<<<
+EXPECTED_RESULTS: >>>
+The second step runs, and the third doesn't.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-116
+  ROLE: Verifies
+
+[TC]
+UID: TC-129
+TITLE: Condition not met
+OBJECTIVE: >>>
+Show that a Recovery has a way on when no condition is met.
+<<<
+PRECONDITIONS: >>>
+From its first step, the Recovery graph goes to a second step or, if a condition isn't met, to a
+third. A Robot has handed over a run.
+<<<
+INPUTS: >>>
+The first step ends with outputs that don't meet the condition.
+<<<
+EXPECTED_RESULTS: >>>
+The third step runs, and the second doesn't.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-116
+  ROLE: Verifies
+
+[TC]
+UID: TC-130
+TITLE: Agent disabled during a Recovery
+OBJECTIVE: >>>
+Show that an Administrator can stop an agent.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. The first step of a Recovery is running.
+<<<
+INPUTS: >>>
+The Administrator disables the Recovery graph, and then the agent of its second step.
+<<<
+EXPECTED_RESULTS: >>>
+The second step doesn't run. The Backend ends the Recovery as failed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-118
+  ROLE: Verifies
+
+[TC]
+UID: TC-131
+TITLE: User tries to change the configuration
+OBJECTIVE: >>>
+Show that only Administrators decide how Reparo recovers.
+<<<
+PRECONDITIONS: >>>
+A User who isn't an Administrator is signed in. A Model, an agent and a graph exist.
+<<<
+INPUTS: >>>
+The User asks to add, change and delete a Model, an agent and a graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses each request, and the configuration stays as it was.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-007
+  ROLE: Verifies
+
+[TC]
+UID: TC-132
+TITLE: Models in the Frontend
+OBJECTIVE: >>>
+Show that an Administrator can manage the Models in the Frontend.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Model exists.
+<<<
+INPUTS: >>>
+The Administrator opens the Models.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend lists the Model, and offers to add another and to change and delete this one.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-119
+  ROLE: Verifies
+
+[TC]
+UID: TC-133
+TITLE: Agents in the Frontend
+OBJECTIVE: >>>
+Show that an Administrator can manage the agents in the Frontend.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. An agent exists.
+<<<
+INPUTS: >>>
+The Administrator opens the agents.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend lists the agent, and offers to add another, to change and delete this one, and to
+choose what it can call.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-120
+  ROLE: Verifies
+
+[TC]
+UID: TC-134
+TITLE: Graphs in the Frontend
+OBJECTIVE: >>>
+Show that an Administrator can manage the graphs in the Frontend.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A graph exists.
+<<<
+INPUTS: >>>
+The Administrator opens the graphs.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend lists the graph and says what it can be used for. It offers to build another, to
+change and delete this one, and to make it the Recovery graph.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-121
+  ROLE: Verifies
+
+[TC]
+UID: TC-135
+TITLE: Configuration shown to a User
+OBJECTIVE: >>>
+Show that a User can see how Reparo recovers.
+<<<
+PRECONDITIONS: >>>
+A User who isn't an Administrator is signed in. A Model, an agent and a graph exist.
+<<<
+INPUTS: >>>
+The User opens the Models, the agents and the graphs.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend shows each, and offers no changes.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-119
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-120
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-121
+  ROLE: Verifies

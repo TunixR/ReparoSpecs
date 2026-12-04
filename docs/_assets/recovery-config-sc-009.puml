@@ -1,0 +1,25 @@
+@startuml
+' SC-009, Change how Reparo recovers.
+!theme plain
+hide footbox
+actor Administrator
+participant Frontend
+participant Backend
+
+loop for each step
+  Administrator -> Frontend : agent, condition
+  Frontend -> Backend : add step
+  Backend --> Frontend : done
+  Frontend --> Administrator : done
+end
+Administrator -> Frontend : enable the graph
+Frontend -> Backend : enable graph
+Backend -> Backend : check that it is valid
+Backend --> Frontend : done, or each rule it breaks
+Frontend --> Administrator : done, or each rule it breaks
+Administrator -> Frontend : make it the Recovery graph
+Frontend -> Backend : change Recovery graph
+Backend -> Backend : check that it can recover runs
+Backend --> Frontend : done, or what it lacks
+Frontend --> Administrator : done, or what it lacks
+@enduml

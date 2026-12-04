@@ -1,0 +1,36 @@
+[DOCUMENT]
+TITLE: Recovery configuration
+ROOT: False
+
+[GRAMMAR]
+IMPORT_FROM_FILE: reparo.sgra
+
+[TEXT]
+STATEMENT: >>>
+.. image:: _assets/recovery-config-classes.svg
+   :alt: Class diagram of Recovery configuration
+<<<
+
+[DR]
+UID: DR-005
+TITLE: Unique graph names
+STATEMENT: >>>
+The Backend shall keep each name unique among the graphs.
+<<<
+RATIONALE: >>>
+An Administrator picks the Recovery graph by its name.
+<<<
+PARTS: Backend
+STATUS: Implemented
+EVIDENCE: >>>
+``TunixR/Reparo``:
+
+- ``tests/unit/routers/test_agent_graphs.py``:
+  ``test_graph_names_are_unique``
+<<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
