@@ -22,6 +22,9 @@ loop for each change
     Frontend -> Backend : delete User
   end
   alt accepted
+    opt new password
+      Backend -> Backend : reset passwordChanged,\nend the User's sessions
+    end
     Backend --> Frontend : done
     Frontend --> Administrator : done
   else refused

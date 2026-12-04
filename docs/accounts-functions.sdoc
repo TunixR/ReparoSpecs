@@ -314,13 +314,13 @@ RELATIONS:
 
 [FR]
 UID: FR-029
-TITLE: Require a new password at first sign-in
+TITLE: Require changing a password an Administrator gave
 STATEMENT: >>>
-Until a User whom an Administrator added has changed their own password, the Backend shall refuse
-the User's calls to its HTTP API other than to change it or to sign out.
+Until a User changes a password that an Administrator gave them, the Backend shall refuse the
+User's calls to its HTTP API other than to change it or to sign out.
 <<<
 RATIONALE: >>>
-The Administrator who added the User knows their first password.
+The Administrator knows that password.
 <<<
 PARTS: Backend
 STATUS: Not implemented
@@ -336,10 +336,10 @@ RELATIONS:
 
 [FR]
 UID: FR-030
-TITLE: Ask for a new password at first sign-in
+TITLE: Ask to change a password an Administrator gave
 STATEMENT: >>>
-When a User whom an Administrator added signs in for the first time, the Frontend shall ask them
-for a new password.
+When a User signs in with a password that an Administrator gave them, the Frontend shall ask them
+for a new one.
 <<<
 RATIONALE: >>>
 The User can't use Reparo until they change the password.

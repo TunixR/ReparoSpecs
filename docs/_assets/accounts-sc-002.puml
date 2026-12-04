@@ -22,7 +22,7 @@ else delete the account
 end
 alt accepted
   opt new password
-    Backend -> Backend : end the other sessions
+    Backend -> Backend : set passwordChanged,\nend the other sessions
   end
   Backend --> Frontend : done
   Frontend --> User : done

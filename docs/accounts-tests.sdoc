@@ -12,7 +12,7 @@ OBJECTIVE: >>>
 Show that a User can sign in and work in Reparo.
 <<<
 PRECONDITIONS: >>>
-An enabled User exists, and has changed their first password.
+An enabled User exists, with a password they chose.
 <<<
 INPUTS: >>>
 1. Someone signs in with the User's username and password.
@@ -685,7 +685,7 @@ RELATIONS:
 
 [TC]
 UID: TC-035
-TITLE: First sign-in
+TITLE: First sign-in with a given password
 OBJECTIVE: >>>
 Show that a new User must change their password before using Reparo.
 <<<
@@ -706,9 +706,9 @@ RELATIONS:
 
 [TC]
 UID: TC-036
-TITLE: First sign-in in the Frontend
+TITLE: Given password in the Frontend
 OBJECTIVE: >>>
-Show that the Frontend asks a new User for a new password.
+Show that the Frontend asks a User to change a password an Administrator gave them.
 <<<
 PRECONDITIONS: >>>
 An Administrator has added a User, who hasn't signed in yet.
@@ -722,4 +722,25 @@ The Frontend asks the User for a new password.
 RELATIONS:
 - TYPE: Parent
   VALUE: FR-030
+  ROLE: Verifies
+
+[TC]
+UID: TC-037
+TITLE: Sign in after a password reset
+OBJECTIVE: >>>
+Show that a User must change a password an Administrator reset before using Reparo again.
+<<<
+PRECONDITIONS: >>>
+A User with a password they chose exists. An Administrator has then given them another.
+<<<
+INPUTS: >>>
+1. The User signs in and asks for their own account.
+2. The User changes their password and asks again.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the first request for the account and answers the second.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-029
   ROLE: Verifies

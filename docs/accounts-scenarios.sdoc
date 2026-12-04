@@ -23,8 +23,8 @@ MAIN_FLOW: >>>
 ALTERNATIVE_FLOWS: >>>
 - *4a. The username or the password is wrong, or the User is disabled.* The Backend refuses the
   sign-in, and the Frontend shows why. The User tries again from step 3.
-- *4b. An Administrator added the User, and this is their first sign-in.* The Frontend asks for a
-  new password. The Backend refuses everything else until the User changes it.
+- *4b. An Administrator gave the User this password.* The Frontend asks for a new one. The Backend
+  refuses everything else until the User changes it.
 - *5a. The session has expired, or the User has been disabled.* The Backend refuses the call,
   and the Frontend asks for a username and a password.
 <<<

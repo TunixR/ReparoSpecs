@@ -18,7 +18,7 @@ loop until the sign-in is accepted
     Frontend --> User : the reason
   end
 end
-opt first sign-in
+opt password given by an Administrator
   Frontend --> User : ask for a new password
   User -> Frontend : current password, new password
   Frontend -> Backend : change password
