@@ -612,8 +612,8 @@ STATEMENT: >>>
 
 - Reparo: stakeholder requirements specification (StRS), ``docs/strs.sdoc`` in this repository, at
   the same revision as this specification. The source of every requirement.
-- Reparo glossary: ``GLOSSARY.md``, ``TunixR/ReparoHome``, commit ``9ececc8`` (2 December 2026),
-  https://github.com/TunixR/ReparoHome/blob/9ececc84b64b18d42b408855729fd9a56882516f/GLOSSARY.md.
+- Reparo glossary: ``GLOSSARY.md``, ``TunixR/ReparoHome``, commit ``763d0de`` (9 December 2026),
+  https://github.com/TunixR/ReparoHome/blob/763d0def28d651884e93c493c3325350e0356410/GLOSSARY.md.
 - Robot contract: "Robot protocol" in ``ARCHITECTURE.md``, ``TunixR/Reparo``, commit ``1c9ee5f``
   on ``develop`` (2 December 2026),
   https://github.com/TunixR/Reparo/blob/1c9ee5fec39c927de11af6f10554688cbd02975e/ARCHITECTURE.md#robot-protocol.

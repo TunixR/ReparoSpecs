@@ -51,7 +51,6 @@ with a new id, when it is picked up, and leaves this list then. Delete this file
   Robot keys, recovery configuration and Recoveries. Nobody sees or changes another
   organisation's data, and an Administrator manages only their own organisation.
 - **REQ-F-039**: Reparo logs each session: when it started and ended, and from which IP address.
-- **REQ-F-040**: Reparo locks an account after several failed sign-ins.
 - **REQ-F-041**: Passwords expire.
 - **REQ-NF-020**: Signing in to the Frontend takes multi-factor authentication.
 - **REQ-NF-022**: Users sign in through enterprise identity management (LDAP, SAML, OAuth).
