@@ -21,10 +21,15 @@ MAIN_FLOW: >>>
 7. The Backend ends the session.
 <<<
 ALTERNATIVE_FLOWS: >>>
+- *3a. The User asks to be remembered.* When their session later expires, the Backend opens a new
+  one on that browser without asking for their password, until they sign out, their password
+  changes or they are disabled.
 - *4a. The username or the password is wrong, or the User is disabled.* The Backend refuses the
   sign-in, and the Frontend shows why. The User tries again from step 3.
 - *4b. An Administrator gave the User this password.* The Frontend asks for a new one. The Backend
   refuses everything else until the User changes it.
+- *4c. The last 5 sign-ins for this username from this address failed.* The Backend refuses the
+  sign-in until a minute has passed, and the Frontend shows why.
 - *5a. The session has expired, or the User has been disabled.* The Backend refuses the call,
   and the Frontend asks for a username and a password.
 <<<
@@ -51,7 +56,7 @@ The User is signed in.
 <<<
 MAIN_FLOW: >>>
 1. The User opens their account.
-2. The Backend returns their username and role, and the Frontend shows them.
+2. The Backend returns their username and Roles, and the Frontend shows them.
 3. The User gives their current password and a new one.
 4. The Backend changes the password.
 5. The Backend ends the User's other sessions.
@@ -87,8 +92,8 @@ The Administrator is signed in.
 MAIN_FLOW: >>>
 1. The Administrator asks for the Users.
 2. The Backend returns them, and the Frontend shows them.
-3. The Administrator adds a User for a person who needs access, with a username, a password and a
-   role.
+3. The Administrator adds a User for a person who needs access, with a username, a password and
+   any Roles.
 4. The Backend creates the User.
 5. The person no longer needs access. The Administrator finds their User and disables it.
 6. The Backend refuses what that User asks for from then on.
@@ -98,7 +103,7 @@ ALTERNATIVE_FLOWS: >>>
 - *4a. Another User has the username, or the password is invalid.* The Backend refuses, and the
   Frontend shows why.
 - *5a. The person forgot their password, or changed name or job.* The Administrator gives the User
-  another password, username or role, and the Backend changes it.
+  another password or username, or gives or takes away a Role, and the Backend changes it.
 - *5b. The person is gone for good.* The Administrator deletes the User, and the Backend removes
   it.
 <<<

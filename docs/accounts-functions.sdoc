@@ -163,19 +163,14 @@ RELATIONS:
 UID: FR-006
 TITLE: End a session that expires
 STATEMENT: >>>
-When a session expires, the Backend shall end the session.
+When no call has been made in a session for one day, the Backend shall end the session.
 <<<
 RATIONALE: >>>
-A session nobody signed out of would otherwise let whoever finds it reach the records. One day is
-a suitable length.
+A session nobody signed out of would otherwise let whoever finds it reach the records. Counting the
+day from the last call, not from sign-in, spares a User who is still working from signing in again.
 <<<
 PARTS: Backend
-STATUS: Implemented
-EVIDENCE: >>>
-``TunixR/Reparo``:
-
-- ``tests/unit/middlewares/test_auth.py``: ``test_get_current_user_expired_session``
-<<<
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -345,6 +340,9 @@ RELATIONS:
   VALUE: FR-037
   ROLE: Relies on
 - TYPE: Parent
+  VALUE: FR-142
+  ROLE: Relies on
+- TYPE: Parent
   VALUE: FR-091
   ROLE: Relies on
 - TYPE: Parent
@@ -431,6 +429,78 @@ RELATIONS:
   VALUE: FR-029
   ROLE: Relies on
 
+[FR]
+UID: FR-140
+TITLE: Remember a User
+STATEMENT: >>>
+When a User asks at sign-in to be remembered, the Backend shall open a new session for them on that
+browser without asking for their password, until they sign out, their password changes, they are
+disabled, or 400 days pass.
+<<<
+RATIONALE: >>>
+A User who works on their own computer needn't give their password each time a session ends, and
+signing out, a new password or disabling them still shuts that browser out.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-141
+TITLE: Offer to remember
+STATEMENT: >>>
+When the Frontend asks for a username and a password, the Frontend shall offer to remember the User
+on that browser.
+<<<
+RATIONALE: >>>
+Only the User knows whether nobody else uses that browser.
+<<<
+PARTS: Frontend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: FR-140
+  ROLE: Relies on
+
+[FR]
+UID: FR-142
+TITLE: Slow down sign-in guessing
+STATEMENT: >>>
+When 5 sign-ins in a row for one username from one address have failed, the Backend shall refuse
+each further sign-in for that username from that address until a minute has passed.
+<<<
+RATIONALE: >>>
+This slows guessing without locking the account, so a stranger can't lock an Administrator out. A
+successful sign-in ends the row.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-001
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
 [[/SECTION]]
 
 [[SECTION]]
@@ -440,7 +510,7 @@ TITLE: Own account
 UID: FR-011
 TITLE: Show a User their own account
 STATEMENT: >>>
-When a User asks for their own account, the Backend shall return their username and role.
+When a User asks for their own account, the Backend shall return their username and Roles.
 <<<
 RATIONALE: >>>
 A person may have more than one account, and needs to know which one they are using and what it
@@ -575,10 +645,12 @@ UID: FR-016
 TITLE: Refuse invalid passwords
 STATEMENT: >>>
 When someone sets a User's password, the Backend shall refuse the password unless it has 8 to 64
-characters, including an uppercase letter and a special character (neither a letter nor a digit).
+characters and at most 72 bytes, including an uppercase letter, a lowercase letter and a symbol
+(neither a letter nor a digit).
 <<<
 RATIONALE: >>>
-Short or simple passwords are easily guessed.
+Short or simple passwords are easily guessed. The byte limit keeps every character of a password
+counting, even when characters beyond ASCII make it longer than 64 bytes.
 <<<
 PARTS: Backend
 STATUS: Not implemented
@@ -663,7 +735,7 @@ UID: FR-018
 TITLE: Add a User
 STATEMENT: >>>
 When an Administrator adds a User, the Backend shall create the User with the username, password
-and role the Administrator gives.
+and Roles the Administrator gives.
 <<<
 RATIONALE: >>>
 Nobody can sign themselves up: an Administrator decides who uses Reparo.
@@ -689,7 +761,7 @@ RELATIONS:
 UID: FR-019
 TITLE: List the Users
 STATEMENT: >>>
-When an Administrator asks for the Users, the Backend shall return the username, the role and the
+When an Administrator asks for the Users, the Backend shall return the username, the Roles and the
 enabled state of each User.
 <<<
 RATIONALE: >>>
@@ -769,9 +841,10 @@ RELATIONS:
 
 [FR]
 UID: FR-022
-TITLE: Change a User's role
+TITLE: Change a User's Roles
 STATEMENT: >>>
-When an Administrator gives a User another role, the Backend shall change the User's role to it.
+When an Administrator gives a User a Role or takes one away, the Backend shall change the User's
+Roles accordingly.
 <<<
 RATIONALE: >>>
 What a person is responsible for changes while their account stays.
@@ -922,7 +995,7 @@ RELATIONS:
 UID: FR-027
 TITLE: Refuse removing the only Administrator
 STATEMENT: >>>
-When deleting or disabling a User, or changing their role, would leave no enabled Administrator,
+When deleting or disabling a User, or changing their Roles, would leave no enabled Administrator,
 the Backend shall refuse the change.
 <<<
 RATIONALE: >>>

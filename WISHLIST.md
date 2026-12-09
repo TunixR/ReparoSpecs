@@ -1,9 +1,9 @@
 # Wishlist
 
 The unbuilt wishes of the backend's `REQUIREMENTS.md` (version 2.2), each labelled with its id
-there. Wishes the spec already states are left out, and a wish it states in part keeps only the
-rest. A wish enters the spec as a fresh requirement, with a new id, when it is picked up, and
-leaves this list then. Delete this file when the specs are done.
+there, plus the wishes added since, labelled **New**. Wishes the spec already states are left out,
+and a wish it states in part keeps only the rest. A wish enters the spec as a fresh requirement,
+with a new id, when it is picked up, and leaves this list then. Delete this file when the specs are done.
 
 ## Recovery
 
@@ -44,18 +44,19 @@ leaves this list then. Delete this file when the specs are done.
 
 ## Accounts and access
 
-- **REQ-F-036**, **REQ-F-044**, **REQ-F-045**: More roles than User and Administrator: an Operator,
+- **REQ-F-036**, **REQ-F-044**, **REQ-F-045**: More Roles than Administrator: an Operator,
   who watches Recoveries, handles escalations, approves fixes and manages tools, and a Viewer, who
   only reads dashboards, logs and reports.
 - **REQ-F-037**: Organisation spaces, as tenants of one Reparo. Each organisation owns its Users,
   Robot keys, recovery configuration and Recoveries. Nobody sees or changes another
   organisation's data, and an Administrator manages only their own organisation.
-- **REQ-F-038**: A session ends after a time without activity.
 - **REQ-F-039**: Reparo logs each session: when it started and ended, and from which IP address.
 - **REQ-F-040**: Reparo locks an account after several failed sign-ins.
 - **REQ-F-041**: Passwords expire.
 - **REQ-NF-020**: Signing in to the Frontend takes multi-factor authentication.
 - **REQ-NF-022**: Users sign in through enterprise identity management (LDAP, SAML, OAuth).
+- **New**: Personal access tokens, so that a script can call the Backend as a User. Users reach
+  the Backend only through the Frontend.
 
 ## Watching Recoveries
 
