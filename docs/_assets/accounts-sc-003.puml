@@ -12,10 +12,10 @@ Backend --> Frontend : Users
 Frontend --> Administrator : Users
 loop for each change
   alt add a User
-    Administrator -> Frontend : username, password, role
+    Administrator -> Frontend : username, password, Roles
     Frontend -> Backend : add User
   else change a User
-    Administrator -> Frontend : new username, password, role or enabled state
+    Administrator -> Frontend : new username, password, Roles or enabled state
     Frontend -> Backend : change User
   else delete a User
     Administrator -> Frontend : delete

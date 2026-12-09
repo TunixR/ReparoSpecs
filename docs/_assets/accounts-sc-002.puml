@@ -8,8 +8,8 @@ participant Backend
 
 User -> Frontend : open own account
 Frontend -> Backend : get own account
-Backend --> Frontend : username, role
-Frontend --> User : username, role
+Backend --> Frontend : username, Roles
+Frontend --> User : username, Roles
 alt new password
   User -> Frontend : current password, new password
   Frontend -> Backend : change password

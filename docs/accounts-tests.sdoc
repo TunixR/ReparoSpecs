@@ -140,7 +140,7 @@ OBJECTIVE: >>>
 Show that a session ends on its own.
 <<<
 PRECONDITIONS: >>>
-A User is signed in, and their session has expired.
+A User is signed in, and has made no call in their session for a day.
 <<<
 INPUTS: >>>
 The User makes a call in that session.
@@ -177,16 +177,16 @@ RELATIONS:
 UID: TC-009
 TITLE: User tries to become an Administrator
 OBJECTIVE: >>>
-Show that a User can't give themselves the Administrator role.
+Show that a User can't give themselves the Administrator Role.
 <<<
 PRECONDITIONS: >>>
 A User who isn't an Administrator is signed in.
 <<<
 INPUTS: >>>
-The User asks to change their own role to Administrator.
+The User asks to give themselves the Administrator Role.
 <<<
 EXPECTED_RESULTS: >>>
-The Backend refuses the request, and the User's role stays as it was.
+The Backend refuses the request, and the User's Roles stay as they were.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -206,7 +206,7 @@ INPUTS: >>>
 The User asks for their own account.
 <<<
 EXPECTED_RESULTS: >>>
-The Backend returns that User's username and role.
+The Backend returns that User's username and Roles.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -326,10 +326,11 @@ PRECONDITIONS: >>>
 An Administrator is signed in.
 <<<
 INPUTS: >>>
-The Administrator adds a User with a username no other User has, a password and a role.
+The Administrator adds a User with a username no other User has, a password and the Administrator
+Role.
 <<<
 EXPECTED_RESULTS: >>>
-The User exists, with that username and role.
+The User exists, with that username and that Role.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -349,7 +350,7 @@ INPUTS: >>>
 The Administrator asks for the Users.
 <<<
 EXPECTED_RESULTS: >>>
-The Backend returns the three Users, each with its username, role and enabled state.
+The Backend returns the three Users, each with its username, Roles and enabled state.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -418,18 +419,19 @@ RELATIONS:
 
 [TC]
 UID: TC-021
-TITLE: Change a User's role
+TITLE: Change a User's Roles
 OBJECTIVE: >>>
-Show that an Administrator can make a User an Administrator.
+Show that an Administrator can give a User a Role and take it away.
 <<<
 PRECONDITIONS: >>>
-An Administrator is signed in. Another User exists.
+An Administrator is signed in. Another User exists, with no Role.
 <<<
 INPUTS: >>>
-The Administrator gives the other User the Administrator role.
+1. The Administrator gives the other User the Administrator Role.
+2. The Administrator takes it away.
 <<<
 EXPECTED_RESULTS: >>>
-The other User is an Administrator.
+The other User is an Administrator after the first step, and holds no Role after the second.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -509,7 +511,7 @@ The only enabled Administrator is signed in.
 <<<
 INPUTS: >>>
 1. The Administrator disables themselves.
-2. The Administrator gives themselves the User role.
+2. The Administrator takes the Administrator Role away from themselves.
 3. The Administrator deletes their own account.
 <<<
 EXPECTED_RESULTS: >>>
@@ -633,7 +635,7 @@ INPUTS: >>>
 The Administrator opens the Users.
 <<<
 EXPECTED_RESULTS: >>>
-The Frontend offers to list, find and add Users, and to change the other User's username, role and
+The Frontend offers to list, find and add Users, and to change the other User's username, Roles and
 password, disable or enable them, and delete them.
 <<<
 RELATIONS:
@@ -787,9 +789,9 @@ RELATIONS:
 
 [TC]
 UID: TC-040
-TITLE: Password without a special character
+TITLE: Password without a symbol
 OBJECTIVE: >>>
-Show that a password needs a special character.
+Show that a password needs a symbol.
 <<<
 PRECONDITIONS: >>>
 A User is signed in.
@@ -820,6 +822,181 @@ INPUTS: >>>
 <<<
 EXPECTED_RESULTS: >>>
 The Backend changes the password both times.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-016
+  ROLE: Verifies
+
+[TC]
+UID: TC-159
+TITLE: Session in use for more than a day
+OBJECTIVE: >>>
+Show that a session lasts as long as it is used.
+<<<
+PRECONDITIONS: >>>
+A User signed in more than a day ago, and made a call in their session less than a day ago.
+<<<
+INPUTS: >>>
+The User makes a call in that session.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend answers the call.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-006
+  ROLE: Verifies
+
+[TC]
+UID: TC-160
+TITLE: Remembered User comes back
+OBJECTIVE: >>>
+Show that a remembered User needn't give their password again.
+<<<
+PRECONDITIONS: >>>
+A User signed in on a browser and asked to be remembered. Their session there has since expired.
+<<<
+INPUTS: >>>
+The User makes a call from that browser.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend opens a new session for the User and answers the call.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-140
+  ROLE: Verifies
+
+[TC]
+UID: TC-161
+TITLE: Remembering ends
+OBJECTIVE: >>>
+Show what stops a browser from remembering a User.
+<<<
+PRECONDITIONS: >>>
+A User signed in on a browser and asked to be remembered.
+<<<
+INPUTS: >>>
+Each case starts from the precondition, then the User's session on that browser expires and the
+User makes a call from it:
+
+1. The User signs out.
+2. The User's password changes.
+3. An Administrator disables the User.
+4. 400 days pass.
+<<<
+EXPECTED_RESULTS: >>>
+In each case, the Backend refuses the call and opens no session.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-140
+  ROLE: Verifies
+
+[TC]
+UID: TC-162
+TITLE: Remember me in the Frontend
+OBJECTIVE: >>>
+Show that the Frontend offers to remember a User.
+<<<
+PRECONDITIONS: >>>
+Nobody is signed in.
+<<<
+INPUTS: >>>
+Someone opens the Frontend.
+<<<
+EXPECTED_RESULTS: >>>
+The Frontend asks for a username and a password, and offers to remember the User.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-141
+  ROLE: Verifies
+
+[TC]
+UID: TC-163
+TITLE: Guessing a password
+OBJECTIVE: >>>
+Show that repeated failed sign-ins slow down further ones, for that username and address only.
+<<<
+PRECONDITIONS: >>>
+An enabled User exists.
+<<<
+INPUTS: >>>
+1. Someone signs in 5 times from one address with the User's username and a wrong password.
+2. They sign in from that address with the right password.
+3. They sign in from another address with the right password.
+4. A minute after step 1, they sign in from the first address with the right password.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the sign-in of step 2, and accepts those of steps 3 and 4.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-142
+  ROLE: Verifies
+
+[TC]
+UID: TC-164
+TITLE: Successful sign-in between failures
+OBJECTIVE: >>>
+Show that a successful sign-in clears the failed ones.
+<<<
+PRECONDITIONS: >>>
+An enabled User exists.
+<<<
+INPUTS: >>>
+From one address:
+
+1. Someone signs in 4 times with the User's username and a wrong password.
+2. They sign in with the right password.
+3. They sign in 4 more times with a wrong password.
+4. They sign in with the right password.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend accepts the sign-ins of steps 2 and 4.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-142
+  ROLE: Verifies
+
+[TC]
+UID: TC-165
+TITLE: Password without a lowercase letter
+OBJECTIVE: >>>
+Show that a password needs a lowercase letter.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User changes their password to one with no lowercase letter, valid otherwise.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the password.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-016
+  ROLE: Verifies
+
+[TC]
+UID: TC-166
+TITLE: Password of more than 72 bytes
+OBJECTIVE: >>>
+Show that a password of 64 characters or fewer is still refused beyond 72 bytes.
+<<<
+PRECONDITIONS: >>>
+A User is signed in.
+<<<
+INPUTS: >>>
+The User changes their password to one of 64 characters that takes more than 72 bytes, valid
+otherwise.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the password.
 <<<
 RELATIONS:
 - TYPE: Parent

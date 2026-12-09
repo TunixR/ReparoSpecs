@@ -9,10 +9,13 @@ participant Backend
 User -> Frontend : open
 Frontend --> User : ask for username and password
 loop until the sign-in is accepted
-  User -> Frontend : username, password
+  User -> Frontend : username, password,\nwhether to be remembered
   Frontend -> Backend : sign in
   alt username and password of an enabled User
     Backend --> Frontend : session
+  else 5 failed sign-ins in a row for this username and address
+    Backend --> Frontend : refused until a minute has passed
+    Frontend --> User : the reason
   else any other
     Backend --> Frontend : refused, with the reason
     Frontend --> User : the reason
@@ -34,10 +37,16 @@ alt the User signs out
   User -> Frontend : sign out
   Frontend -> Backend : sign out
   Backend --> Frontend : session ended
+  Frontend --> User : ask for username and password
+else session expired, User remembered on this browser
+  User -> Frontend : request
+  Frontend -> Backend : call
+  Backend --> Frontend : answer, in a new session
+  Frontend --> User : answer
 else session expired, or User disabled
   User -> Frontend : request
   Frontend -> Backend : call in the session
   Backend --> Frontend : refused
+  Frontend --> User : ask for username and password
 end
-Frontend --> User : ask for username and password
 @enduml

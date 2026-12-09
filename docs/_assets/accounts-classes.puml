@@ -11,7 +11,7 @@ class User {
   password : String
   passwordChanged : Boolean
   enabled : Boolean
-  role : Role
+  roles : Role [0..*]
   created : DateTime
   updated : DateTime
 }
@@ -20,7 +20,6 @@ class Session {
   ends : DateTime
 }
 enum Role <<enumeration>> {
-  User
   Administrator
 }
 User "1" *-right- "0..*" Session
