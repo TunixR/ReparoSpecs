@@ -12,12 +12,34 @@ TITLE: Record
 UID: FR-122
 TITLE: Record each Recovery action
 STATEMENT: >>>
-When a Robot answers a Recovery action, the Backend shall record the action, whether it worked and
-the screenshot the agent chose it from.
+Before the Backend asks a Robot for a Recovery action, the Backend shall record the action and the
+screenshot the agent chose it from.
 <<<
 RATIONALE: >>>
 A User who finds a wrong value in a business application can tell whether Reparo typed it, and what
-it saw when it did.
+it saw when it did. Recorded afterwards, an action would be missing whenever the Recovery broke off
+while the Robot performed it.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-143
+TITLE: Record the answer to a Recovery action
+STATEMENT: >>>
+When a Robot answers a Recovery action, the Backend shall record whether the action worked.
+<<<
+RATIONALE: >>>
+A User who follows a Recovery would otherwise take a click that never happened for one that did.
 <<<
 PARTS: Backend
 STATUS: Implemented
@@ -25,9 +47,53 @@ EVIDENCE: >>>
 ``TunixR/Reparo``:
 
 - ``tests/unit/agent_tools/test_agent_logging_hook.py``:
-  ``test_register_gui_trace_saves_a_gui_entry``,
-  ``test_register_gui_trace_fills_the_pending_image``
+  ``test_register_gui_trace_saves_a_gui_entry``
 <<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-144
+TITLE: Record an unanswered Recovery action
+STATEMENT: >>>
+When a Recovery ends before the Robot answers a Recovery action, the Backend shall record whether
+the action worked as unknown.
+<<<
+RATIONALE: >>>
+The Robot may have performed the action before the connection broke. Recorded as failed, the action
+would stop anyone from checking the application.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-145
+TITLE: Keep every screenshot
+STATEMENT: >>>
+When a Robot sends a screenshot, the Backend shall record the screenshot with the message that shows
+it to the Model.
+<<<
+RATIONALE: >>>
+An agent can also go wrong by not acting, and only what it saw tells why it stopped.
+<<<
+PARTS: Backend
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -43,24 +109,14 @@ UID: FR-123
 TITLE: Record what each agent did
 STATEMENT: >>>
 The Backend shall record the inputs of each agent that runs in a Recovery, the messages it
-exchanges with its Model and the result of each tool it calls.
+exchanges with its Model, the result of each tool it calls and what the agent reports.
 <<<
 RATIONALE: >>>
-A wrong Recovery action often starts with something an agent misread several messages earlier.
+A wrong Recovery action often starts with something an agent misread several messages earlier, or
+with what the agent before it reported.
 <<<
 PARTS: Backend
-STATUS: Implemented
-EVIDENCE: >>>
-``TunixR/Reparo``:
-
-- ``tests/unit/agent_tools/test_agent_logging_hook.py``:
-  ``test_log_start_creates_agent_trace``,
-  ``test_log_message_updates_trace_output_and_finished``
-- ``tests/unit/agent_tools/test_tool_logging_hook.py``:
-  ``test_log_tool_call_inserts_trace_for_tracked_tool``,
-  ``test_log_tool_response_success_updates_trace``,
-  ``test_log_tool_response_failure_updates_trace_with_exception``
-<<<
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -75,7 +131,8 @@ RELATIONS:
 UID: FR-124
 TITLE: Record the steps of a Recovery
 STATEMENT: >>>
-The Backend shall record each step that runs in a Recovery, with the condition that led to it.
+The Backend shall record each step of each graph run of a Recovery, with the condition that led to
+the step.
 <<<
 RATIONALE: >>>
 An Administrator can change the graph the next day, and nobody could tell from the new one why the
@@ -90,6 +147,31 @@ EVIDENCE: >>>
   ``test_a_run_is_one_agent_graph_trace_with_flat_ordered_node_traces``,
   ``test_the_copied_entry_condition_survives_editing_and_deleting_the_graph``
 <<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-146
+TITLE: Record what a Recovery ran with
+STATEMENT: >>>
+When a Recovery starts to run a graph, the Backend shall record the graph's steps, conditions and
+limits, and the prompt, the Model, any price an Administrator set and the tools and other agents
+that each of its agents can call, as they are then.
+<<<
+RATIONALE: >>>
+Agents and graphs change after they have run ([LINK: FR-098], [LINK: FR-112]), and a Recovery can
+only be judged against what it ran with. A price the Model provider publishes is left out, because
+it can change before the agent runs.
+<<<
+PARTS: Backend
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -156,6 +238,76 @@ RELATIONS:
   ROLE: Realises
 - TYPE: Parent
   VALUE: SN-10
+  ROLE: Derives from
+
+[FR]
+UID: FR-147
+TITLE: Stop a Recovery it can't record
+STATEMENT: >>>
+When the Backend can't record what a Recovery does, except for a screenshot, the Backend shall end
+the Recovery as failed.
+<<<
+RATIONALE: >>>
+Nobody could tell afterwards what Reparo did in the application.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-148
+TITLE: Go on without a screenshot
+STATEMENT: >>>
+When the Object storage can't take a screenshot, the Backend shall record that the screenshot is
+missing and go on with the Recovery.
+<<<
+RATIONALE: >>>
+The Recovery actions are still on record, and a run that can be recovered is worth more than one
+picture of it.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-149
+TITLE: Close interrupted Recoveries
+STATEMENT: >>>
+When the Backend starts, the Backend shall record as failed each Recovery that was still running
+when the Backend stopped.
+<<<
+RATIONALE: >>>
+Such a Recovery would look as if it were still running, for as long as its record is kept.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-007
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
   ROLE: Derives from
 
 [[/SECTION]]
@@ -230,24 +382,15 @@ RELATIONS:
 UID: FR-129
 TITLE: Return a Recovery
 STATEMENT: >>>
-When a User asks for a Recovery, the Backend shall return what it recorded of it.
+When a User asks for a Recovery, the Backend shall return what it recorded of the Recovery,
+including what the Recovery ran with.
 <<<
 RATIONALE: >>>
-Whether a Recovery did the right thing depends on what had failed, what Reparo tried and why.
+Whether a Recovery did the right thing depends on what had failed, what Reparo tried and why, and
+what its agents had been told to do.
 <<<
 PARTS: Backend
-STATUS: Implemented
-EVIDENCE: >>>
-``TunixR/Reparo``:
-
-- ``tests/unit/routers/test_logging_recovery_context.py``:
-  ``test_get_recovery_context``
-- ``tests/unit/routers/test_logging.py``:
-  ``test_logging_get_robot_exception_returns_exception``,
-  ``test_logging_get_agent_trace_returns_trace``,
-  ``test_logging_get_gui_trace_returns_trace``,
-  ``test_logging_get_tool_trace_returns_trace``
-<<<
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -374,12 +517,55 @@ TITLE: Deletion
 UID: FR-134
 TITLE: Delete a Recovery
 STATEMENT: >>>
-When an Administrator deletes a Recovery, the Backend shall delete all it recorded of it, and its
-screenshots.
+When an Administrator deletes a Recovery that has ended, the Backend shall delete all it recorded of
+the Recovery, and its screenshots.
 <<<
 RATIONALE: >>>
 A customer whose data was on the screen can ask for it to be deleted. The proof of what the Robot
 did goes with it, so not every User can decide that.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-17
+  ROLE: Derives from
+
+[FR]
+UID: FR-150
+TITLE: Keep a running Recovery
+STATEMENT: >>>
+When an Administrator deletes a Recovery that is still running, the Backend shall refuse.
+<<<
+RATIONALE: >>>
+Reparo would go on acting in the application with nowhere to record it.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-010
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-07
+  ROLE: Derives from
+
+[FR]
+UID: FR-151
+TITLE: Keep a Recovery whose screenshots can't be deleted
+STATEMENT: >>>
+When the Object storage can't delete the screenshots of a Recovery, the Backend shall keep the
+Recovery and tell the Administrator that it wasn't deleted.
+<<<
+RATIONALE: >>>
+With its record gone, nobody could find the screenshots left behind, nor try again to delete them.
 <<<
 PARTS: Backend
 STATUS: Not implemented
@@ -429,7 +615,8 @@ UID: FR-136
 TITLE: Show a Recovery
 STATEMENT: >>>
 The Frontend shall show a User what happened in a Recovery in the order it happened, with the
-screenshot of each Recovery action and what the Recovery cost.
+screenshot of each Recovery action, what each agent reported, what the Recovery ran with and what it
+cost.
 <<<
 RATIONALE: >>>
 A User who knows the application can follow the screenshots, even without knowing how agents work.

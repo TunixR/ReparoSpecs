@@ -14,6 +14,7 @@ class Variable
 abstract class EventPerformance
 class LoggedEvent
 class ErroredActivity
+class GraphRun
 class StepRun
 class AgentRun
 class Message
@@ -41,7 +42,9 @@ Step "1" *-- "0..*" Transition
 Step "1" -- "0..*" Transition
 Step "0..*" --> "1" Agent
 Agent "0..*" --> "1" Model
-Recovery "1" *-- "0..*" StepRun
+Recovery "1" *-- "0..*" GraphRun
+GraphRun "0..*" --> "0..1" Graph
+GraphRun "1" *-- "0..*" StepRun
 StepRun "0..1" *-- "0..1" AgentRun
 AgentRun "0..1" *-- "0..*" AgentRun
 AgentRun "0..*" --> "1" Agent

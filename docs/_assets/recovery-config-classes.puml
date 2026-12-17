@@ -32,6 +32,7 @@ class Agent {
   inputs : Field [0..*] {ordered}
   outputs : Field [0..*] {ordered}
   reasoningEffort : String [0..1]
+  needsImages : Boolean
   enabled : Boolean
 }
 class Field <<dataType>> {
