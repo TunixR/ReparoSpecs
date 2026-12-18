@@ -770,7 +770,7 @@ Show that a graph unable to recover runs is never used for it.
 <<<
 PRECONDITIONS: >>>
 An Administrator is signed in. Three enabled graphs exist. No agent of the first can act on the
-application's UI, none of the second can name the Event to continue from, and none of the third
+application's UI, none of the second can name the Task to continue from, and none of the third
 says whether the run is recovered.
 <<<
 INPUTS: >>>
