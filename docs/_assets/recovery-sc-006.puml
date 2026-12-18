@@ -24,8 +24,8 @@ alt accepted
     Backend -> Backend : record whether it worked
   end
   alt the Recovery succeeds
-    Backend --> Bridge : Event to continue from, Variables
-    Bridge -> Robot : resume at that Event
+    Backend --> Bridge : Task to continue from, Variables
+    Bridge -> Robot : resume at that Task
     Robot --> Bridge : end of the Process
     Bridge -> Robot : Completion checks
     Robot --> Bridge : met or not met

@@ -12,13 +12,13 @@ OBJECTIVE: >>>
 Show that the Bridge follows the order the Process author built.
 <<<
 PRECONDITIONS: >>>
-A Process has two Events in a loop, and a condition with one Event in each branch.
+A Process has two Tasks in a loop, and a condition with one Task in each branch.
 <<<
 INPUTS: >>>
 A Robot runs the Process with a list of three items for the loop.
 <<<
 EXPECTED_RESULTS: >>>
-Both Events run in order three times. Only the Event of the branch whose condition holds runs.
+Both Tasks run in order three times. Only the Task of the branch whose condition holds runs.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -27,15 +27,15 @@ RELATIONS:
 
 [TC]
 UID: TC-054
-TITLE: Failure in an excluded Event
+TITLE: Failure in an excluded Task
 OBJECTIVE: >>>
 Show that the Process author decides where Reparo takes part.
 <<<
 PRECONDITIONS: >>>
-A Robot runs a Process with a Bridge. The Process author excluded one of its Events from Recovery.
+A Robot runs a Process with a Bridge. The Process author excluded one of its Tasks from Recovery.
 <<<
 INPUTS: >>>
-A UI failure stops the run in that Event.
+A UI failure stops the run in an Event of that Task.
 <<<
 EXPECTED_RESULTS: >>>
 The Backend receives no run. The Process's own failure handling gets the Failure.
@@ -50,20 +50,20 @@ RELATIONS:
 
 [TC]
 UID: TC-055
-TITLE: Secret Event
+TITLE: Secret Task
 OBJECTIVE: >>>
-Show that the value of a Secret Event stays with the Robot.
+Show that the value of a Secret Task stays with the Robot.
 <<<
 PRECONDITIONS: >>>
-A Robot runs a Process with a Bridge. A Secret Event of the Process types a password, which no
-Variable holds.
+A Robot runs a Process with a Bridge. A Secret Task of the Process types a password, and another
+reads a code from the screen. No Variable holds either.
 <<<
 INPUTS: >>>
-1. A UI failure stops a run after the Secret Event.
-2. A UI failure stops another run in the Secret Event.
+1. A UI failure stops a run after both Secret Tasks.
+2. A UI failure stops another run in an Event of the Secret Task that types the password.
 <<<
 EXPECTED_RESULTS: >>>
-The Bridge hands over both runs, and the password is in neither.
+The Bridge hands over both runs, and the password and the code are in neither.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -120,18 +120,18 @@ OBJECTIVE: >>>
 Show that a run stopped by a UI failure completes.
 <<<
 PRECONDITIONS: >>>
-A Robot runs a Process with a Bridge. The button its next Event clicks has moved into a menu. That
-Event changes a Variable before it clicks.
+A Robot runs a Process with a Bridge. The button its next Task clicks has moved into a menu. That
+Task changes a Variable before it clicks.
 <<<
 INPUTS: >>>
-The run reaches that Event.
+The run reaches that Task.
 <<<
 EXPECTED_RESULTS: >>>
-1. The Bridge hands over the run, with the Variable as it was before the Event.
+1. The Bridge hands over the run, with the Variable as it was before the failing Event started.
 2. The Backend records a Recovery with what the Bridge handed over.
 3. The Backend asks for an Observation, and for another after each Recovery action. The Bridge
    answers each request.
-4. The Backend names an Event of the Process, and the Bridge resumes the run there.
+4. The Backend names a Task of the Process, and the Bridge resumes the run there.
 5. The run completes.
 <<<
 RELATIONS:
@@ -424,7 +424,7 @@ RELATIONS:
 
 [TC]
 UID: TC-071
-TITLE: Continuation from an unknown Event
+TITLE: Continuation from an unknown Task
 OBJECTIVE: >>>
 Show that the Backend checks where the Process continues.
 <<<
@@ -432,7 +432,7 @@ PRECONDITIONS: >>>
 A Recovery is running.
 <<<
 INPUTS: >>>
-An agent names an Event that isn't in the Process model, and then one that is.
+An agent names a Task that isn't in the Process model, and then one that is.
 <<<
 EXPECTED_RESULTS: >>>
 The Backend rejects the first, and the Robot receives only the second.
@@ -449,15 +449,15 @@ OBJECTIVE: >>>
 Show that a Process resumes only where it can.
 <<<
 PRECONDITIONS: >>>
-A Robot runs a Process with a Bridge. The Process has an Event in a loop over three items.
+A Robot runs a Process with a Bridge. The Process has a Task in a loop over three items.
 <<<
 INPUTS: >>>
 A Recovery ends and names:
-1. an Event the Process doesn't have;
-2. in another run, the Event in the loop with a fifth pass.
+1. a Task the Process doesn't have;
+2. in another run, the Task in the loop with a fifth pass.
 <<<
 EXPECTED_RESULTS: >>>
-The Bridge runs no more Events in either run. The Process's own failure handling gets both
+The Bridge runs no more Tasks in either run. The Process's own failure handling gets both
 Failures.
 <<<
 RELATIONS:
@@ -472,13 +472,13 @@ OBJECTIVE: >>>
 Show that a run resumes in the loop pass where the Recovery left it.
 <<<
 PRECONDITIONS: >>>
-A Robot runs a Process with a Bridge. The Process has an Event in a loop over three items.
+A Robot runs a Process with a Bridge. The Process has a Task in a loop over three items.
 <<<
 INPUTS: >>>
-A Recovery names that Event in the second pass.
+A Recovery names that Task in the second pass.
 <<<
 EXPECTED_RESULTS: >>>
-The Event runs for the second item and the third, and not for the first.
+The Task runs for the second item and the third, and not for the first.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -492,13 +492,13 @@ OBJECTIVE: >>>
 Show that nothing is done twice.
 <<<
 PRECONDITIONS: >>>
-A Robot runs a Process with a Bridge. A UI failure stopped it in its last Event.
+A Robot runs a Process with a Bridge. A UI failure stopped it in an Event of its last Task.
 <<<
 INPUTS: >>>
-The Recovery does the work of that Event.
+The Recovery does the work of that Task.
 <<<
 EXPECTED_RESULTS: >>>
-The Backend tells the Robot that the Process is finished. The Bridge runs no more Events, and
+The Backend tells the Robot that the Process is finished. The Bridge runs no more Tasks, and
 carries out the Completion checks.
 <<<
 RELATIONS:
