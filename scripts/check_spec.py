@@ -1,8 +1,9 @@
-"""Checks the SRS rules StrictDoc's grammar can't (AGENTS.md -> Elements, Fields).
+"""Checks the SRS rules StrictDoc's grammar can't (AGENTS.md -> Elements, Fields, Domain).
 
 Reads StrictDoc's JSON export, which `scripts/render.sh` writes to output/json/index.json and then
 passes here. StrictDoc itself already rejects an unknown field, choice value or relation role, a
-missing required field, and a link to a UID that doesn't exist.
+missing required field, and a link to a UID that doesn't exist. Also reads the .sdoc and .puml
+sources under docs/ for names home's glossary avoids.
 
 Standard library only, so it runs on any Python 3.10+.
 """
@@ -15,6 +16,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
+DOCS = Path(__file__).resolve().parent.parent / "docs"
 REQUIREMENTS = ("FR", "IR", "QR", "DR", "DC")
 DIGITS = {"SN": 2, "ACT": 2}
 """Digits in each element type's id; every other type has 3."""
@@ -39,6 +41,9 @@ REQUIRED_ROLES = {
     "DR": ("Derives from",),
     "TC": ("Verifies",),
 }
+# Names home's glossary avoids, in prose or as a class name. Matched whole and ignoring case.
+AVOIDED = ("Secret Event", "Logged event", "LoggedEvent", "EventPerformance")
+AVOIDED_PATTERN = re.compile(r"\b(" + "|".join(map(re.escape, AVOIDED)) + r")\b", re.IGNORECASE)
 
 
 def elements(nodes: list[dict]) -> Iterator[dict]:
@@ -101,15 +106,29 @@ def check(export: dict) -> list[str]:
     return problems
 
 
+def avoided_terms(sources: dict[str, str]) -> list[str]:
+    """Each use of a name the glossary avoids, by source path and line."""
+    return [
+        f"{path}:{number}: {match.group(0)!r} is a term the glossary avoids"
+        for path, text in sources.items()
+        for number, line in enumerate(text.splitlines(), 1)
+        for match in AVOIDED_PATTERN.finditer(line)
+    ]
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print(f"usage: {Path(sys.argv[0]).name} <strictdoc json export>", file=sys.stderr)
         return 2
     problems = check(json.loads(Path(argv[0]).read_text(encoding="utf-8")))
+    sources = sorted([*DOCS.glob("*.sdoc"), *DOCS.glob("_assets/*.puml")])
+    problems += avoided_terms(
+        {str(path.relative_to(DOCS.parent)): path.read_text(encoding="utf-8") for path in sources}
+    )
     for problem in problems:
         print(f"spec: {problem}", file=sys.stderr)
     if problems:
-        print("See AGENTS.md -> Elements and Fields.", file=sys.stderr)
+        print("See AGENTS.md -> Elements, Fields and Domain.", file=sys.stderr)
     return 1 if problems else 0
 
 

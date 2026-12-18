@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from check_spec import check
+from check_spec import avoided_terms, check
 
 
 def export(*nodes: dict) -> dict:
@@ -111,6 +111,24 @@ class CheckSpec(unittest.TestCase):
         self.assertEqual(
             check(export(SN, ACT, SC, fr(STATUS="Implemented", EVIDENCE="Reparo: tests/x.py"))),
             [],
+        )
+
+
+class AvoidedTerms(unittest.TestCase):
+    def test_a_source_must_not_use_a_term_the_glossary_avoids(self) -> None:
+        sources = {
+            "docs/a.sdoc": "Mask each Secret Task.\nMask each secret event.",
+            "docs/_assets/b.puml": "class Event\nclass LoggedEvent\nclass EventPerformance",
+            "docs/c.sdoc": "A Logged event is kept.",
+        }
+        self.assertEqual(
+            avoided_terms(sources),
+            [
+                "docs/a.sdoc:2: 'secret event' is a term the glossary avoids",
+                "docs/_assets/b.puml:2: 'LoggedEvent' is a term the glossary avoids",
+                "docs/_assets/b.puml:3: 'EventPerformance' is a term the glossary avoids",
+                "docs/c.sdoc:1: 'Logged event' is a term the glossary avoids",
+            ],
         )
 
 

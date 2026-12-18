@@ -147,8 +147,8 @@ model and the sequence diagrams.
 
 `scripts/render.sh` renders the diagrams, exports the HTML to `output/html/index.html`, then runs
 `scripts/check_spec.py`, which checks the rules StrictDoc can't: id formats, each relation's target
-type, the relations each type must have, `Evidence` on `Implemented`, and a `TC` for each
-requirement verified by `Test`. CI
+type, the relations each type must have, `Evidence` on `Implemented`, a `TC` for each
+requirement verified by `Test`, and no name the glossary avoids in an `.sdoc` or `.puml`. CI
 (`.github/workflows/render.yml`) runs the checker's tests and the same script, and uploads the
 site as the `spec-html` artifact. Rendering needs `java` 17+, `curl` and `uv`, and the script pins
 the StrictDoc and PlantUML versions. StrictDoc reads `docs/**` only (`strictdoc_config.py`). The
