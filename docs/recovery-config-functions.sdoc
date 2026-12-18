@@ -187,6 +187,29 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
+UID: FR-153
+TITLE: Refuse a Model that takes images without its image limit
+STATEMENT: >>>
+When an Administrator saves a Model that takes images, the Backend shall refuse it unless it says
+how many images the Model takes at once.
+<<<
+RATIONALE: >>>
+Each Model provider sets how many images a call to one of its Models may carry, and rejects a call
+with more. The first Recovery that showed its Model one screenshot too many would fail.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
 UID: FR-093
 TITLE: Delete an unused Model
 STATEMENT: >>>
@@ -498,6 +521,54 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
+UID: FR-154
+TITLE: Refuse an agent that acts on the UI on a Model that can't place a click
+STATEMENT: >>>
+When an Administrator saves an agent that acts on the application's UI, the Backend shall refuse
+unless its Model says the space it gives screen positions in.
+<<<
+RATIONALE: >>>
+Models give a screen position in different spaces: the screenshot's pixels, the size the Model
+resized the screenshot to, or a scale of 0 to 1000. Read in the wrong space, each click lands
+somewhere the agent never chose.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-155
+TITLE: Give an agent that acts on the UI a task
+STATEMENT: >>>
+When an Administrator saves an agent that acts on the application's UI, the Backend shall refuse
+unless the agent has a text input named ``task``.
+<<<
+RATIONALE: >>>
+The ``task`` input tells the agent what to do on the UI, and is the one input the Backend reads to
+drive it. Without it the agent would act with no goal. Its other inputs are its own, like any
+agent's.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
 UID: FR-103
 TITLE: Refuse invalid inputs and outputs
 STATEMENT: >>>
@@ -532,6 +603,52 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
+UID: FR-156
+TITLE: Refuse a prompt that names a missing input
+STATEMENT: >>>
+When an Administrator saves an agent whose prompt names an input the agent doesn't have, the
+Backend shall refuse it.
+<<<
+RATIONALE: >>>
+The Model would read the name where a value should be, and act on an instruction with a gap in
+it.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-157
+TITLE: Place inputs in the prompt
+STATEMENT: >>>
+The Backend shall give an agent's Model each input where the agent's prompt names it, and each
+input the prompt doesn't name after the prompt.
+<<<
+RATIONALE: >>>
+An Administrator writes a prompt around the data it is about, such as the form to fill in. With
+every input after the prompt, the Model has to guess which value each instruction refers to.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from
+
+[FR]
 UID: FR-104
 TITLE: Name the settings an agent doesn't use
 STATEMENT: >>>
@@ -558,6 +675,31 @@ RELATIONS:
   ROLE: Realises
 - TYPE: Parent
   VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-158
+TITLE: Report what an agent that acts on the UI did
+STATEMENT: >>>
+When an agent that acts on the application's UI ends its run, the Backend shall give as its result
+whether it reached its goal, its summary, the Recovery actions it took and a value for each output
+the agent declares.
+<<<
+RATIONALE: >>>
+The steps after it decide from the result whether the UI was repaired, and an output of the
+agent's own carries what it found on the way, such as a value read from the screen. Its Model
+gives the outputs as it finishes; a run that ends before the Model finishes leaves them empty.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-13
   ROLE: Derives from
 
 [FR]

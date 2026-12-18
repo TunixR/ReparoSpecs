@@ -625,6 +625,170 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
+UID: FR-159
+TITLE: Stop after 40 Recovery actions
+STATEMENT: >>>
+When an agent acting on the UI has had 40 Recovery actions performed, the Backend shall end its
+run.
+<<<
+RATIONALE: >>>
+An agent that keeps acting without repairing the UI holds the run, and spends model usage, until
+someone notices. A Recovery action the Bridge couldn't perform changed nothing on the UI, so it
+doesn't count.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-160
+TITLE: Stop after 5 failed Recovery actions in a row
+STATEMENT: >>>
+When the Bridge can't perform 5 Recovery actions in a row, the Backend shall end the agent's run.
+<<<
+RATIONALE: >>>
+An agent whose actions keep failing is acting on a UI it misreads, and each further try costs
+model usage. A performed Recovery action starts the count again.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-161
+TITLE: Stop after 3 replies it can't act on
+STATEMENT: >>>
+When an agent acting on the UI gives 3 replies in a row with no Recovery action the Backend can
+ask for, the Backend shall end the agent's run.
+<<<
+RATIONALE: >>>
+A Model that keeps answering with no usable action makes no progress, and pays for each reply. A
+reply with no Recovery action, one with an action that doesn't exist and one with invalid inputs
+all count, and the Model is told why each time. A performed Recovery action starts the count
+again.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-162
+TITLE: Refuse a point outside the screenshot
+STATEMENT: >>>
+When an agent gives a screen position outside its Model's coordinate space, the Backend shall
+refuse the Recovery action, tell the Model why and ask the Robot for nothing.
+<<<
+RATIONALE: >>>
+A position outside the screenshot points at nothing the agent saw. Sent on, it would act at the
+edge of the screen, or on whatever lies there.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-163
+TITLE: Refuse a long wait
+STATEMENT: >>>
+When an agent asks the Robot to wait more than 30 seconds, the Backend shall refuse the Recovery
+action and tell the Model why.
+<<<
+RATIONALE: >>>
+A long wait holds the run with nothing happening, and can take it past the limits of its
+Process. A UI that is still changing after 30 seconds has failed in some other way.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-04
+  ROLE: Derives from
+
+[FR]
+UID: FR-164
+TITLE: Perform several Recovery actions in order
+STATEMENT: >>>
+When an agent gives several Recovery actions in one reply, the Backend shall ask for them in order
+and stop at the first one the Bridge can't perform.
+<<<
+RATIONALE: >>>
+The Model plans each action for the UI the one before it leaves. Once one fails, the UI isn't
+what the next was planned for.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
+UID: FR-165
+TITLE: Show the Model its newest screenshots
+STATEMENT: >>>
+The Backend shall show an agent's Model at most its image limit of screenshots, the newest ones,
+and tell it where an older one was left out.
+<<<
+RATIONALE: >>>
+The Model provider rejects a call with more images than the Model takes, which would end the
+agent's run. The newest screenshots show the UI as it is now, and the note tells the Model that
+something it saw earlier is gone.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-01
+  ROLE: Derives from
+
+[FR]
 UID: FR-062
 TITLE: Finish a Recovery whose Robot key is disabled
 STATEMENT: >>>
