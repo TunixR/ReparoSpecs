@@ -423,7 +423,7 @@ RELATIONS:
   ROLE: Verifies
 
 [TC]
-UID: TC-184
+UID: TC-179
 TITLE: Forty Recovery actions
 OBJECTIVE: >>>
 Show that an agent that acts on the UI stops after 40 performed Recovery actions.
@@ -441,11 +441,11 @@ performed 40 of them.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: FR-159
+  VALUE: FR-155
   ROLE: Verifies
 
 [TC]
-UID: TC-185
+UID: TC-180
 TITLE: Five failed Recovery actions in a row
 OBJECTIVE: >>>
 Show that an agent stops once its Recovery actions keep failing.
@@ -463,11 +463,11 @@ fifth failure in a row.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: FR-160
+  VALUE: FR-155
   ROLE: Verifies
 
 [TC]
-UID: TC-186
+UID: TC-181
 TITLE: Replies the Backend can't act on
 OBJECTIVE: >>>
 Show that an agent stops once its Model's replies can't be acted on.
@@ -486,39 +486,16 @@ The agent's Model replies, in this order:
 6. with no Recovery action.
 <<<
 EXPECTED_RESULTS: >>>
-- The Model is told why after each reply but the third.
 - The Robot is asked only for the third reply's Recovery action.
 - The agent's run goes on after the second reply, and ends after the sixth.
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: FR-161
+  VALUE: FR-155
   ROLE: Verifies
 
 [TC]
-UID: TC-187
-TITLE: Point outside the screenshot
-OBJECTIVE: >>>
-Show that a Recovery action never points outside what the agent saw.
-<<<
-PRECONDITIONS: >>>
-A Recovery is running an agent that acts on the application's UI. Its Model gives screen
-positions in the screenshot's pixels, and the latest screenshot is 1280 pixels wide.
-<<<
-INPUTS: >>>
-The agent gives a click 1280 pixels from the left edge, and then one 1279 pixels from it.
-<<<
-EXPECTED_RESULTS: >>>
-The Backend refuses the first, tells the Model why and asks the Robot for nothing. It asks the
-Robot for the second.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: FR-162
-  ROLE: Verifies
-
-[TC]
-UID: TC-188
+UID: TC-182
 TITLE: Long wait
 OBJECTIVE: >>>
 Show that a Recovery is never held by a long wait.
@@ -534,49 +511,7 @@ The Backend refuses the first and tells the Model why. The 30 second wait goes a
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: FR-163
-  ROLE: Verifies
-
-[TC]
-UID: TC-189
-TITLE: Several Recovery actions in one reply
-OBJECTIVE: >>>
-Show that the Backend stops a reply's Recovery actions at the first that fails.
-<<<
-PRECONDITIONS: >>>
-A Recovery is running an agent that acts on the application's UI.
-<<<
-INPUTS: >>>
-The agent's Model gives three Recovery actions in one reply. The Bridge can't perform the second.
-<<<
-EXPECTED_RESULTS: >>>
-The Robot is asked for the first and then the second, and never for the third.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: FR-164
-  ROLE: Verifies
-
-[TC]
-UID: TC-190
-TITLE: Screenshots over the image limit
-OBJECTIVE: >>>
-Show that the Model sees no more screenshots than it takes, and knows when one was left out.
-<<<
-PRECONDITIONS: >>>
-A Recovery is running an agent that acts on the application's UI. Its Model takes 2 images at
-once.
-<<<
-INPUTS: >>>
-The Bridge performs two Recovery actions, so the agent has had three screenshots, and the
-Backend calls the Model.
-<<<
-EXPECTED_RESULTS: >>>
-The Model receives the two newest screenshots, and a note where the first one was.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: FR-165
+  VALUE: FR-156
   ROLE: Verifies
 
 [TC]

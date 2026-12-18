@@ -368,30 +368,6 @@ RELATIONS:
   ROLE: Verifies
 
 [TC]
-UID: TC-179
-TITLE: Agent that acts on the UI without a task
-OBJECTIVE: >>>
-Show that an agent that acts on the UI always has a goal.
-<<<
-PRECONDITIONS: >>>
-An Administrator is signed in.
-<<<
-INPUTS: >>>
-The Administrator adds three agents that act on the application's UI:
-
-1. one with no input named ``task``;
-2. one whose ``task`` input is a number;
-3. one with a text input named ``task`` and an input of its own.
-<<<
-EXPECTED_RESULTS: >>>
-The Backend refuses the first two. It adds the third, with both its inputs.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: FR-155
-  ROLE: Verifies
-
-[TC]
 UID: TC-104
 TITLE: Invalid inputs
 OBJECTIVE: >>>
@@ -416,47 +392,6 @@ RELATIONS:
   ROLE: Verifies
 
 [TC]
-UID: TC-180
-TITLE: Prompt that names a missing input
-OBJECTIVE: >>>
-Show that a prompt refers only to data the agent gets.
-<<<
-PRECONDITIONS: >>>
-An Administrator is signed in.
-<<<
-INPUTS: >>>
-The Administrator adds an agent with one input, whose prompt names another.
-<<<
-EXPECTED_RESULTS: >>>
-The Backend refuses, and adds no agent.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: FR-156
-  ROLE: Verifies
-
-[TC]
-UID: TC-181
-TITLE: Inputs in the prompt
-OBJECTIVE: >>>
-Show that the Model reads each input where the prompt places it.
-<<<
-PRECONDITIONS: >>>
-An agent has two inputs. Its prompt names the first in the middle, and doesn't name the second.
-<<<
-INPUTS: >>>
-A graph runs the agent.
-<<<
-EXPECTED_RESULTS: >>>
-The Model receives the prompt with the first input's value where the prompt names it, and the
-second input after the prompt.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: FR-157
-  ROLE: Verifies
-
-[TC]
 UID: TC-105
 TITLE: Setting an agent doesn't use
 OBJECTIVE: >>>
@@ -474,49 +409,6 @@ The Backend adds the agent, and says that it doesn't use the agent it can call.
 RELATIONS:
 - TYPE: Parent
   VALUE: FR-104
-  ROLE: Verifies
-
-[TC]
-UID: TC-182
-TITLE: Report of an agent that acts on the UI
-OBJECTIVE: >>>
-Show that the steps after an agent that acts on the UI learn what it did and found.
-<<<
-PRECONDITIONS: >>>
-An agent that acts on the application's UI declares an output of its own. A Recovery runs it.
-<<<
-INPUTS: >>>
-The agent's Model has a Recovery action performed, and then finishes, giving a value for the
-output.
-<<<
-EXPECTED_RESULTS: >>>
-The agent's result says whether it reached its goal, gives its summary and the Recovery action,
-and holds the value of the output.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: FR-158
-  ROLE: Verifies
-
-[TC]
-UID: TC-183
-TITLE: Agent that acts on the UI and doesn't finish
-OBJECTIVE: >>>
-Show that an agent's own outputs are empty when its Model never finished.
-<<<
-PRECONDITIONS: >>>
-An agent that acts on the application's UI declares an output of its own. A Recovery runs it.
-<<<
-INPUTS: >>>
-The agent's run ends before its Model finishes.
-<<<
-EXPECTED_RESULTS: >>>
-The agent's result says that it didn't reach its goal, gives the Recovery actions it took, and
-leaves the output empty.
-<<<
-RELATIONS:
-- TYPE: Parent
-  VALUE: FR-158
   ROLE: Verifies
 
 [TC]

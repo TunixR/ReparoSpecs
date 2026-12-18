@@ -79,9 +79,7 @@ ALTERNATIVE_FLOWS: >>>
   Recovery goes on.
 - *4f. The Recovery ends before the Bridge answers a Recovery action.* The Backend records that it
   isn't known whether the action worked.
-- *4g. An agent's reply holds no Recovery action the Backend can ask for.* The Backend tells the
-  Model why, and asks the Robot for nothing.
-- *4h. An agent has had 40 Recovery actions performed, 5 of its Recovery actions in a row have
+- *4g. An agent has had 40 Recovery actions performed, 5 of its Recovery actions in a row have
   failed, or 3 of its replies in a row held none the Backend could ask for.* The Backend ends the
   agent's run.
 - *5a. The Recovery can't succeed.* The Backend records why, and says that it failed. The Bridge
