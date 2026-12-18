@@ -29,8 +29,8 @@ class Recovery {
 }
 abstract class EventPerformance {
   caseId : String
-  performanceId : String
-  eventId : String [0..1]
+  eventId : String
+  taskId : String [0..1]
   name : String [0..1]
   activityId : String [0..1]
   activity : String [0..1]
