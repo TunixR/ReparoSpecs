@@ -168,7 +168,8 @@ that each of its agents can call, as they are then.
 RATIONALE: >>>
 Agents and graphs change after they have run ([LINK: FR-098], [LINK: FR-112]), and a Recovery can
 only be judged against what it ran with. A price the Model provider publishes is left out, because
-it can change before the agent runs.
+it can change before the agent runs; the agent's record keeps the one its cost used
+([LINK: FR-158]).
 <<<
 PARTS: Backend
 STATUS: Not implemented
@@ -191,6 +192,11 @@ its Model.
 <<<
 RATIONALE: >>>
 An Administrator can see which agent makes Recoveries expensive, and give it a cheaper Model.
+
+A price the Model provider publishes is the one it lists while the agent runs. When the Backend
+can't read it, the last one it read is used, and with none the cost is unknown ([LINK: FR-126]).
+The cost is an estimate: OpenRouter serves a Model from several hosts, each with prices of its own,
+and lists one price for the Model.
 <<<
 PARTS: Backend
 STATUS: Implemented
@@ -201,6 +207,53 @@ EVIDENCE: >>>
   ``test_usage_sums_both_invocations``,
   ``test_a_run_on_a_vllm_router_with_router_rates_records_its_cost``
 <<<
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Derives from
+
+[FR]
+UID: FR-158
+TITLE: Record the prices a cost used
+STATEMENT: >>>
+When an agent ends, the Backend shall record with its cost the prices of the tokens the cost was
+worked out from.
+<<<
+RATIONALE: >>>
+A published price changes, and a cost can't be checked against a price that is no longer listed.
+[LINK: FR-146] leaves published prices out of what a Recovery ran with.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-10
+  ROLE: Derives from
+
+[FR]
+UID: FR-159
+TITLE: Price the input tokens the Model provider had cached
+STATEMENT: >>>
+When an agent ends, the Backend shall count the input tokens its Model provider had cached at the
+price the Model provider publishes for cached input tokens, or at the input price if it publishes
+none.
+<<<
+RATIONALE: >>>
+An agent sends its whole conversation again with each call, and a Model provider charges less for
+the part it had cached. Counted at the full price, a Recovery would look dearer than it was.
+<<<
+PARTS: Backend
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:

@@ -42,8 +42,8 @@ RELATIONS:
 UID: FR-088
 TITLE: Add a Model
 STATEMENT: >>>
-When an Administrator adds a Model, the Backend shall store it with the Model provider, the API
-key, the kinds of input and the price the Administrator gives.
+When an Administrator adds a Model, the Backend shall store it with the Model provider, the
+address, the API key if one is given, the kinds of input and the price the Administrator gives.
 <<<
 RATIONALE: >>>
 Better and cheaper models come out all the time, and Reparo's agents could otherwise use only those
@@ -166,7 +166,9 @@ When an Administrator sets the price of a Model whose Model provider publishes i
 Backend shall refuse the price.
 <<<
 RATIONALE: >>>
-The published price changes, and one set by hand would stay behind.
+The published price changes, and one set by hand would stay behind. Of the Model providers a Model
+can have (OpenRouter, OpenAI, vLLM or another provider of the same API), only OpenRouter publishes
+its prices.
 <<<
 PARTS: Backend
 STATUS: Implemented
@@ -196,6 +198,30 @@ how many images the Model takes at once.
 RATIONALE: >>>
 Each Model provider sets how many images a call to one of its Models may carry, and rejects a call
 with more. The first Recovery that showed its Model one screenshot too many would fail.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-157
+TITLE: Refuse a Model it couldn't call
+STATEMENT: >>>
+When an Administrator saves a Model, the Backend shall refuse it unless it has an address and, if
+its Model provider is OpenRouter or OpenAI, an API key.
+<<<
+RATIONALE: >>>
+The first Recovery to use the Model would fail. A Model provider the Process owner runs, such as a
+vLLM server, often needs no API key, so only the Model providers that always need one are held to
+it.
 <<<
 PARTS: Backend
 STATUS: Not implemented
@@ -807,7 +833,7 @@ name each rule the graph breaks, unless:
 - every agent it runs is enabled;
 - it has one first step, which no step leads back to, and every other step can be reached from
   there;
-- each step gets all the inputs of its agent, whichever steps ran before it;
+- each step gets all the inputs of its agent, each of its type, whichever steps ran before it;
 - each condition compares an output of the step before it with a value of the same type;
 - at most one step follows another without a condition, and only if no condition is met;
 - it has a limit of steps if any step can run twice;
@@ -817,25 +843,7 @@ RATIONALE: >>>
 Each of these mistakes stops a Recovery halfway, or lets it go round in circles.
 <<<
 PARTS: Backend
-STATUS: Implemented
-EVIDENCE: >>>
-``TunixR/Reparo``:
-
-- ``tests/unit/routers/test_agent_graphs.py``:
-  ``test_enabling_requires_every_node_agent_to_be_enabled``,
-  ``test_a_graph_needs_an_entry_node``,
-  ``test_the_entry_node_has_no_incoming_edges``,
-  ``test_every_node_is_reachable_from_the_entry``,
-  ``test_an_argument_must_bind``,
-  ``test_an_argument_bound_only_on_one_branch_is_rejected``,
-  ``test_a_condition_compares_a_field_of_the_source_output``,
-  ``test_a_condition_operator_and_value_fit_the_field_type``,
-  ``test_a_node_has_at_most_one_else_edge``,
-  ``test_the_else_edge_is_evaluated_last``,
-  ``test_a_cycle_needs_max_node_executions``,
-  ``test_max_node_executions_has_a_configured_maximum``,
-  ``test_a_new_node_must_keep_an_enabled_graph_valid``
-<<<
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
