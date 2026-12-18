@@ -10,16 +10,18 @@ participant "Model provider" as models
 Robot -> Bridge : UI failure
 Bridge -> Backend : run, Robot key
 alt accepted
-  Backend -> Backend : record Recovery
+  Backend -> Backend : record Recovery and\nwhat it runs with
   loop until the Process can continue
     Backend -> Bridge : ask for Observation
     Bridge --> Backend : Observation
     Backend -> models : Observation
     models --> Backend : Recovery action
+    Backend -> Backend : record Recovery action
     Backend -> Bridge : Recovery action
     Bridge -> Robot : act on the UI
     Robot --> Bridge : done or failed
     Bridge --> Backend : done, or why it failed
+    Backend -> Backend : record whether it worked
   end
   alt the Recovery succeeds
     Backend --> Bridge : Event to continue from, Variables

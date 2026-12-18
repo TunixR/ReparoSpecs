@@ -19,7 +19,7 @@ System_Boundary(reparo, "Reparo") {
 
 System_Ext(models, "Model provider", "Runs the language and vision models Reparo's agents call")
 System_Ext(storage, "Object storage", "Holds the screenshots of Recoveries")
-System_Ext(telemetry, "Telemetry collector", "Receives telemetry: spans and logs")
+System_Ext(telemetry, "Telemetry collector", "Receives telemetry: spans, logs and metrics")
 
 Rel(user, frontend, "Reviews Recoveries, their traces and cost", "HTTP")
 Rel(admin, frontend, "Manages users, Robot keys and recovery configuration", "HTTP")

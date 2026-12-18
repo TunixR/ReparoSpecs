@@ -303,6 +303,27 @@ RELATIONS:
   ROLE: Verifies
 
 [TC]
+UID: TC-175
+TITLE: Agent that acts on the UI without images
+OBJECTIVE: >>>
+Show that an agent that would act blindly is never saved.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Model takes images.
+<<<
+INPUTS: >>>
+The Administrator adds an agent that acts on the application's UI and doesn't take images, with that
+Model.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and adds no agent.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-152
+  ROLE: Verifies
+
+[TC]
 UID: TC-104
 TITLE: Invalid inputs
 OBJECTIVE: >>>

@@ -34,3 +34,21 @@ RELATIONS:
 - TYPE: Parent
   VALUE: SN-13
   ROLE: Derives from
+
+[DR]
+UID: DR-006
+TITLE: Unique agent names
+STATEMENT: >>>
+The Backend shall keep each name unique among the agents.
+<<<
+RATIONALE: >>>
+An agent that calls other agents tells them apart by name.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SN-13
+  ROLE: Derives from

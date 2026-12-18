@@ -28,7 +28,57 @@ RELATIONS:
   VALUE: FR-122
   ROLE: Verifies
 - TYPE: Parent
+  VALUE: FR-143
+  ROLE: Verifies
+- TYPE: Parent
   VALUE: FR-129
+  ROLE: Verifies
+
+[TC]
+UID: TC-167
+TITLE: Recovery action without an answer
+OBJECTIVE: >>>
+Show that an action isn't lost when its Robot is.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Recovery is running.
+<<<
+INPUTS: >>>
+1. The Backend asks the Robot for a Recovery action.
+2. The connection to the Robot breaks before it answers.
+3. The User asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The record has the action and the screenshot it was chosen from, and says that it isn't known
+whether the action worked.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-122
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-144
+  ROLE: Verifies
+
+[TC]
+UID: TC-168
+TITLE: Screenshot without a Recovery action
+OBJECTIVE: >>>
+Show that a User can see what an agent saw even when it did nothing.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Recovery is running.
+<<<
+INPUTS: >>>
+1. An agent looks at a screenshot and ends without a Recovery action.
+2. The User asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The record has the screenshot, with the message that showed it to the Model.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-145
   ROLE: Verifies
 
 [TC]
@@ -45,8 +95,8 @@ INPUTS: >>>
 2. The User asks for its Recovery once it has ended.
 <<<
 EXPECTED_RESULTS: >>>
-The record has what the Robot handed over, the agent's inputs, its messages in order, and the
-tool's result.
+The record has what the Robot handed over, the agent's inputs, its messages in order, the tool's
+result and what the agent reported.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -75,6 +125,33 @@ The record has both steps, and the condition that led to the second.
 RELATIONS:
 - TYPE: Parent
   VALUE: FR-124
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-129
+  ROLE: Verifies
+
+[TC]
+UID: TC-169
+TITLE: What a Recovery ran with on record after it changed
+OBJECTIVE: >>>
+Show that a Recovery can be judged against what it ran with.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. The Recovery graph has a limit of 10 steps. One of its agents can
+call one tool, and its Model has a price the Administrator set. A Recovery has run the graph.
+<<<
+INPUTS: >>>
+1. The Administrator changes the agent's prompt, its Model, the price of the Model it had and the
+   tools it can call, and the graph's limit of steps.
+2. The Administrator asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The record has the graph's steps, conditions and limit of 10 steps, and the prompt, the Model, the
+price and the tool the agent had when the Recovery ran.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-146
   ROLE: Verifies
 - TYPE: Parent
   VALUE: FR-129
@@ -121,6 +198,72 @@ The agent's cost is unknown.
 RELATIONS:
 - TYPE: Parent
   VALUE: FR-126
+  ROLE: Verifies
+
+[TC]
+UID: TC-170
+TITLE: Recovery that can't be recorded
+OBJECTIVE: >>>
+Show that Reparo does nothing in an application that it can't answer for.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running.
+<<<
+INPUTS: >>>
+The Backend can no longer store records, and an agent chooses a Recovery action.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend doesn't ask the Robot for the action, and tells the Robot that the Recovery failed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-147
+  ROLE: Verifies
+
+[TC]
+UID: TC-171
+TITLE: Screenshot that can't be stored
+OBJECTIVE: >>>
+Show that a run isn't lost for want of a picture.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. A Recovery is running, and the Object storage can't be reached.
+<<<
+INPUTS: >>>
+1. An agent chooses a Recovery action from a screenshot, and the Robot performs it.
+2. The User asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Recovery goes on. The record has the action, and says that its screenshot is missing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-148
+  ROLE: Verifies
+
+[TC]
+UID: TC-172
+TITLE: Recovery interrupted by a stopped Backend
+OBJECTIVE: >>>
+Show that no Recovery looks as if it ran forever.
+<<<
+PRECONDITIONS: >>>
+A User exists. A Recovery is running.
+<<<
+INPUTS: >>>
+1. The Backend stops at once, as in a power cut.
+2. The Backend starts again.
+3. The User signs in and asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The record says that the Recovery failed because the Backend stopped.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-149
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-069
   ROLE: Verifies
 
 [TC]
@@ -289,6 +432,51 @@ RELATIONS:
   ROLE: Verifies
 
 [TC]
+UID: TC-173
+TITLE: Running Recovery deleted
+OBJECTIVE: >>>
+Show that Reparo never acts without a record.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Recovery is running.
+<<<
+INPUTS: >>>
+The Administrator deletes the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and the Recovery goes on.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-150
+  ROLE: Verifies
+
+[TC]
+UID: TC-174
+TITLE: Recovery deleted while its screenshots can't be
+OBJECTIVE: >>>
+Show that no screenshot is left behind unnoticed.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A Recovery has ended. The Object storage can't be reached.
+<<<
+INPUTS: >>>
+1. The Administrator deletes the Recovery.
+2. The Object storage can be reached again, and the Administrator deletes the Recovery once more.
+<<<
+EXPECTED_RESULTS: >>>
+The first time, the Backend says that the Recovery wasn't deleted, and still returns it. The second
+time, the Recovery and its screenshots are gone.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-134
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-151
+  ROLE: Verifies
+
+[TC]
 UID: TC-157
 TITLE: User tries to delete a Recovery
 OBJECTIVE: >>>
@@ -363,7 +551,7 @@ The User opens the Recovery.
 <<<
 EXPECTED_RESULTS: >>>
 The Frontend shows its Recovery actions in the order they were performed, each with its screenshot,
-and what the Recovery cost.
+what each agent reported, the prompt and the Model each agent ran with, and what the Recovery cost.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -391,8 +391,8 @@ UID: ACT-04
 TITLE: Telemetry collector
 KIND: System
 DESCRIPTION: >>>
-Receives the telemetry (spans and logs) Reparo exports, over OTLP. These telemetry spans are not
-the traces of the Traces subsystem.
+Receives the telemetry (spans, logs and metrics) Reparo exports, over OTLP. These telemetry spans
+are not the traces of the Traces subsystem.
 <<<
 
 [[/SECTION]]
@@ -585,6 +585,7 @@ specification adds its own terms:
 - **Graph**: the agents a Recovery runs, the order they run in, and the limits they run under. Each
   place an agent has in that order is a **step**.
 - **Recovery graph**: the graph Reparo recovers runs with.
+- **Graph run**: one time a Recovery runs a graph, with the steps it went through and how it ended.
 - **Agent**: one model-driven worker of the recovery configuration, with its prompt, Model and
   tools.
 - **Model**: a language or vision model Reparo's agents can use, as its Model provider offers it.
@@ -1148,6 +1149,27 @@ The Backend refuses both, and the graphs stay as they were.
 RELATIONS:
 - TYPE: Parent
   VALUE: DR-005
+  ROLE: Verifies
+
+[TC]
+UID: TC-176
+TITLE: Agent name already taken
+OBJECTIVE: >>>
+Show that two agents can't have the same name.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. Two agents exist.
+<<<
+INPUTS: >>>
+1. The Administrator adds an agent with the first agent's name.
+2. The Administrator gives the second agent the first agent's name.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses both, and the agents stay as they were.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: DR-006
   ROLE: Verifies
 
 [TC]

@@ -9,7 +9,7 @@ IMPORT_FROM_FILE: reparo.sgra
 UID: SC-010
 TITLE: Review a Recovery
 PRECONDITIONS: >>>
-A User is signed in. A Recovery has ended.
+A User is signed in. The Backend has recorded a Recovery.
 <<<
 MAIN_FLOW: >>>
 1. The User looks for the Recovery among the others.
@@ -22,7 +22,9 @@ ALTERNATIVE_FLOWS: >>>
 - *1a. A Robot key has leaked.* The User asks only for the Recoveries of that key.
 - *5a. The Process author only needs the repair.* The User exports the Recovery actions.
 - *5b. The screenshots show data that has to be deleted.* An Administrator deletes the Recovery. The
-  Backend refuses if another User tries.
+  Backend refuses if another User tries, or if the Recovery is still running.
+- *5c. The Object storage can't delete the screenshots.* The Backend keeps the Recovery, and the
+  Administrator tries again later.
 <<<
 POSTCONDITIONS: >>>
 The User knows what Reparo did, whether it worked and what it cost.

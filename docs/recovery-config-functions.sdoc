@@ -475,6 +475,29 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
+UID: FR-152
+TITLE: Refuse an agent that acts on the UI without images
+STATEMENT: >>>
+When an Administrator saves an agent that acts on the application's UI, the Backend shall refuse
+unless the agent takes images.
+<<<
+RATIONALE: >>>
+Such an agent chooses each Recovery action from a screenshot. With [LINK: FR-102], its Model has to
+take images too.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
 UID: FR-103
 TITLE: Refuse invalid inputs and outputs
 STATEMENT: >>>

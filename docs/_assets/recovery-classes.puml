@@ -18,19 +18,22 @@ class Recovery {
   os : String
   processModel : String
   modalities : Modality [1..*] {ordered}
+  modalityDetails : String [0..1]
   textTargeting : Boolean
+  recoveryTask : String [0..1]
   started : DateTime
   ended : DateTime [0..1]
   claimedSuccess : Boolean [0..1]
   runOutcome : RunOutcome
   endedByRobot : String [0..1]
-  failureReason : String [0..1]
 }
 abstract class EventPerformance {
   caseId : String
-  eventId : String [0..1]
-  name : String
-  activity : String
+  eventId : String
+  taskId : String [0..1]
+  name : String [0..1]
+  activityId : String [0..1]
+  activity : String [0..1]
   application : String [0..1]
   action : String
   input : String [0..1]
