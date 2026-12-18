@@ -9,10 +9,10 @@ IMPORT_FROM_FILE: reparo.sgra
 UID: FR-041
 TITLE: Run a Process
 STATEMENT: >>>
-The Bridge shall run a Process that the Process author builds from Events, conditions and loops.
+The Bridge shall run a Process that the Process author builds from Tasks, conditions and loops.
 <<<
 RATIONALE: >>>
-The Bridge can resume a run in the middle only when it knows the order its Events run in. Otherwise
+The Bridge can resume a run in the middle only when it knows the order its Tasks run in. Otherwise
 the Process author writes that into every Process.
 <<<
 PARTS: Bridge
@@ -21,7 +21,7 @@ EVIDENCE: >>>
 ``TunixR/PlaywrightReparoBridge``:
 
 - ``tests/test_run.py``:
-  ``test_a_sequence_runs_its_events_in_order_and_completes``,
+  ``test_a_sequence_runs_its_tasks_in_order_and_completes``,
   ``test_nested_loops_run_the_inner_block_per_item_of_each_outer_pass``,
   ``test_an_xor_runs_only_the_first_arm_whose_condition_holds``
 <<<
@@ -37,9 +37,9 @@ RELATIONS:
 
 [FR]
 UID: FR-042
-TITLE: Exclude an Event from Recovery
+TITLE: Exclude a Task from Recovery
 STATEMENT: >>>
-The Bridge shall let the Process author exclude an Event from Recovery.
+The Bridge shall let the Process author exclude a Task from Recovery.
 <<<
 RATIONALE: >>>
 Some actions can't be taken back, such as a payment. The Process author may want nobody but the
@@ -65,9 +65,9 @@ RELATIONS:
 
 [FR]
 UID: FR-043
-TITLE: Mask Secret Events
+TITLE: Mask Secret Tasks
 STATEMENT: >>>
-When the Bridge hands over a run, the Bridge shall mask the value of each Secret Event.
+When the Bridge hands over a run, the Bridge shall mask the value of each Secret Task.
 <<<
 RATIONALE: >>>
 The Backend stores what it is handed and passes it on to the Model provider, and a password would
@@ -79,7 +79,7 @@ EVIDENCE: >>>
 ``TunixR/PlaywrightReparoBridge``:
 
 - ``tests/test_ui_log.py``:
-  ``test_a_secret_events_input_and_states_are_masked_in_the_ui_log_and_errored_act``
+  ``test_a_secret_tasks_input_and_states_are_masked_in_the_ui_log_and_errored_act``
 <<<
 VERIFICATION: Test
 REVIEW: Proposed
@@ -99,7 +99,7 @@ When a run reaches the end of its Process, the Bridge shall carry out the Comple
 Process.
 <<<
 RATIONALE: >>>
-A run can go through its last Event without having done its work, for instance when a Recovery
+A run can go through its last Task without having done its work, for instance when a Recovery
 resumed it too far ahead.
 <<<
 PARTS: Bridge
@@ -161,7 +161,7 @@ UID: FR-046
 TITLE: Hand over a UI failure
 STATEMENT: >>>
 When a UI failure stops a run, the Bridge shall hand the run over to the Backend, unless the
-failing Event is excluded from Recovery or the run has already had a Recovery.
+Task of the failing Event is excluded from Recovery or the run has already had a Recovery.
 <<<
 RATIONALE: >>>
 The run waits at the point where it failed, with its work so far intact. A run that fails again
@@ -224,8 +224,8 @@ When the Bridge hands over a run, the Bridge shall give the Variables the values
 failing Event started.
 <<<
 RATIONALE: >>>
-The failing Event may run again after the Recovery. Values it changed before it failed would then
-be changed twice.
+The Task of the failing Event may run again after the Recovery. Values that Event changed before it
+failed would then be changed twice.
 <<<
 PARTS: Bridge
 STATUS: Implemented
@@ -707,12 +707,12 @@ RELATIONS:
 UID: FR-064
 TITLE: Say where the Process continues
 STATEMENT: >>>
-When a Recovery succeeds with Events of the Process left to run, the Backend shall name the Event
+When a Recovery succeeds with Tasks of the Process left to run, the Backend shall name the Task
 the Process continues from.
 <<<
 RATIONALE: >>>
-A Recovery can do the work of some Events or undo that of others, so the failing Event isn't always
-the right one to resume at.
+A Recovery can do the work of some Tasks or undo that of others, so the Task of the failing Event
+isn't always the right one to resume at.
 <<<
 PARTS: Backend
 STATUS: Implemented
@@ -736,12 +736,12 @@ RELATIONS:
 
 [FR]
 UID: FR-065
-TITLE: Continue only from an Event of the Process
+TITLE: Continue only from a Task of the Process
 STATEMENT: >>>
-The Backend shall name in a Continuation only an Event of the Process model the Robot handed over.
+The Backend shall name in a Continuation only a Task of the Process model the Robot handed over.
 <<<
 RATIONALE: >>>
-The model that chooses the Event can make one up, and a repaired run would then be lost for want of
+The model that chooses the Task can make one up, and a repaired run would then be lost for want of
 a place to resume.
 <<<
 PARTS: Backend
@@ -750,7 +750,7 @@ EVIDENCE: >>>
 ``TunixR/Reparo``:
 
 - ``tests/unit/agent_tools/test_utils_tools.py``:
-  ``test_rejects_an_unknown_model_event_id``,
+  ``test_rejects_an_unknown_task_id``,
   ``test_rejects_a_ui_log_event_id_that_is_not_a_task_id``,
   ``test_rejects_a_loop_iteration_of_the_wrong_length``
 - ``tests/unit/routers/test_recovery_answer.py``:
@@ -770,11 +770,11 @@ RELATIONS:
 UID: FR-066
 TITLE: Say that a Recovery finished the Process
 STATEMENT: >>>
-When a Recovery leaves no Event of the Process to run, the Backend shall tell the Robot that the
+When a Recovery leaves no Task of the Process to run, the Backend shall tell the Robot that the
 Process is finished.
 <<<
 RATIONALE: >>>
-A Failure in the last Events can be repaired only by doing their work, and no Event is left to
+A Failure in the last Tasks can be repaired only by doing their work, and no Task is left to
 name.
 <<<
 PARTS: Backend
@@ -885,7 +885,7 @@ RELATIONS:
 UID: FR-070
 TITLE: Resume the Process
 STATEMENT: >>>
-When a Recovery names an Event to continue from, the Bridge shall resume the Process at that Event,
+When a Recovery names a Task to continue from, the Bridge shall resume the Process at that Task,
 in the loop passes the Recovery names.
 <<<
 RATIONALE: >>>
@@ -897,8 +897,8 @@ EVIDENCE: >>>
 ``TunixR/PlaywrightReparoBridge``:
 
 - ``tests/test_continuation.py``:
-  ``test_continuing_at_a_later_event_skips_ahead_and_completes``,
-  ``test_continuing_at_the_errored_or_an_earlier_event_runs_from_there``,
+  ``test_continuing_at_a_later_task_skips_ahead_and_completes``,
+  ``test_continuing_at_the_errored_or_an_earlier_task_runs_from_there``,
   ``test_resuming_inside_nested_loops_runs_on_from_the_named_passes``
 <<<
 VERIFICATION: Test
@@ -922,7 +922,7 @@ When the Bridge resumes a Process, the Bridge shall give its Variables the value
 returned.
 <<<
 RATIONALE: >>>
-The next Event reads its data from the Variables, whatever the Recovery left on screen.
+The next Task reads its data from the Variables, whatever the Recovery left on screen.
 <<<
 PARTS: Bridge
 STATUS: Implemented
@@ -946,11 +946,11 @@ RELATIONS:
 UID: FR-072
 TITLE: Refuse a Continuation the Process doesn't have
 STATEMENT: >>>
-When a Recovery names an Event or a loop pass that the Process doesn't have, the Bridge shall
+When a Recovery names a Task or a loop pass that the Process doesn't have, the Bridge shall
 return the Failure to the Process's own failure handling.
 <<<
 RATIONALE: >>>
-Resuming at a guess could carry out business steps for the wrong case.
+Resuming at a guess could carry out Tasks for the wrong case.
 <<<
 PARTS: Bridge
 STATUS: Implemented
@@ -958,7 +958,7 @@ EVIDENCE: >>>
 ``TunixR/PlaywrightReparoBridge``:
 
 - ``tests/test_continuation.py``:
-  ``test_an_answer_naming_no_event_or_the_wrong_number_of_passes_is_rejected``,
+  ``test_an_answer_naming_no_task_or_the_wrong_number_of_passes_is_rejected``,
   ``test_a_pass_beyond_its_list_is_rejected``
 <<<
 VERIFICATION: Test
@@ -973,10 +973,10 @@ RELATIONS:
 
 [FR]
 UID: FR-073
-TITLE: Run no more Events of a finished Process
+TITLE: Run no more Tasks of a finished Process
 STATEMENT: >>>
 When a Recovery has finished the Process, the Bridge shall go on to the Completion checks without
-running another Event.
+running another Task.
 <<<
 RATIONALE: >>>
 Work the Recovery has done would be done again, such as a form submitted twice.
@@ -987,7 +987,7 @@ EVIDENCE: >>>
 ``TunixR/PlaywrightReparoBridge``:
 
 - ``tests/test_continuation.py``:
-  ``test_process_finished_runs_no_more_events_and_checks_the_returned_variables``
+  ``test_process_finished_runs_no_more_tasks_and_checks_the_returned_variables``
 <<<
 VERIFICATION: Test
 REVIEW: Proposed

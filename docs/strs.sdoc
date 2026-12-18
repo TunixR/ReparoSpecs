@@ -128,7 +128,7 @@ UID: SN-02
 TITLE: Keep the Process in charge of its own work
 STATEMENT: >>>
 A Process author needs whatever remains of a run after a Recovery to be carried out by the Process
-itself, from one of its own Events.
+itself, from one of its own Tasks.
 <<<
 STAKEHOLDERS: Process author
 RATIONALE: >>>
@@ -317,7 +317,7 @@ retired or had its credential leaked would spend that money and fill the records
 UID: SN-16
 TITLE: Keep secrets out of Reparo
 STATEMENT: >>>
-A Process owner needs what a Process types or reads at a Secret Event to stay out of Reparo.
+A Process owner needs what a Process types or reads at a Secret Task to stay out of Reparo.
 <<<
 STAKEHOLDERS: Process owner, Process author
 RATIONALE: >>>

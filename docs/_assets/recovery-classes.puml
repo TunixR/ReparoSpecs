@@ -27,7 +27,7 @@ class Recovery {
   runOutcome : RunOutcome
   endedByRobot : String [0..1]
 }
-abstract class EventPerformance {
+class Event {
   caseId : String
   eventId : String
   taskId : String [0..1]
@@ -37,11 +37,9 @@ abstract class EventPerformance {
   application : String [0..1]
   action : String
   input : String [0..1]
-}
-class LoggedEvent {
   target : String [0..1]
   group : String [0..1]
-  performed : DateTime
+  performed : DateTime [0..1]
   stateBefore : String [0..1]
   stateAfter : String [0..1]
 }
@@ -56,8 +54,7 @@ class Variable {
 RobotKey "1" -right- "0..*" Recovery
 RunOutcome .. Recovery
 Recovery "1" *-right- "0..*" Variable
-Recovery "1" *-- "0..* {ordered}" LoggedEvent
+Recovery "1" *-- "uiLog\n0..* {ordered}" Event
 Recovery "1" *-- "1" ErroredActivity
-LoggedEvent --|> EventPerformance
-ErroredActivity --|> EventPerformance
+ErroredActivity --|> Event
 @enduml

@@ -7,13 +7,13 @@ participant Robot
 participant Bridge
 
 author -> Bridge : Process
-author -> Bridge : Secret Events, excluded Events
+author -> Bridge : Secret Tasks, excluded Tasks
 author -> Bridge : Completion checks
 author -> Bridge : Robot key, time limits
 ...
 Robot -> Bridge : run Process
-loop each Event
-  Bridge -> Robot : carry out Event
+loop each Task
+  Bridge -> Robot : carry out Task
   Robot --> Bridge : done
 end
 loop each Completion check

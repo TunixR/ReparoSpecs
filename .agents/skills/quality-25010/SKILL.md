@@ -212,9 +212,9 @@ value is readable by nobody after it is issued" is `Security / Confidentiality`.
 disabling and deleting a key are functions of the Robot keys subsystem: `FR`s.
 
 **Secrets masking.** "No part of Reparo stores, logs, exports or sends to a Model provider the
-value of a Secret Event" is `Security / Confidentiality`. The Bridge writing `***` in the UI log
+value of a Secret Task" is `Security / Confidentiality`. The Bridge writing `***` in the UI log
 and the Errored activity is the mechanism: an `FR` of the Recovery subsystem. Check the glossary's
-Secret Event before wording the `QR`: it says what is masked and what isn't.
+Secret Task before wording the `QR`: it says what is masked and what isn't.
 
 **Trace retention.** "Reparo keeps a trace for N days" names no characteristic: retention is a
 rule on kept information, so a `DR` (or an `FR`, if it means a deletion job). Ask which quality

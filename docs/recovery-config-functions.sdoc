@@ -860,7 +860,7 @@ UID: FR-114
 TITLE: Refuse a Recovery graph that can't recover
 STATEMENT: >>>
 When an Administrator's choice or change would leave an enabled Recovery graph whose agents can't
-act on the application's UI, can't name the Event to continue from or can't say whether the run is
+act on the application's UI, can't name the Task to continue from or can't say whether the run is
 recovered, the Backend shall refuse.
 <<<
 RATIONALE: >>>

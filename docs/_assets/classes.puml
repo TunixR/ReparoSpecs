@@ -11,8 +11,7 @@ class Session
 class RobotKey
 class Recovery
 class Variable
-abstract class EventPerformance
-class LoggedEvent
+class Event
 class ErroredActivity
 class GraphRun
 class StepRun
@@ -31,10 +30,9 @@ class AgentGrant
 User "1" *-- "0..*" Session
 RobotKey "1" -right- "0..*" Recovery
 Recovery "1" *-right- "0..*" Variable
-Recovery "1" *-- "0..* {ordered}" LoggedEvent
+Recovery "1" *-- "uiLog\n0..* {ordered}" Event
 Recovery "1" *-- "1" ErroredActivity
-LoggedEvent --|> EventPerformance
-ErroredActivity --|> EventPerformance
+ErroredActivity --|> Event
 User -[hidden]right- RobotKey
 Variable -[hidden]right- Graph
 Graph "1" *-- "0..*" Step
