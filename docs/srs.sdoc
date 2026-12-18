@@ -250,7 +250,7 @@ KIND: System
 DESCRIPTION: >>>
 Runs a Process on its Platform. On a UI failure it hands the run to Reparo through its Bridge,
 gives Reparo the Observations and performs the Recovery actions Reparo asks for, resumes at the
-Event the Continuation names, and reports the Run outcome afterwards.
+Task the Continuation names, and reports the Run outcome afterwards.
 <<<
 
 [[/SECTION]]
@@ -455,7 +455,7 @@ TITLE: Process author
 KIND: Person
 DESCRIPTION: >>>
 Knows the Platform's tools and the application the Process works on, and programs when the
-Platform is code, as Playwright is. Sets up the Bridge and marks the Secret Events in the
+Platform is code, as Playwright is. Sets up the Bridge and marks the Secret Tasks in the
 Platform's own tools, and never signs in to Reparo for this.
 <<<
 
@@ -493,9 +493,9 @@ STATEMENT: >>>
   the personal data its applications show on screen.
 - **Interfaces to other applications**: the robot contract is fixed by its sources, which no
   implementation of Reparo changes, and Reparo speaks one Contract version at a time.
-- **Security considerations**: Reparo works without the values of Secret Events, which a Robot
-  masks before they leave it. An Observation isn't masked, so whatever the UI shows on screen
-  reaches Reparo.
+- **Security considerations**: Reparo works without the values of Secret Tasks, which a Robot masks
+  before they leave it. An Observation isn't masked, so whatever the UI shows on screen reaches
+  Reparo.
 - **Parallel operation**: Recoveries of many runs overlap in time, so no Part can serve one
   Recovery at a time (stakeholder needs on capacity and isolation in [LINK: STRS-QUALITY]).
 - **Criticality**: Reparo acts on production systems through the Robot, and each Recovery action
@@ -514,10 +514,10 @@ TITLE: Assumptions and dependencies
 STATEMENT: >>>
 - The Robot runs where it can give Observations of the application's UI and perform Recovery
   actions on it, in at least one Modality.
-- The Platform lets a Process resume at a given Event.
-- The Process model the Robot sends describes the Process it runs, with the same Event ids on
+- The Platform lets a Process resume at a given Task.
+- The Process model the Robot sends describes the Process it runs, with the same Task ids on
   every run.
-- The Process author marks every Event that types or reads a secret as a Secret Event.
+- The Process author marks every Task that types or reads a secret as a Secret Task.
 - The Model provider offers models able to choose Recovery actions from the Observations a Robot
   gives, in the Modalities it declares.
 - The Model provider, the Object storage and the Telemetry collector are reachable from the
@@ -559,10 +559,10 @@ TITLE: Definitions
 
 [TEXT]
 STATEMENT: >>>
-Capitalised domain terms (Robot, Process, Event, Recovery, Continuation and the rest) are defined
-in the home repo's ``GLOSSARY.md`` (see [LINK: SRS-REFERENCES]); the actors that aren't glossary
-terms (Model provider, Object storage, Telemetry collector) are defined by their ``ACT``. This
-specification adds its own terms:
+Capitalised domain terms (Robot, Process, Task, Event, Recovery, Continuation and the rest) are
+defined in the home repo's ``GLOSSARY.md`` (see [LINK: SRS-REFERENCES]); the actors that aren't
+glossary terms (Model provider, Object storage, Telemetry collector) are defined by their ``ACT``.
+This specification adds its own terms:
 
 - **Backend**, **Frontend**: the containers of [LINK: VIEW-CONTAINERS]; the Bridge is a glossary
   term.
@@ -589,7 +589,7 @@ specification adds its own terms:
 - **Agent**: one model-driven worker of the recovery configuration, with its prompt, Model and
   tools.
 - **Model**: a language or vision model Reparo's agents can use, as its Model provider offers it.
-- **Tool**: a function of the Backend that an agent can call, such as one that names the Event to
+- **Tool**: a function of the Backend that an agent can call, such as one that names the Task to
   continue from.
 - **Trace**: the record of what a Recovery did, kept by the Traces subsystem: its agents, tool calls
   and Recovery actions, with the Observations they acted on. Not an OpenTelemetry trace.
@@ -613,11 +613,11 @@ STATEMENT: >>>
 
 - Reparo: stakeholder requirements specification (StRS), ``docs/strs.sdoc`` in this repository, at
   the same revision as this specification. The source of every requirement.
-- Reparo glossary: ``GLOSSARY.md``, ``TunixR/ReparoHome``, commit ``763d0de`` (9 December 2026),
-  https://github.com/TunixR/ReparoHome/blob/763d0def28d651884e93c493c3325350e0356410/GLOSSARY.md.
-- Robot contract: "Robot protocol" in ``ARCHITECTURE.md``, ``TunixR/Reparo``, commit ``1c9ee5f``
-  on ``develop`` (2 December 2026),
-  https://github.com/TunixR/Reparo/blob/1c9ee5fec39c927de11af6f10554688cbd02975e/ARCHITECTURE.md#robot-protocol.
+- Reparo glossary: ``GLOSSARY.md``, ``TunixR/ReparoHome``, commit ``3c07ab6`` (18 December 2026),
+  https://github.com/TunixR/ReparoHome/blob/3c07ab614e2eb2d719467719d38cfd5dc74ff5ed/GLOSSARY.md.
+- Robot contract: "Robot protocol" in ``ARCHITECTURE.md``, ``TunixR/Reparo``, commit ``777d146``
+  on ``develop`` (18 December 2026),
+  https://github.com/TunixR/Reparo/blob/777d1463b55366da0e32002e504a12893a07b7b9/ARCHITECTURE.md#robot-protocol.
 - IETF RFC 6455, *The WebSocket Protocol*, December 2011, https://www.rfc-editor.org/rfc/rfc6455.
 - IETF RFC 9110, *HTTP Semantics*, June 2022, https://www.rfc-editor.org/rfc/rfc9110.
 - OpenAI, *API reference: Chat Completions*, https://platform.openai.com/docs/api-reference/chat,
