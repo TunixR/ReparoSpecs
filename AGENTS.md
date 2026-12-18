@@ -86,6 +86,9 @@ a `UID` and a short `TITLE`.
   - `Evidence`: what proves it, required when `Implemented`: the repo and code test, or for
     inspection or analysis the document or reasoning examined. It is the only trace from the spec
     to code.
+    A capacity requirement (`Characteristic` Performance efficiency / Capacity) is verified by a
+    load test that runs by hand, never in CI: its `Evidence` names the load test plus a recorded
+    run that meets the `TC`, giving the run's date, the commit, the machine and the figures.
   - `Verification method`: one or more of Inspection, Analysis, Demonstration, Test (29148
     6.5.2). A requirement verified by `Test` needs a `TC` that *verifies* it, and a `TC` verifies
     only such a requirement.

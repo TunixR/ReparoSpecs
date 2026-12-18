@@ -66,6 +66,8 @@ RELATIONS:
 
 A **test procedure** (8.4) is the layer below a test case: cases put in execution order, with the start-up actions before them and the wrap-up after. 29119-3 gives "test script" as another name for its specification (3.21). The SRS has none. The automated tests named in a requirement's `Evidence` are the procedures: each one sets up the preconditions, performs the inputs and asserts the expected results, and its CI run is the actual result and test result (8.9).
 
+**Capacity is the exception.** A load test runs on a developer's machine, never in CI, so a requirement whose `Characteristic` is Performance efficiency / Capacity takes its actual result from a **recorded run** instead: the date, the commit, the machine and the figures, kept in its `Evidence` next to the load test. A run counts only if its figures meet the `TC`'s expected results; until one does, the requirement stays `Not implemented`. Every other requirement verified by Test keeps its CI run.
+
 The trace runs `TC` → *Verifies* → requirement → `Evidence` → code test. A `TC` never names a test.
 
 - **Requirement `Implemented`**: read the tests in its `Evidence` and check that at least one performs the `TC`: same starting state, same action, every expected result asserted. Several tests may perform one `TC` (one per Part), and one test may perform several.
