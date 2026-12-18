@@ -347,6 +347,30 @@ RELATIONS:
   ROLE: Verifies
 
 [TC]
+UID: TC-183
+TITLE: Model the Backend couldn't call
+OBJECTIVE: >>>
+Show that a Model is refused before a Recovery depends on it.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in.
+<<<
+INPUTS: >>>
+The Administrator adds three Models:
+
+1. one whose Model provider is OpenAI, without an API key;
+2. one whose Model provider is vLLM, without an address;
+3. one whose Model provider is vLLM, with an address and without an API key.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the first two, and adds the third.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-157
+  ROLE: Verifies
+
+[TC]
 UID: TC-178
 TITLE: Agent that acts on the UI on a Model that can't place a click
 OBJECTIVE: >>>
@@ -632,6 +656,27 @@ The Administrator enables the graph.
 <<<
 EXPECTED_RESULTS: >>>
 The Backend refuses, and says that the input is missing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-111
+  ROLE: Verifies
+
+[TC]
+UID: TC-184
+TITLE: Graph with an input of the wrong type
+OBJECTIVE: >>>
+Show that this mistake is found before a run depends on the graph.
+<<<
+PRECONDITIONS: >>>
+An Administrator is signed in. A disabled graph breaks one rule. Its second step needs a number as
+an input, and the step before it gives a text for that input.
+<<<
+INPUTS: >>>
+The Administrator enables the graph.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses, and says that the input has the wrong type.
 <<<
 RELATIONS:
 - TYPE: Parent

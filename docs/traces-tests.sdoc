@@ -172,11 +172,60 @@ INPUTS: >>>
 2. The User asks for the Recovery.
 <<<
 EXPECTED_RESULTS: >>>
-The agent cost 0.06 dollars.
+The agent cost 0.06 dollars, worked out from prices of 3 and 15 dollars for a million tokens.
 <<<
 RELATIONS:
 - TYPE: Parent
   VALUE: FR-125
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-158
+  ROLE: Verifies
+
+[TC]
+UID: TC-185
+TITLE: Cost of cached input tokens
+OBJECTIVE: >>>
+Show that input the Model provider had cached counts at its own price.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. The Model provider of a Model publishes its prices: 3 dollars for a million
+input tokens, 0.30 for a million cached input tokens and 15 for a million output tokens.
+<<<
+INPUTS: >>>
+1. An agent uses 10,000 input tokens of the Model, 8,000 of them cached by the Model provider, and
+   2,000 output tokens in a Recovery.
+2. The User asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The agent cost 0.0384 dollars.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-159
+  ROLE: Verifies
+
+[TC]
+UID: TC-186
+TITLE: Cached input tokens of a Model priced by hand
+OBJECTIVE: >>>
+Show that cached input counts at the input price when no price for it is published.
+<<<
+PRECONDITIONS: >>>
+A User is signed in. An Administrator set the price of a Model: 3 dollars for a million input
+tokens, and 15 for a million output tokens.
+<<<
+INPUTS: >>>
+1. An agent uses 10,000 input tokens of the Model, 8,000 of them cached by the Model provider, and
+   2,000 output tokens in a Recovery.
+2. The User asks for the Recovery.
+<<<
+EXPECTED_RESULTS: >>>
+The agent cost 0.06 dollars.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-159
   ROLE: Verifies
 
 [TC]
