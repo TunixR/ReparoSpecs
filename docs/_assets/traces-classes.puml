@@ -53,9 +53,12 @@ class ToolCall {
   ended : DateTime [0..1]
 }
 class ActionPerformed {
-  action : String
+  name : String
+  modelInputs : String
+  robotInputs : String
   worked : Boolean [0..1]
-  screenshot : Image [0..1]
+  observationText : String [0..1]
+  observationImage : Image [0..1]
   started : DateTime
   ended : DateTime [0..1]
 }

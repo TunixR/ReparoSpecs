@@ -17,9 +17,6 @@ class Recovery {
   platform : String
   os : String
   processModel : String
-  modalities : Modality [1..*] {ordered}
-  modalityDetails : String [0..1]
-  textTargeting : Boolean
   recoveryTask : String [0..1]
   started : DateTime
   ended : DateTime [0..1]
@@ -43,6 +40,11 @@ class Event {
   stateBefore : String [0..1]
   stateAfter : String [0..1]
 }
+class RecoveryActionDefinition {
+  name : String
+  description : String
+  inputs : String
+}
 class ErroredActivity {
   errorCode : String
   errorDescription : String
@@ -56,5 +58,6 @@ RunOutcome .. Recovery
 Recovery "1" *-right- "0..*" Variable
 Recovery "1" *-- "uiLog\n0..* {ordered}" Event
 Recovery "1" *-- "1" ErroredActivity
+Recovery "1" *-- "1..*" RecoveryActionDefinition
 ErroredActivity --|> Event
 @enduml

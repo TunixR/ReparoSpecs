@@ -8,7 +8,7 @@ participant Backend
 participant "Model provider" as models
 
 Robot -> Bridge : UI failure
-Bridge -> Backend : run, Robot key
+Bridge -> Backend : run, Recovery action\ndefinitions, Robot key
 alt accepted
   Backend -> Backend : record Recovery and\nwhat it runs with
   loop until the Process can continue
