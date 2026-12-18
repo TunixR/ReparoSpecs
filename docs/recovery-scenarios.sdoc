@@ -79,6 +79,9 @@ ALTERNATIVE_FLOWS: >>>
   Recovery goes on.
 - *4f. The Recovery ends before the Bridge answers a Recovery action.* The Backend records that it
   isn't known whether the action worked.
+- *4g. An agent has had 40 Recovery actions performed, 5 of its Recovery actions in a row have
+  failed, or 3 of its replies in a row held none the Backend could ask for.* The Backend ends the
+  agent's run.
 - *5a. The Recovery can't succeed.* The Backend records why, and says that it failed. The Bridge
   returns the Failure to the Process's own failure handling.
 - *5b. The Recovery has finished the Process.* The Backend says so, and the Bridge goes on to the

@@ -625,6 +625,57 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
+UID: FR-155
+TITLE: End an agent's run at its limits
+STATEMENT: >>>
+When an agent acting on the UI has had 40 Recovery actions performed, has had 5 Recovery actions in
+a row fail, or has given 3 replies in a row with no Recovery action the Backend can ask for, the
+Backend shall end the agent's run.
+<<<
+RATIONALE: >>>
+An agent that keeps acting without repairing the UI, whose actions keep failing, or whose Model
+keeps answering with nothing usable, makes no progress: it holds the run, and spends model usage,
+until someone notices. A Recovery action the Bridge couldn't perform changed nothing on the UI, so
+it doesn't count toward the 40. A reply with no Recovery action, one with an action that doesn't
+exist and one with invalid inputs each count toward the 3. A performed Recovery action starts both
+counts in a row again.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
+UID: FR-156
+TITLE: Refuse a long wait
+STATEMENT: >>>
+When an agent asks the Robot to wait more than 30 seconds, the Backend shall refuse the Recovery
+action and tell the Model why.
+<<<
+RATIONALE: >>>
+A long wait holds the run with nothing happening, and can take it past the limits of its
+Process. A UI that is still changing after 30 seconds has failed in some other way.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-04
+  ROLE: Derives from
+
+[FR]
 UID: FR-062
 TITLE: Finish a Recovery whose Robot key is disabled
 STATEMENT: >>>

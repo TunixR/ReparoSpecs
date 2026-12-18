@@ -52,10 +52,18 @@ class Model {
   inputs : InputKind [1..*]
   inputPrice : Decimal [0..1]
   outputPrice : Decimal [0..1]
+  coordinateSpace : CoordinateSpace [0..1]
+  observationTags : Boolean
+  maxImages : Integer [0..1]
 }
 enum InputKind <<enumeration>> {
   Text
   Image
+}
+enum CoordinateSpace <<enumeration>> {
+  ScreenshotPixels
+  Qwen25Resized
+  Normalized1000
 }
 class Tool {
   name : String
@@ -80,4 +88,5 @@ AgentGrant "0..*" --> "called 1" Agent
 Agent .. Field
 Agent .. AgentType
 Model .. InputKind
+Model .. CoordinateSpace
 @enduml

@@ -187,6 +187,29 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
+UID: FR-153
+TITLE: Refuse a Model that takes images without its image limit
+STATEMENT: >>>
+When an Administrator saves a Model that takes images, the Backend shall refuse it unless it says
+how many images the Model takes at once.
+<<<
+RATIONALE: >>>
+Each Model provider sets how many images a call to one of its Models may carry, and rejects a call
+with more. The first Recovery that showed its Model one screenshot too many would fail.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
 UID: FR-093
 TITLE: Delete an unused Model
 STATEMENT: >>>
@@ -484,6 +507,30 @@ unless the agent takes images.
 RATIONALE: >>>
 Such an agent chooses each Recovery action from a screenshot. With [LINK: FR-102], its Model has to
 take images too.
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-008
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-14
+  ROLE: Derives from
+
+[FR]
+UID: FR-154
+TITLE: Refuse an agent that acts on the UI on a Model that can't place a click
+STATEMENT: >>>
+When an Administrator saves an agent that acts on the application's UI, the Backend shall refuse
+unless its Model says the space it gives screen positions in.
+<<<
+RATIONALE: >>>
+Models give a screen position in different spaces: the screenshot's pixels, the size the Model
+resized the screenshot to, or a scale of 0 to 1000. Read in the wrong space, each click lands
+somewhere the agent never chose.
 <<<
 PARTS: Backend
 STATUS: Not implemented

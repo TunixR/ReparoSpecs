@@ -423,6 +423,98 @@ RELATIONS:
   ROLE: Verifies
 
 [TC]
+UID: TC-179
+TITLE: Forty Recovery actions
+OBJECTIVE: >>>
+Show that an agent that acts on the UI stops after 40 performed Recovery actions.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running an agent that acts on the application's UI.
+<<<
+INPUTS: >>>
+The agent's Model gives one Recovery action after another, and never finishes. The Bridge can't
+perform the third, and performs each other one.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend asks the Robot for 41 Recovery actions, and ends the agent's run once the Bridge has
+performed 40 of them.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-155
+  ROLE: Verifies
+
+[TC]
+UID: TC-180
+TITLE: Five failed Recovery actions in a row
+OBJECTIVE: >>>
+Show that an agent stops once its Recovery actions keep failing.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running an agent that acts on the application's UI.
+<<<
+INPUTS: >>>
+The agent's Model gives one Recovery action after another, and never finishes. The Bridge can't
+perform the first 4, performs the fifth, and can't perform any after it.
+<<<
+EXPECTED_RESULTS: >>>
+The agent's run goes on after the first 4 failures, and ends at the tenth Recovery action, the
+fifth failure in a row.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-155
+  ROLE: Verifies
+
+[TC]
+UID: TC-181
+TITLE: Replies the Backend can't act on
+OBJECTIVE: >>>
+Show that an agent stops once its Model's replies can't be acted on.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running an agent that acts on the application's UI.
+<<<
+INPUTS: >>>
+The agent's Model replies, in this order:
+
+1. with no Recovery action;
+2. with a Recovery action that doesn't exist;
+3. with a Recovery action the Bridge performs;
+4. with no Recovery action;
+5. with a Recovery action whose inputs are invalid;
+6. with no Recovery action.
+<<<
+EXPECTED_RESULTS: >>>
+- The Robot is asked only for the third reply's Recovery action.
+- The agent's run goes on after the second reply, and ends after the sixth.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-155
+  ROLE: Verifies
+
+[TC]
+UID: TC-182
+TITLE: Long wait
+OBJECTIVE: >>>
+Show that a Recovery is never held by a long wait.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running an agent that acts on the application's UI.
+<<<
+INPUTS: >>>
+The agent asks to wait 31 seconds, and then 30 seconds.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses the first and tells the Model why. The 30 second wait goes ahead.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-156
+  ROLE: Verifies
+
+[TC]
 UID: TC-071
 TITLE: Continuation from an unknown Task
 OBJECTIVE: >>>
