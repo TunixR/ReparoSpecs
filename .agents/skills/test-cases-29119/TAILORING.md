@@ -18,7 +18,7 @@ Reference for [`test-cases-29119`](SKILL.md). Clause numbers are ISO/IEC/IEEE 29
 | Test cases | 8.3.3 | Id, objective, priority, trace to coverage items, preconditions, inputs, expected results | Kept, as `TC`, without priority. |
 | Test procedure specification | 8.4 | Cases in execution order, start-up, wrap-up, links to other procedures | Not written. The code tests in `Evidence` play this part. |
 | Test data and environment requirements, readiness reports | 8.5 to 8.8 | What executing the tests needs | Out: they belong to each repo's test setup. |
-| Actual results, test result, execution log, incident report | 8.9 to 8.11 | What happened when the tests ran | Out: CI runs and each repo's issue tracker. |
+| Actual results, test result, execution log, incident report | 8.9 to 8.11 | What happened when the tests ran | Out: CI runs and each repo's issue tracker. A capacity requirement's load test never runs in CI: its actual result is a recorded run (date, commit, machine, figures) in the requirement's `Evidence`. |
 
 **Traceability** is three hops in the standard: case → coverage item (8.3.3.5) → model (8.3.2.5) → requirement (8.2.7). With the requirement as the model and the coverage items unwritten, the hops collapse into *Verifies*. The standard allows the trace to live in a test traceability matrix, which it also calls a requirements verification table (3.26): StrictDoc's requirements × `TC` matrix is that.
 
