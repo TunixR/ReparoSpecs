@@ -51,11 +51,12 @@ A Robot runs a Process with a Bridge, and has an enabled Robot key.
 <<<
 MAIN_FLOW: >>>
 1. A UI failure stops the run.
-2. The Bridge hands the run over to the Backend.
+2. The Bridge hands the run over to the Backend, with the Recovery actions it can perform.
 3. The Backend records the Recovery, and what it runs with.
-4. The Backend asks the Bridge for an Observation, and then for a Recovery action a model of the
-   Model provider chose from it. The Backend records the action before asking for it, and whether it
-   worked once the Bridge answers. This repeats until the Process can continue.
+4. The Backend asks the Bridge for an Observation, and then for one of the Robot's Recovery actions,
+   which a model of the Model provider chose from it. The Backend records the action before asking
+   for it, and whether it worked once the Bridge answers. This repeats until the Process can
+   continue.
 5. The Backend names the Task to continue from, and returns the Variables.
 6. The Bridge resumes the Process at that Task, with those Variables.
 7. The run reaches the end of the Process. The Bridge carries out the Completion checks, and
@@ -82,6 +83,8 @@ ALTERNATIVE_FLOWS: >>>
 - *4g. An agent has had 40 Recovery actions performed, 5 of its Recovery actions in a row have
   failed, or 3 of its replies in a row held none the Backend could ask for.* The Backend ends the
   agent's run.
+- *4h. An agent gives a Recovery action the Robot didn't define, or inputs that don't match its
+  definition.* The Backend tells the Model why, and asks the Robot for nothing.
 - *5a. The Recovery can't succeed.* The Backend records why, and says that it failed. The Bridge
   returns the Failure to the Process's own failure handling.
 - *5b. The Recovery has finished the Process.* The Backend says so, and the Bridge goes on to the

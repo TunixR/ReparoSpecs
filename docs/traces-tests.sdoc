@@ -20,8 +20,8 @@ INPUTS: >>>
 3. The User asks for the Recovery.
 <<<
 EXPECTED_RESULTS: >>>
-The record has both actions, says that only the first one worked, and names the screenshot each was
-chosen from.
+The record has both actions, with the inputs the Model gave and those sent to the Robot, says that
+only the first one worked, and names the Observation each was chosen from.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -49,7 +49,7 @@ INPUTS: >>>
 3. The User asks for the Recovery.
 <<<
 EXPECTED_RESULTS: >>>
-The record has the action and the screenshot it was chosen from, and says that it isn't known
+The record has the action and the Observation it was chosen from, and says that it isn't known
 whether the action worked.
 <<<
 RELATIONS:

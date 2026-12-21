@@ -53,9 +53,12 @@ class ToolCall {
   ended : DateTime [0..1]
 }
 class ActionPerformed {
-  action : String
+  name : String
+  modelInputs : String
+  robotInputs : String
   worked : Boolean [0..1]
-  screenshot : Image [0..1]
+  observationText : String [0..1]
+  observationImage : Image [0..1]
   started : DateTime
   ended : DateTime [0..1]
 }
@@ -70,4 +73,13 @@ AgentRun "1" *-- "0..* {ordered}" Message
 AgentRun "1" *-- "0..* {ordered}" ToolCall
 AgentRun "1" *-- "0..* {ordered}" ActionPerformed
 ToolCall "0..*" --> "1" Tool
+note as Calls
+  A call to a tool of the Backend's registry
+  is a ToolCall. A Recovery action the Robot
+  defined is an ActionPerformed. No call is
+  both, and a call to another agent is neither:
+  its AgentRun records it.
+end note
+Calls .. ToolCall
+Calls .. ActionPerformed
 @enduml

@@ -12,13 +12,15 @@ TITLE: Record
 UID: FR-122
 TITLE: Record each Recovery action
 STATEMENT: >>>
-Before the Backend asks a Robot for a Recovery action, the Backend shall record the action and the
-screenshot the agent chose it from.
+Before the Backend asks a Robot for a Recovery action, the Backend shall record the action, with
+the inputs the Model gave and those sent to the Robot, and the Observation the agent chose it from.
 <<<
 RATIONALE: >>>
 A User who finds a wrong value in a business application can tell whether Reparo typed it, and what
 it saw when it did. Recorded afterwards, an action would be missing whenever the Recovery broke off
-while the Robot performed it.
+while the Robot performed it. The Backend turns a screen position the Model gives into the pixels of
+the Observation's image, so the two inputs can differ, and a click in the wrong place shows which
+one was wrong.
 <<<
 PARTS: Backend
 STATUS: Not implemented

@@ -127,10 +127,11 @@ INPUTS: >>>
 The run reaches that Task.
 <<<
 EXPECTED_RESULTS: >>>
-1. The Bridge hands over the run, with the Variable as it was before the failing Event started.
+1. The Bridge hands over the run, with the Variable as it was before the failing Event started and
+   a Recovery action definition for each Recovery action it can perform.
 2. The Backend records a Recovery with what the Bridge handed over.
 3. The Backend asks for an Observation, and for another after each Recovery action. The Bridge
-   answers each request.
+   answers each request once the UI has settled.
 4. The Backend names a Task of the Process, and the Bridge resumes the run there.
 5. The run completes.
 <<<
@@ -140,6 +141,9 @@ RELATIONS:
   ROLE: Verifies
 - TYPE: Parent
   VALUE: FR-048
+  ROLE: Verifies
+- TYPE: Parent
+  VALUE: FR-160
   ROLE: Verifies
 - TYPE: Parent
   VALUE: FR-052
@@ -336,18 +340,82 @@ RELATIONS:
 
 [TC]
 UID: TC-067
-TITLE: Robot without a usable Modality
+TITLE: Robot that defines no Recovery action
 OBJECTIVE: >>>
-Show that the Backend asks a Robot only for what it declares.
+Show that a Process doesn't wait for a Recovery that can ask for nothing.
 <<<
 PRECONDITIONS: >>>
-The Backend can work with one Modality. A Robot declares only another.
+A Robot runs a Process with a Bridge that defines no Recovery action.
 <<<
 INPUTS: >>>
 The Robot hands over a run.
 <<<
 EXPECTED_RESULTS: >>>
-The Backend asks for no Observation and no Recovery action.
+The Backend refuses the hand-over with the reason, and asks for no Observation and no Recovery
+action.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-161
+  ROLE: Verifies
+
+[TC]
+UID: TC-189
+TITLE: Recovery action definition the Backend can't offer
+OBJECTIVE: >>>
+Show that the Backend refuses Recovery actions it can't offer an agent.
+<<<
+PRECONDITIONS: >>>
+Two Robots run a Process with a Bridge.
+<<<
+INPUTS: >>>
+1. One Robot hands over a run with a Recovery action definition named ``wait``.
+2. The other hands over a run with a definition whose inputs tool-calling Model providers don't
+   accept.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend refuses both hand-overs with the reason, and asks for no Observation and no Recovery
+action.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-161
+  ROLE: Verifies
+
+[TC]
+UID: TC-187
+TITLE: Recovery action that isn't defined
+OBJECTIVE: >>>
+Show that the Backend asks a Robot only for what it defines.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running for a Robot that defines two Recovery actions.
+<<<
+INPUTS: >>>
+An agent gives a Recovery action of another name.
+<<<
+EXPECTED_RESULTS: >>>
+Nothing reaches the Robot. The Model is told why, and the Recovery goes on.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-056
+  ROLE: Verifies
+
+[TC]
+UID: TC-188
+TITLE: Inputs that don't match
+OBJECTIVE: >>>
+Show that the Backend asks for a Recovery action only with the inputs its definition takes.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running for a Robot that defines a Recovery action taking a text.
+<<<
+INPUTS: >>>
+An agent gives that Recovery action without the text.
+<<<
+EXPECTED_RESULTS: >>>
+Nothing reaches the Robot. The Model is told why, and the Recovery goes on.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -779,7 +847,7 @@ PRECONDITIONS: >>>
 A Recovery is running. The Process author allows the Backend 30 seconds of silence.
 <<<
 INPUTS: >>>
-The Backend sends nothing for 30 seconds.
+The Backend stops working, leaving the connection open, for 30 seconds.
 <<<
 EXPECTED_RESULTS: >>>
 The Bridge ends the Recovery. The Process's own failure handling gets the Failure.
@@ -816,13 +884,33 @@ OBJECTIVE: >>>
 Show that the Bridge can tell a slow Recovery from a Backend that stopped.
 <<<
 PRECONDITIONS: >>>
-A Recovery is running.
+A Recovery is running. The Process author allows the Backend 20 seconds of silence.
 <<<
 INPUTS: >>>
 A model takes 30 seconds to answer.
 <<<
 EXPECTED_RESULTS: >>>
-The Robot receives a signal from the Backend every 10 seconds.
+The Bridge doesn't end the Recovery, which goes on once the model answers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: FR-080
+  ROLE: Verifies
+
+[TC]
+UID: TC-190
+TITLE: Silent Robot
+OBJECTIVE: >>>
+Show that a Recovery ends with a Robot that stopped answering.
+<<<
+PRECONDITIONS: >>>
+A Recovery is running.
+<<<
+INPUTS: >>>
+The Robot's machine stops, leaving the connection open, for 60 seconds.
+<<<
+EXPECTED_RESULTS: >>>
+The Backend ends the Recovery, and its agents stop.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -246,6 +246,29 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
+UID: FR-160
+TITLE: Define the Recovery actions
+STATEMENT: >>>
+When the Bridge hands over a run, the Bridge shall send a Recovery action definition for each
+Recovery action it can perform: its name, a description and the inputs it takes.
+<<<
+RATIONALE: >>>
+What a Robot can do on the application's UI depends on its Platform. A Bridge that defines its own
+Recovery actions adds one without a change to the Backend or to the other Bridges.
+<<<
+PARTS: Bridge
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-18
+  ROLE: Derives from
+
+[FR]
 UID: FR-049
 TITLE: Try again to reach the Backend
 STATEMENT: >>>
@@ -307,6 +330,31 @@ RELATIONS:
   ROLE: Derives from
 
 [FR]
+UID: FR-161
+TITLE: Refuse a hand-over without usable Recovery actions
+STATEMENT: >>>
+When a Robot hands over a run with no Recovery action definition, or with a definition the Backend
+can't offer an agent, the Backend shall refuse the hand-over.
+<<<
+RATIONALE: >>>
+A Recovery that can ask for no Recovery action can't repair anything, and the Process would wait
+for it. The Backend can't offer a definition whose inputs go beyond what tool-calling Model
+providers accept, or whose name is taken: by another of the Robot's definitions, or by one of the
+Backend's own tools (``finished``, ``alter_variable``, ``set_continuation``, ``wait``).
+<<<
+PARTS: Backend
+STATUS: Not implemented
+VERIFICATION: Test
+REVIEW: Proposed
+RELATIONS:
+- TYPE: Parent
+  VALUE: SC-006
+  ROLE: Realises
+- TYPE: Parent
+  VALUE: SN-05
+  ROLE: Derives from
+
+[FR]
 UID: FR-051
 TITLE: Refuse runs without a Recovery graph
 STATEMENT: >>>
@@ -345,7 +393,8 @@ over.
 <<<
 RATIONALE: >>>
 A list of Recovery actions means little to a User who can't see where the run was and what had
-failed.
+failed. What the Robot handed over includes its Recovery action definitions, which say what the
+agents could ask it for.
 <<<
 PARTS: Backend
 STATUS: Implemented
@@ -453,22 +502,19 @@ RELATIONS:
 
 [FR]
 UID: FR-056
-TITLE: Use the Modalities a Robot declares
+TITLE: Ask only for the Recovery actions a Robot defines
 STATEMENT: >>>
-The Backend shall observe and act on a Robot's UI only through a Modality the Robot declares.
+The Backend shall ask a Robot only for a Recovery action the Robot sent a definition for, with
+inputs that match that definition.
 <<<
 RATIONALE: >>>
-Robots differ in what they can do: one may have no screen to take a screenshot of.
+Robots differ in what they can do: one may have no screen to take a screenshot of. An action the
+Robot can't read fails at best, and at worst does on a business application what nobody chose.
+The Model is told why the Backend refused its action, and the refusal counts toward the limits of
+[LINK: FR-155].
 <<<
 PARTS: Backend
-STATUS: Implemented
-EVIDENCE: >>>
-``TunixR/Reparo``:
-
-- ``tests/unit/robot/test_capabilities.py``:
-  ``test_require_vision_accepts_robots_that_support_vision``,
-  ``test_require_vision_rejects_robots_without_vision``
-<<<
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -483,22 +529,17 @@ RELATIONS:
 UID: FR-057
 TITLE: Give Observations
 STATEMENT: >>>
-When the Backend asks for an Observation, the Bridge shall give one of the application's UI as it
-is at that moment.
+When the Backend asks for an Observation, the Bridge shall give one of the application's UI once
+the UI has settled.
 <<<
 RATIONALE: >>>
-The Backend runs on another machine and has no other sight of the UI.
+The Backend runs on another machine and has no other sight of the UI. Only the Bridge can tell when
+the UI has finished changing after a Recovery action; taken earlier, an Observation shows the agents
+a screen that is about to change. What an Observation holds, text, an image or both, is the
+Bridge's choice.
 <<<
 PARTS: Bridge
-STATUS: Implemented
-EVIDENCE: >>>
-``TunixR/PlaywrightReparoBridge``:
-
-- ``tests/test_vision.py``:
-  ``test_observe_returns_a_viewport_jpeg``
-- ``tests/test_recovery_actions.py``:
-  ``test_the_recovery_follows_a_tab_reparo_opens_and_the_continuation_runs_there``
-<<<
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -636,9 +677,9 @@ RATIONALE: >>>
 An agent that keeps acting without repairing the UI, whose actions keep failing, or whose Model
 keeps answering with nothing usable, makes no progress: it holds the run, and spends model usage,
 until someone notices. A Recovery action the Bridge couldn't perform changed nothing on the UI, so
-it doesn't count toward the 40. A reply with no Recovery action, one with an action that doesn't
-exist and one with invalid inputs each count toward the 3. A performed Recovery action starts both
-counts in a row again.
+it doesn't count toward the 40. A reply with no Recovery action, one with an action the Robot
+didn't define and one with inputs that don't match its definition ([LINK: FR-056]) each count
+toward the 3. A performed Recovery action starts both counts in a row again.
 <<<
 PARTS: Backend
 STATUS: Not implemented
@@ -656,8 +697,8 @@ RELATIONS:
 UID: FR-156
 TITLE: Refuse a long wait
 STATEMENT: >>>
-When an agent asks the Robot to wait more than 30 seconds, the Backend shall refuse the Recovery
-action and tell the Model why.
+When an agent asks to wait more than 30 seconds, the Backend shall refuse the wait and tell the
+Model why.
 <<<
 RATIONALE: >>>
 A long wait holds the run with nothing happening, and can take it past the limits of its
@@ -1250,21 +1291,16 @@ RELATIONS:
 UID: FR-080
 TITLE: End a Recovery the Backend has gone silent on
 STATEMENT: >>>
-When the Backend has sent nothing during a Recovery for longer than the Process author allows, the
+When the Backend has gone silent during a Recovery for longer than the Process author allows, the
 Bridge shall end the Recovery.
 <<<
 RATIONALE: >>>
 A Backend that stopped working looks the same as a connection left open, and the run would wait
-until its deadline.
+until its deadline. A Backend whose model takes minutes to answer isn't silent: it still answers
+the Bridge's keep-alive.
 <<<
 PARTS: Bridge
-STATUS: Implemented
-EVIDENCE: >>>
-``TunixR/PlaywrightReparoBridge``:
-
-- ``tests/test_recovery_robustness.py``:
-  ``test_silence_ends_the_recovery_as_a_timeout_and_aborts``
-<<<
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -1306,24 +1342,17 @@ RELATIONS:
 
 [FR]
 UID: FR-082
-TITLE: Show that a Recovery is still running
+TITLE: End a Recovery whose Robot has gone silent
 STATEMENT: >>>
-During a Recovery, the Backend shall signal to the Robot every 10 seconds that the Recovery is
-still running.
+When a Robot has gone silent during a Recovery for 60 seconds, the Backend shall end the Recovery.
 <<<
 RATIONALE: >>>
-A model can take minutes to answer, and the Bridge would take the wait for a Backend that stopped.
+A Robot whose machine stopped can leave its connection open, and the agents would go on spending
+model usage on a run nobody will resume. A Robot that is still performing a Recovery action isn't
+silent: it still answers the Backend's keep-alive.
 <<<
 PARTS: Backend
-STATUS: Implemented
-EVIDENCE: >>>
-``TunixR/Reparo``:
-
-- ``tests/unit/robot/test_connection.py``:
-  ``test_pings_are_sent_and_serialised_with_other_sends``
-
-``KEEP_ALIVE_INTERVAL`` in ``robot/channel.py`` sets the 10 seconds.
-<<<
+STATUS: Not implemented
 VERIFICATION: Test
 REVIEW: Proposed
 RELATIONS:
@@ -1331,7 +1360,7 @@ RELATIONS:
   VALUE: SC-007
   ROLE: Realises
 - TYPE: Parent
-  VALUE: SN-05
+  VALUE: SN-10
   ROLE: Derives from
 
 [FR]

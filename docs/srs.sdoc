@@ -241,6 +241,12 @@ Reparo. Over it the Robot hands over a run, gives Reparo Observations of its UI,
 Recovery actions Reparo asks for, takes the run back and reports the Run outcome. The Recovery
 subsystem serves it, the Bridge on the Robot's side and the Backend on the other; the Robot keys
 subsystem decides which Robots may use it.
+
+The interface is the robot contract at Contract version 4 ([LINK: SRS-REFERENCES]). The Robot hands
+over a run with a Recovery action definition for each Recovery action it can perform, answers
+``observe`` with an Observation, and keeps the connection alive with WebSocket Ping and Pong frames.
+The recovery connection still accepts ``recovery_task``, which is optional and ignored. Version 4
+retires the Eval connection, which this specification leaves out of scope.
 <<<
 
 [ACT]
@@ -248,9 +254,10 @@ UID: ACT-01
 TITLE: Robot
 KIND: System
 DESCRIPTION: >>>
-Runs a Process on its Platform. On a UI failure it hands the run to Reparo through its Bridge,
-gives Reparo the Observations and performs the Recovery actions Reparo asks for, resumes at the
-Task the Continuation names, and reports the Run outcome afterwards.
+Runs a Process on its Platform. On a UI failure it hands the run to Reparo through its Bridge, with
+a Recovery action definition for each Recovery action it can perform, gives Reparo the Observations
+and performs the Recovery actions Reparo asks for, resumes at the Task the Continuation names, and
+reports the Run outcome afterwards. It speaks the robot contract at Contract version 4.
 <<<
 
 [[/SECTION]]
@@ -512,14 +519,14 @@ TITLE: Assumptions and dependencies
 
 [TEXT]
 STATEMENT: >>>
-- The Robot runs where it can give Observations of the application's UI and perform Recovery
-  actions on it, in at least one Modality.
+- The Robot runs where it can give Observations of the application's UI and perform at least one
+  Recovery action on it.
 - The Platform lets a Process resume at a given Task.
 - The Process model the Robot sends describes the Process it runs, with the same Task ids on
   every run.
 - The Process author marks every Task that types or reads a secret as a Secret Task.
-- The Model provider offers models able to choose Recovery actions from the Observations a Robot
-  gives, in the Modalities it declares.
+- The Model provider offers models able to choose, from the Observations a Robot gives, among the
+  Recovery actions it defines.
 - The Model provider, the Object storage and the Telemetry collector are reachable from the
   Backend.
 <<<
@@ -613,11 +620,15 @@ STATEMENT: >>>
 
 - Reparo: stakeholder requirements specification (StRS), ``docs/strs.sdoc`` in this repository, at
   the same revision as this specification. The source of every requirement.
-- Reparo glossary: ``GLOSSARY.md``, ``TunixR/ReparoHome``, commit ``3c07ab6`` (18 December 2026),
-  https://github.com/TunixR/ReparoHome/blob/3c07ab614e2eb2d719467719d38cfd5dc74ff5ed/GLOSSARY.md.
+- Reparo glossary: ``GLOSSARY.md``, ``TunixR/ReparoHome``, commit ``6025e71`` (18 December 2026),
+  https://github.com/TunixR/ReparoHome/blob/6025e718f8b45eb859991dbfd938adf97c549b87/GLOSSARY.md.
 - Robot contract: "Robot protocol" in ``ARCHITECTURE.md``, ``TunixR/Reparo``, commit ``777d146``
   on ``develop`` (18 December 2026),
   https://github.com/TunixR/Reparo/blob/777d1463b55366da0e32002e504a12893a07b7b9/ARCHITECTURE.md#robot-protocol.
+- Contract version 4: "Bridges define their Recovery actions, in contract version 4", ADR 0006 in
+  ``TunixR/ReparoHome``, commit ``6025e71`` (18 December 2026),
+  https://github.com/TunixR/ReparoHome/blob/6025e718f8b45eb859991dbfd938adf97c549b87/docs/adr/0006-bridges-define-their-recovery-actions.md.
+  It states what version 4 changes in the robot contract above, until that describes version 4.
 - IETF RFC 6455, *The WebSocket Protocol*, December 2011, https://www.rfc-editor.org/rfc/rfc6455.
 - IETF RFC 9110, *HTTP Semantics*, June 2022, https://www.rfc-editor.org/rfc/rfc9110.
 - OpenAI, *API reference: Chat Completions*, https://platform.openai.com/docs/api-reference/chat,

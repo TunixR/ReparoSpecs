@@ -13,6 +13,7 @@ class Recovery
 class Variable
 class Event
 class ErroredActivity
+class RecoveryActionDefinition
 class GraphRun
 class StepRun
 class AgentRun
@@ -32,6 +33,7 @@ RobotKey "1" -right- "0..*" Recovery
 Recovery "1" *-right- "0..*" Variable
 Recovery "1" *-- "uiLog\n0..* {ordered}" Event
 Recovery "1" *-- "1" ErroredActivity
+Recovery "1" *-- "1..*" RecoveryActionDefinition
 ErroredActivity --|> Event
 User -[hidden]right- RobotKey
 Variable -[hidden]right- Graph
